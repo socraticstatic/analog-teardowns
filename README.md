@@ -1,6 +1,6 @@
 # Analog teardowns
 
-Machines from before the transistor, drawn in pen and taken apart piece by piece. Each teardown is a set of
+Things worth understanding, drawn and taken apart piece by piece. Each teardown is a set of
 self-contained web pages: open one, step through it, turn the drawing, look closer at any piece.
 
 View them: https://socraticstatic.github.io/analog-teardowns/
@@ -10,16 +10,18 @@ View them: https://socraticstatic.github.io/analog-teardowns/
 | Folder | What it is |
 |---|---|
 | `grandfather-clocks/` | Nine weight-driven longcase clocks, c. 1690 to 1835, drawn at one scale and taken apart in the order a clockmaker takes them down. Also a wheel-cutting engine, a vise and a file, and three plates that set the nine going trains, escapements and striking works side by side. |
+| `fountain-pen/` | Thirteen pens at one scale, from the reed to the Pilot Capless: turn each, take it apart, cut it open, work the filler. Editor's note 09 of Pen Paper & Ink, standing alone. |
+| `reunion-tower/` | The lights on the ball of Reunion Tower, Dallas: a film and a model to drive. A procedural model, not affiliated with Reunion Tower. |
 
-More teardowns will be added as folders beside it.
+More teardowns will be added as folders beside these.
 
 ## Notes
 
-- These are the built pages. They are made for a desktop screen; a phone is shown the clock whole and no steps.
+- These are the built pages. The clocks are made for a desktop screen; a phone is shown the clock whole and no steps.
 - Where a piece of a clock was not found in a source, the page leaves it out or says it is set out from the
   trade's practice.
 
 ## Licences of what the pages carry
 
-The pages bundle three.js (MIT), the teardown kit's runtime (MIT), and the Cormorant Garamond and Caveat typefaces
-(SIL Open Font License 1.1). The licence texts are in `licenses/`.
+The pages bundle three.js (MIT), the teardown kit's runtime (MIT), and the Cormorant Garamond, Caveat and JetBrains
+Mono typefaces (SIL Open Font License 1.1). The fountain pen page loads three.js and its typefaces from public CDNs. The licence texts are in `licenses/`.

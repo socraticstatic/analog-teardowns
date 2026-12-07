@@ -1,0 +1,2497 @@
+/* Pen & Paper — editorial design system */
+
+:root {
+  /* Ink palette — v4 restyle: aged ivory + iron-gall blue-black + oxblood */
+  --paper: oklch(94% 0.024 82);             /* aged ivory */
+  --paper-2: oklch(90% 0.03 80);            /* panel */
+  --paper-3: oklch(88% 0.03 80);
+  --ink: oklch(24% 0.035 255);              /* iron-gall blue-black ≈ #142030 */
+  --ink-2: oklch(36% 0.03 250);
+  --ink-mute: oklch(48% 0.035 60);          /* sepia — 4.6:1 on --paper; never below 12.5px */
+  --hairline: oklch(78% 0.03 75);
+  --hairline-strong: oklch(72% 0.035 70);
+
+  --oxblood: oklch(42% 0.13 25);
+  --sapphire: oklch(34% 0.095 255);         /* keep: ruling overlays read this */
+  --cream: oklch(96% 0.02 85);              /* text on --ink / --oxblood grounds */
+
+  /* Type — body moves to the serif; labels become tracked serif caps */
+  --font-display: "Cormorant Garamond", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  --font-hand: "Caveat", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", cursive;
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-display);
+
+  /* Type scale */
+  --fs-mono: 13.5px;
+  --fs-body: 19px;
+  --fs-small: 15px;
+
+  /* Layout */
+  --max: 1440px;
+  --pad-x: clamp(24px, 4vw, 72px);
+  --rule: 1px solid var(--hairline);
+
+  /* Hand-drawn primitives. The data-URI stroke is the hex of --ink; a URI
+     cannot read a var, so if --ink moves, move %23142030 with it. */
+  --ruled: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%226%22%3E%3Cpath d=%22M0 3.4C14 2.4 24 4.4 40 3.1S64 2.4 80 3.4%22 fill=%22none%22 stroke=%22%23142030%22 stroke-width=%221.4%22/%3E%3C/svg%3E') left bottom / 80px 6px repeat-x;
+  --hatch: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2210%22 height=%2210%22%3E%3Cpath d=%22M0 10L10 0%22 stroke=%22%23142030%22 stroke-opacity=%22.07%22/%3E%3C/svg%3E');
+  --blot: 49% 51% 48% 52% / 53% 47% 53% 47%;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--paper);
+  color: var(--ink);
+  /* Mobile Chrome font-boosting inflated nowrap text on /ink-detail past
+     the viewport at load, latching the layout viewport at 494px and sizing
+     the fixed tab bar to it (2026-09-14). The type scale is deliberate;
+     no UA may re-size it. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Keyboard focus — the hairline aesthetic swallows the default ring. */
+:focus-visible {
+  outline: 2px solid var(--oxblood);
+  outline-offset: 2px;
+}
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img, svg { display: block; max-width: 100%; }
+
+/* ───── primitives ───── */
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad-x); }
+.mono { font-family: var(--font-mono); font-size: var(--fs-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-mute); }
+.serif { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+.italic { font-style: italic; }
+.muted { color: var(--ink-mute); }
+.hairline { height: 1px; background: var(--hairline); width: 100%; }
+.hairline-strong { height: 1px; background: var(--ink); width: 100%; }
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ───── top bar ───── */
+.topbar {
+  border-bottom: var(--rule);
+  background: var(--paper);
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(8px);
+  background: color-mix(in oklch, var(--paper) 92%, transparent);
+}
+.topbar-inner {
+  /* Two-row masthead: title + utilities on row 1, nav as a contents ribbon on
+     row 2. The old single-row grid (1fr auto 1fr) collided once the nav grew
+     to nine items — the centred mark got crushed and wrapped. A masthead with
+     the title above a section ribbon is the broadsheet idiom and scales to
+     every width. */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  height: auto;
+  column-gap: 32px;
+  /* padding-block only — preserve the horizontal gutter from .wrap */
+  padding-block: 12px;
+}
+.topbar-mark { grid-column: 1; grid-row: 1; }
+.topbar-meta { grid-column: 2; grid-row: 1; justify-self: end; }
+.topbar-nav {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  gap: 28px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: var(--rule);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+.topbar-nav::-webkit-scrollbar { display: none; }
+.topbar-nav a { flex-shrink: 0; padding: 2px 0; }
+/* masthead-and-globals.txt:25,31 - the nav speaks 13.5/500 tracked .08em,
+   the utilities 14.5 tracked .12em */
+.topbar-nav a { font-family: var(--font-mono); font-size: 13.5px; letter-spacing: 0.08em; font-weight: 500; text-transform: uppercase; }
+.topbar-meta { font-family: var(--font-mono); font-size: 14.5px; letter-spacing: 0.12em; text-transform: uppercase; }
+.topbar-nav a[aria-current="page"] {
+  color: var(--ink);
+  border-bottom: 2px solid var(--oxblood);
+  padding-bottom: 1px;
+}
+.topbar-mark {
+  font-family: var(--font-display);
+  font-size: 27px;
+  letter-spacing: 0.02em;
+  font-style: italic;
+}
+.topbar-meta { justify-self: end; color: var(--ink-mute); display: flex; gap: 20px; align-items: center; }
+.topbar-meta > span { white-space: nowrap; }
+.topbar-meta .dot { width: 6px; height: 6px; border-radius: var(--blot); background: var(--oxblood); display: inline-block; vertical-align: middle; margin-right: 6px; transform: translateY(-1.5px); /* optical: centre on the caps, not the x-height */ }
+.topbar-search-hint {
+  cursor: pointer;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  transition: border-color 120ms, color 120ms;
+  user-select: none;
+}
+.topbar-search-hint:hover {
+  border-color: var(--ink-mute);
+  color: var(--ink);
+}
+
+.lang-toggle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size:13.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: default;
+}
+.lang-toggle button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink-mute);
+  transition: color 80ms;
+}
+.lang-toggle .sep { color: var(--oxblood); }
+.lang-toggle button:hover,
+.lang-toggle button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+
+/* ───── masthead ───── */
+.masthead {
+  padding: 56px 0 0;
+}
+.masthead-issue {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 0;
+  background: var(--ruled);
+  padding-bottom: 28px;
+  margin-bottom: 28px;
+}
+.masthead-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(96px, 16vw, 260px);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-align: center;
+  padding: 8px 0 0;
+}
+.masthead-title .amp { font-style: italic; color: var(--oxblood); font-weight: 400; padding: 0 0.05em; }
+.masthead-tag {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-top: 0;
+  background: var(--ruled);
+  background-position: left top;
+  margin-top: 28px;
+  padding: 24px 0 22px;
+}
+.masthead-tag .lede {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 27px;
+  max-width: 36ch;
+  line-height: 1.3;
+  color: var(--ink-2); font-weight: 500; }
+
+/* ───── featured pairing (hero) ───── */
+.featured {
+  border-top: 1px solid var(--ink);
+  border-bottom: 0;
+  background: var(--ruled);
+  padding: 28px 0 62px;
+}
+.featured-eyebrow {
+  display: flex; justify-content: space-between;
+  padding-bottom: 28px;
+}
+.featured-grid {
+  display: grid;
+  grid-template-columns: 1.2fr minmax(0, 1fr) 1.2fr;
+  gap: 40px;
+  align-items: stretch;
+}
+.featured-pen, .featured-paper {
+  aspect-ratio: 4/5;
+  background: var(--paper-2);
+  position: relative;
+  overflow: hidden;
+  border: var(--rule);
+}
+.placeholder-stripes {
+  position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0, transparent 11px,
+    color-mix(in oklch, var(--hairline) 60%, transparent) 11px,
+    color-mix(in oklch, var(--hairline) 60%, transparent) 12px
+  );
+}
+.placeholder-label {
+  position: absolute;
+  bottom: 14px; left: 14px;
+  font-family: var(--font-mono);
+  font-size:12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-mute);
+  background: var(--paper);
+  padding: 4px 8px;
+  border: var(--rule);
+}
+.placeholder-corner {
+  position: absolute; top: 14px; right: 14px;
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.12em; color: var(--ink-mute);
+}
+.featured-center { display: flex; flex-direction: column; justify-content: space-between; padding: 8px 0; }
+.featured-no { font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.16em; color: var(--ink-mute); }
+.featured-title {
+  font-family: var(--font-display);
+  font-size: 60px;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin: 18px 0 14px;
+}
+.featured-title em { color: var(--oxblood); font-weight: 400; }
+.featured-sub { font-family: var(--font-display); font-style: italic; font-size: 27px; color: var(--ink-2); margin-bottom: 24px; font-weight: 500; }
+.featured-body { font-size: 17px; line-height: 1.6; color: var(--ink-2); max-width: 42ch; }
+
+.featured-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 24px;
+  margin-top: 24px;
+  border-top: var(--rule);
+  padding-top: 18px;
+}
+.meta-row { display: flex; flex-direction: column; gap: 4px; }
+.meta-k { font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); }
+.meta-v { font-family: var(--font-display); font-size: 19px; }
+
+.featured-link {
+  margin-top: 28px;
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.16em; text-transform: uppercase;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 6px;
+  align-self: flex-start;
+}
+
+/* ───── section header ───── */
+/* The HTML hidden attribute always wins. An author display (grid, flex)
+   otherwise overrides the UA's [hidden] rule, and an unhydrated template
+   renders as an empty skeleton to the reader - the third-variable block
+   shipped exactly that way. */
+[hidden] { display: none !important; }
+
+.section { padding: 88px 0; border-top: var(--rule); }
+/* a bordered hero already draws this line - the first section after it
+   must not draw it again (the doubled rules the 2026-09-12 audit found on
+   every detail page) */
+[class*="-hero"] + .section, [class*="-hero"] + main > .section:first-child,
+.wrap:has(> [class*="-hero"]) + .section { border-top: 0; }
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.6fr minmax(0, 1fr);
+  /* the eyebrow, the headline, and the marginal note are three voices in one
+     conversation - they face each other at centre, not stacked on a floor */
+  align-items: center;
+  gap: 32px;
+  margin-bottom: 56px;
+  padding-bottom: 24px;
+  border-bottom: 0;
+  background: var(--ruled);
+}
+.section-no { font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.16em; color: var(--ink-mute); }
+.section-title {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(32px, 6vw, 88px);
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+.section-title em { color: var(--oxblood); font-weight: 500; }
+.section-kicker { font-family: var(--font-display); font-style: italic; font-size: 19px; color: var(--ink-2); text-align: right; font-weight: 500; }
+.section-kicker .kicker-note { display: block; margin-top: 10px; font-size: 16px; color: var(--ink-mute); }
+
+/* ───── pairing logic (principles) ───── */
+.principles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: var(--rule);
+  border-right: 0; border-bottom: 0;
+}
+.principle {
+  border-right: var(--rule);
+  border-bottom: var(--rule);
+  padding: 28px 22px 32px;
+  min-height: 280px;
+  display: flex; flex-direction: column;
+  background: var(--paper);
+}
+.principle-no { font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.14em; color: var(--ink-mute); }
+.principle-axis {
+  font-family: var(--font-display); font-size: 26px; line-height: 1.15;
+  margin: 24px 0 16px;
+}
+.principle-axis em { font-style: italic; color: var(--oxblood); }
+.principle-body { font-size: 19px; line-height: 1.6; color: var(--ink-2); }
+.principle-spectrum {
+  margin-top: auto;
+  padding-top: 18px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.spectrum-bar { height: 1px; background: var(--ink); position: relative; }
+.spectrum-bar::before, .spectrum-bar::after {
+  content: ""; position: absolute; top: -3px; width: 1px; height: 7px; background: var(--ink);
+}
+.spectrum-bar::before { left: 0; }
+.spectrum-bar::after { right: 0; }
+.spectrum-bar i {
+  position: absolute; top: -4px; width: 9px; height: 9px; background: var(--oxblood); border-radius: var(--blot);
+  transform: translateX(-50%);
+}
+.spectrum-labels { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-mute); }
+
+/* ───── filter bars ───── */
+.filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  align-items: baseline;
+  padding: 18px 0;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  margin-bottom: 0;
+}
+.filterbar > * + * { border-left: 0; }
+.fb-search {
+  flex: 0 1 auto; padding: 0; display: flex; align-items: baseline; gap: 10px;
+}
+.fb-search[data-open-search] { cursor: pointer; transition: background 120ms; }
+.fb-search[data-open-search]:hover { background: var(--paper-2); }
+.fb-search[data-open-search]:hover .mono:first-child { color: var(--ink); }
+.fb-search input {
+  flex: 1; border: 0; background: transparent; outline: none;
+  font: inherit; font-family: var(--font-display); font-style: italic; font-size: 25px; color: var(--ink);
+}
+.fb-search input::placeholder { color: var(--ink-mute); }
+.fb-icon { width: 14px; height: 14px; opacity: .6; }
+.fb-cell { padding: 0; display: flex; gap: 10px; align-items: baseline; }
+.fb-cell .k { font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); }
+.fb-cell .v { font-family: var(--font-display); font-size: 21px; display: flex; align-items: center; gap: 8px; }
+.fb-cell .v::after { content: "▾"; font-size: 12.5px; color: var(--ink-mute); margin-left: auto; }
+.fb-toggle { display: flex; align-items: center; padding: 0 12px; gap: 0; }
+.fb-toggle button {
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 8px 12px; color: var(--ink-mute); border-radius: 0;
+}
+.fb-toggle button.active { color: var(--ink); background: var(--paper-3); }
+
+/* swatch / chip row */
+.chips {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-bottom: 32px;
+}
+.chip {
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  border: var(--rule); padding: 7px 12px; border-radius: 100px; color: var(--ink-2); background: var(--paper);
+  display: inline-flex; align-items: center; gap: 8px;
+  cursor: pointer; transition: 120ms;
+}
+.chip:hover { border-color: var(--ink); color: var(--ink); }
+.chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip .x { color: var(--ink-mute); font-size: 12.5px; }
+.chip.on .x { color: color-mix(in oklch, var(--paper) 70%, transparent); }
+.chip .nib-glyph { width: 14px; height: 14px; }
+.chip-group-label {
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-mute); align-self: center; margin-right: 4px;
+}
+
+/* ───── facet bar (filter tabs + pills + panel) ─────
+ * Replaces the stacked .chips rows used on archive pages. One row of editorial
+ * tab labels, an active-pills row above (only when filters exist), and a
+ * panel below that reveals the currently-selected group's chip options.
+ */
+.facet-pills {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 14px 0;
+  border-bottom: var(--rule);
+}
+.facet-pills:empty { display: none; }
+.facet-pills .lbl {
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-mute); margin-right: 4px;
+}
+.facet-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--ink); color: var(--paper);
+  padding: 5px 6px 5px 10px; border-radius: 100px;
+  cursor: pointer; transition: 120ms;
+}
+.facet-pill:hover { background: var(--oxblood); }
+.facet-pill .pill-x {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px;
+  border-radius: 50%; background: color-mix(in oklch, var(--paper) 30%, transparent);
+  font-size: 12.5px; line-height: 1;
+}
+.facet-clear {
+  margin-left: auto;
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-mute); background: none; border: 0;
+  border-bottom: 1px solid var(--ink-mute);
+  padding: 0 0 2px; cursor: pointer;
+}
+.facet-clear:hover { color: var(--oxblood); border-bottom-color: var(--oxblood); }
+
+.facet-tabs {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 0;
+  padding: 18px 0 14px;
+  border-bottom: var(--rule);
+  font-family: var(--font-display);
+}
+.facet-tab {
+  font: inherit;
+  background: none; border: 0; cursor: pointer; padding: 4px 0;
+  color: var(--ink-2);
+  font-size: 27px;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  transition: color 120ms;
+}
+.facet-tab + .facet-tab::before {
+  content: "·";
+  color: var(--hairline-strong);
+  margin: 0 14px;
+  pointer-events: none;
+}
+.facet-tab:hover { color: var(--ink); }
+.facet-tab.has-active { color: var(--oxblood); font-style: italic; }
+.facet-tab.is-open {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--ink);
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+.facet-tab .count {
+  display: inline-block;
+  margin-left: 4px;
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.14em;
+  color: var(--ink-mute);
+  vertical-align: 2px;
+}
+.facet-tab.has-active .count { color: var(--oxblood); }
+.facet-tab.is-open .count    { color: var(--ink); }
+
+.facet-panel {
+  padding: 18px 0;
+  border-bottom: var(--rule);
+  display: none;
+  flex-wrap: wrap; gap: 8px;
+}
+.facet-panel.open { display: flex; }
+
+/* ───── pen archive grid ───── */
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 44px 36px;
+  border-top: 1px solid var(--ink);
+  padding-top: 34px;
+}
+.pen-card, .paper-card {
+  min-width: 0;
+  padding: 0 0 6px;
+  /* prototype cards are OPEN ledger entries on the page's grained ground.
+     A flat --paper fill over the textured body read as a pasted-on box,
+     and the open-rail alignment then looked like content touching a border
+     with no margins. The plate carries its own ground; the card does not. */
+  background: transparent;
+  display: flex; flex-direction: column;
+  gap: 14px;
+  position: relative;
+  min-height: 360px;
+}
+.pen-card:hover .card-plate, .pen-card:hover .sheet-plate,
+.paper-card:hover .card-plate, .paper-card:hover .sheet-plate { background: var(--cream); }
+.card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.card-no { font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.14em; color: var(--ink-mute); }
+.card-origin { font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.12em; color: var(--ink-mute); margin-left: auto; }
+
+/* "+ Flight" toggle on archive cards and collection rows */
+.card-flight {
+  font-family: var(--font-mono); font-size:12.5px;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  border: 1px solid var(--hairline); background: var(--paper);
+  color: var(--ink-mute);
+  padding: 3px 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 120ms, border-color 120ms, background 120ms;
+}
+.card-flight:hover { border-color: var(--oxblood); color: var(--oxblood); }
+.card-flight.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.pen-silhouette {
+  height: 110px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 8px 0 6px;
+}
+.pen-silhouette svg { height: 100%; width: auto; max-width: 100%; }
+
+.card-name {
+  /* archive card model names are 30/600 lh1.08 (pen-archive.txt:43,
+     paper-archive.txt:43, ink-cupboard.txt:61). anywhere-wrap at every
+     width: one catalogue variant arrived as a slash-run paragraph and
+     pushed /papers 79px sideways before this. */
+  font-family: var(--font-display); font-size: 30px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600;
+  overflow-wrap: anywhere; min-width: 0; }
+.card-name-variant, .card-name em { overflow-wrap: anywhere; }
+.card-brand { font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 4px; }
+.card-fav { font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--oxblood); margin-bottom: 6px; }
+
+.attr-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px 14px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px dotted var(--hairline-strong);
+}
+.attr { display: flex; flex-direction: column; gap: 2px; }
+.attr .k { font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); }
+.attr .v { font-size: 19px; overflow-wrap: anywhere; }
+
+.card-foot {
+  /* centre the chip against the price line - baseline-aligning a box
+     against serif text dropped it below the rail */
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 12px;
+  margin-top: 6px;
+  border-top: var(--rule);
+}
+.price { font-family: var(--font-display); font-size: 27px; }
+.tier {
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.18em; text-transform: uppercase;
+  /* a chip is an object ON the card: solid ground, quiet border, and the
+     left padding carries the tracking the last letter trails on the right */
+  padding: 4px 8px 4px 10px;
+  border: 1px solid color-mix(in oklch, var(--ink) 45%, transparent);
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+/* paper swatch */
+.paper-swatch {
+  height: 130px;
+  position: relative;
+  overflow: hidden;
+  margin: 4px 0 8px;
+  border: var(--rule);
+  /* Neutral base for papers without a researched tone (catalogue long tail).
+     The cream/ivory/bright identity classes override this. */
+  background: var(--paper-2);
+}
+/* .fill — the swatch fills its positioned container.
+   Use this INSTEAD of hand-writing `position:absolute; inset:0` inline. The
+   base class carries height:130px for the archive card, and `top:0 + bottom:0
+   + height:130px` is over-constrained: the browser drops `bottom` and strands
+   a 130px band at the top of a taller frame. That bug shipped twice. The
+   explicit width/height here is what actually resolves it — keep both. */
+.paper-swatch.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  margin: 0;
+}
+/* Tone buckets. These are the FALLBACK: a measured paper paints its researched
+   appearance.colorHex inline (see PenAndPaperSwatch.style in supabase.js), and
+   an inline background beats a class. These three values remain authoritative
+   for the ~1,191 catalogue long-tail rows, which have no measurement. */
+.paper-swatch.cream { background: oklch(94% 0.022 90); }
+.paper-swatch.ivory { background: oklch(96% 0.014 85); }
+.paper-swatch.bright { background: oklch(98% 0.005 240); }
+.paper-swatch.ruled::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 17px, color-mix(in oklch, var(--sapphire) 40%, transparent) 17px 18px);
+}
+.paper-swatch.dot::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(circle, color-mix(in oklch, var(--sapphire) 60%, transparent) 0.7px, transparent 1.2px);
+  background-size: 12px 12px;
+}
+.paper-swatch.grid::after {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--sapphire) 35%, transparent) 0 .5px, transparent .5px 100%),
+    linear-gradient(to bottom, color-mix(in oklch, var(--sapphire) 35%, transparent) 0 .5px, transparent .5px 100%);
+  background-size: 12px 12px;
+}
+.paper-swatch.blank { /* no overlay */ }
+.paper-swatch.laid::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(to right, transparent 0 7px, color-mix(in oklch, var(--ink) 4%, transparent) 7px 8px);
+}
+.paper-swatch .writing {
+  position: absolute; left: 14px; right: 14px; bottom: 14px;
+  font-family: var(--font-hand); font-style: normal; font-size: 25px; color: var(--sapphire); opacity: 1;
+  letter-spacing: 0.01em; line-height: 1.15;
+  /* one clean handwritten line: truncated with an ellipsis, never chopped
+     mid-word at the sheet's edge */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  z-index: 2;
+}
+.paper-swatch .swatch-tag {
+  position: absolute; top: 10px; right: 10px;
+  font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute);
+  background: var(--paper); padding: 3px 6px; border: var(--rule);
+  /* the ruling overlay (::after) paints above children: the writing carries
+     z-index 2 for exactly this reason, and the tag must too or a dot grid
+     runs straight through its ground */
+  z-index: 3;
+}
+
+/* spectrum mini bars for paper cards */
+.mini-spectrums { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: var(--rule); }
+.mini-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 12px; align-items: center; }
+.mini-row .k { font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); }
+.mini-bar { height: 1px; background: var(--hairline); position: relative; }
+/* No measurement on the row: a dotted rule with no marker, never a marker at 0. */
+.mini-bar.unmeasured { background: none; border-top: 1px dotted var(--hairline-strong); }
+.mini-bar i {
+  position: absolute; top: -3px; width: 7px; height: 7px; background: var(--ink); border-radius: 50%; transform: translateX(-50%);
+}
+
+/* ───── pairings catalog ───── */
+.pairings {
+  /* pairings-list.txt:22 - one marriage per ledger row, full width */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--ink);
+}
+/* pairings-list.txt:22-68 - a marriage is a ledger row: the mini sheet
+   with its true-ink sample, the marriage in words, and the sealed score
+   with the measured dry time beneath. */
+.pairing {
+  display: grid;
+  grid-template-columns: minmax(140px, 180px) minmax(0, 1fr) 120px;
+  gap: 36px;
+  align-items: center;
+  padding: 32px 0;
+  border-bottom: 1px dotted var(--hairline-strong);
+  text-decoration: none;
+  color: inherit;
+}
+.pairing-mini {
+  position: relative; display: block; aspect-ratio: 3/4;
+  box-shadow: 0 1px 0 color-mix(in oklch, var(--ink) 25%, transparent), 0 10px 24px color-mix(in oklch, var(--ink) 12%, transparent);
+}
+.pairing-mini .paper-swatch.fill { position: absolute; inset: 0; height: auto; }
+.pairing-mid { display: grid; gap: 8px; min-width: 0; }
+.pairing-no { font-family: var(--font-mono); font-size: 13.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-mute); }
+.pairing-no b { color: var(--oxblood); font-weight: 700; }
+.pairing-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.8vw, 38px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 600; }
+.pairing-title em { color: var(--oxblood); font-weight: 500; font-style: normal; }
+.pairing-x { font-family: var(--font-display); font-size: 17px; color: var(--ink-2); margin: 0; }
+.pairing-tags { display: flex; gap: 16px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 13.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); }
+.pairing-tags .ink-name { font-weight: 700; color: var(--ink); }
+.pairing-seal-col { display: grid; justify-items: center; gap: 8px; }
+.seal.seal-lg { width: 100px; height: 100px; font-size: 46px; }
+.pairing-dry { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); text-align: center; }
+@media (max-width: 640px) {
+  .pairing { grid-template-columns: minmax(0, 1fr) 88px; }
+  .pairing-mini { display: none; }
+  .seal.seal-lg { width: 76px; height: 76px; font-size: 36px; }
+}
+
+/* ───── detail sections ───── */
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.4fr;
+  gap: 64px;
+  align-items: start;
+}
+.detail-visual {
+  aspect-ratio: 3/4;
+  background: var(--paper-2);
+  border: var(--rule);
+  position: relative;
+}
+.detail-eyebrow { font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.16em; color: var(--ink-mute); margin-bottom: 14px; }
+.detail-name {
+  font-family: var(--font-display); font-size: 72px; line-height: 0.95; letter-spacing: -0.02em; font-weight: 600; }
+.detail-name em { color: var(--oxblood); font-weight: 500; }
+.detail-brand { font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-mute); margin: 14px 0 18px; }
+.detail-lede { font-family: var(--font-display); font-style: italic; font-size: 27px; line-height: 1.35; color: var(--ink-2); max-width: 40ch; font-weight: 500; }
+
+.spec-table {
+  margin-top: 36px;
+  border-top: var(--rule);
+}
+.spec-row {
+  display: grid; grid-template-columns: 180px minmax(0, 1fr) 140px;
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: var(--rule);
+  align-items: baseline;
+}
+.spec-row .label { font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-mute); }
+.spec-row .value { font-family: var(--font-display); font-size: 27px; }
+.spec-row .scale { display: flex; align-items: center; gap: 6px; }
+/* prototype detail.txt:121-124: a 2px warm track, a 12px OXBLOOD blot */
+.scale-bar { flex: 1; height: 2px; background: oklch(78% 0.03 75); position: relative; }
+.scale-bar i { position: absolute; top: -5px; width: 12px; height: 12px; background: var(--oxblood); border-radius: var(--blot); transform: translateX(-50%); }
+
+/* ───── writing sample ───── */
+.sample {
+  border: var(--rule);
+  background: var(--paper-2);
+  padding: 56px 64px;
+  position: relative;
+  margin-top: 40px;
+}
+.sample::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, color-mix(in oklch, var(--sapphire) 22%, transparent) 31px 32px);
+  pointer-events: none;
+}
+.sample-text {
+  font-family: var(--font-hand); font-style: normal; font-size: 36px; line-height: 1.4;
+  color: var(--sapphire);
+  position: relative;
+  letter-spacing: 0.005em;
+}
+.sample-text .line { display: block; }
+.sample-foot {
+  display: flex; justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--hairline-strong);
+  position: relative;
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute);
+}
+
+/* (The legacy .compare-grid/.cmp-* prototype styles lived here and silently
+   collided with compare.html's live .cmp classes — removed. The compare page
+   owns all of its grid styling in its own <style> block.) */
+
+/* ───── colophon ─────
+   Three bands. The top band is who we are beside the one thing a reader can
+   do here (the Weekly Pairing); the middle is four link groups of even
+   length, the essays set in two columns so no group towers over the others;
+   the foot is one line of imprint. */
+.colophon {
+  padding: 64px 0 28px;
+  border-top: 1px solid var(--ink);
+  background: var(--paper-2);
+  margin-top: 64px;
+}
+.colophon-top {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 64px; align-items: end;
+  padding-bottom: 40px; margin-bottom: 40px;
+  border-bottom: var(--rule);
+}
+.colophon-id p { margin: 0; }
+.colophon-grid {
+  /* minmax(0, …) rather than bare 1fr: a grid item's default min-width is
+     auto, so one unbreakable string (a Latin product name inside the Japanese
+     footer, the newsletter input) widens its track past the container and the
+     whole page scrolls sideways. Measured at 360px on every /?lang=ja page. */
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr); gap: 40px;
+}
+.colophon h4 { font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--oxblood); font-weight: 700; border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin: 0 0 12px; }
+.colophon p { font-size: 16px; line-height: 1.5; color: var(--ink-2); max-width: 38ch; } /* colophon.txt:25 */
+.colophon ul { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; margin: 0; }
+.colophon ul a { font-family: var(--font-display); font-size: 18px; line-height: 1.3; color: var(--ink); text-decoration: none; display: flex; gap: 10px; padding: 2px 0; } /* colophon.txt:49 */
+.colophon ul a [data-archive-count], .colophon ul a .count-blank {
+  color: var(--oxblood); font-weight: 600; font-variant-numeric: tabular-nums;
+  min-width: 2.6em; text-align: right; flex: none;
+}
+.colophon ul a:hover { color: var(--oxblood); }
+.colophon ul a kbd {
+  font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .06em;
+  color: var(--ink-mute); border: 1px solid var(--hairline-strong); border-radius: 3px;
+  padding: 1px 5px; align-self: center;
+}
+/* the essays: one group, two columns, read down then across */
+.colophon-notes ul { display: block; columns: 2; column-gap: 40px; }
+.colophon-notes li { break-inside: avoid; padding-bottom: 6px; }
+.colophon-notes .notes-all a { color: var(--oxblood); font-weight: 600; }
+.colophon-mark {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: var(--font-display); font-size: 30px; font-weight: 600; letter-spacing: 0; margin-bottom: 14px; line-height: 1;
+  color: var(--ink); text-decoration: none;
+}
+.colophon-mark .topbar-nib { width: 30px; height: 34px; }
+.colophon-news { max-width: 480px; justify-self: end; width: 100%; }
+.colophon-news h4 { border-bottom: 0; padding-bottom: 0; margin-bottom: 6px; }
+.colophon-news p { margin: 0 0 14px; max-width: none; }
+.colophon-news form, .essay-newsletter form { display: flex; gap: 10px; }
+.colophon-news input[type="email"], .essay-newsletter input[type="email"] {
+  flex: 1; min-width: 0;
+  font-family: var(--font-mono); font-size:14.5px; letter-spacing: 0.04em;
+  color: var(--ink); background: transparent;
+  border: none; border-bottom: 1px solid var(--hairline-strong);
+  padding: 8px 2px; border-radius: 0;
+}
+.colophon-news input[type="email"]:focus, .essay-newsletter input[type="email"]:focus { outline: none; border-bottom-color: var(--oxblood); }
+.colophon-news button, .essay-newsletter button {
+  font-family: var(--font-mono); font-size:14.5px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--cream); background: var(--ink); border: 0;
+  padding: 10px 16px; cursor: pointer; white-space: nowrap;
+}
+.colophon-news button:hover, .essay-newsletter button:hover { color: var(--paper, #fff); background: var(--oxblood); }
+.colophon-news button:disabled, .essay-newsletter button:disabled { opacity: 0.5; cursor: default; }
+
+/* ── Essay-end capture — the Weekly Pairing form at the earned moment.
+   Same form idiom as .colophon-news; the input/button rules above are shared. ── */
+.essay-newsletter {
+  max-width: 640px; margin: 64px auto 0; padding: 30px 24px 8px;
+  border-top: 1px solid var(--hairline-strong);
+}
+.essay-newsletter h4 { font-family: var(--font-display); font-weight: 500; font-size: 26px; margin: 0 0 6px; }
+.essay-newsletter p { margin: 0 0 14px; color: var(--ink-mute); }
+.colophon-news [data-news-msg] { margin: 10px 0 0; font-family: var(--font-mono); font-size:13.5px; letter-spacing: 0.06em; color: var(--ink-mute); min-height: 1em; }
+@media (max-width: 800px) {
+  .colophon-news form, .essay-newsletter form { flex-direction: column; }
+}
+.colophon-foot {
+  margin-top: 48px; padding-top: 18px; border-top: var(--rule);
+  display: flex; justify-content: space-between; gap: 24px;
+  font-family: var(--font-mono); font-size: 13.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); /* colophon.txt:82 */
+}
+/* the triptych reads as one line: left ragged-right, middle centred,
+   right flush to the rail - each voice aligned to its own edge */
+.colophon-foot > span { flex: 1 1 0; min-width: 0; }
+.colophon-foot > span:first-child { flex-grow: 1.8; }
+.colophon-foot > span:nth-child(2) { text-align: center; }
+.colophon-foot > span:last-child { text-align: right; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px 24px; }
+.colophon-foot a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; }
+.colophon-foot a:hover { color: var(--oxblood); border-bottom-color: var(--oxblood); }
+@media (max-width: 1000px) {
+  .colophon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .colophon-notes { grid-column: 1 / -1; }
+  .colophon-notes ul { columns: 3; }
+}
+@media (max-width: 800px) {
+  .colophon-top { grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
+  .colophon-news { justify-self: start; }
+  .colophon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .colophon-notes ul { columns: 2; }
+  .colophon-foot { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .colophon-foot > span:nth-child(2), .colophon-foot > span:last-child { text-align: left; justify-content: flex-start; }
+  .colophon ul a kbd { display: none; } /* no keyboard to press it on */
+}
+@media (max-width: 520px) {
+  /* Archive and Find hold short labels and share a row; the longer groups
+     take the full width, the essays in a single column. */
+  .colophon-grid { gap: 28px 20px; }
+  .colophon-grid > div:nth-child(3) { grid-column: 1 / -1; }
+  .colophon-notes ul { columns: 1; }
+  .colophon ul a { font-size: 17px; }
+}
+
+/* ───── data tables ───── */
+/*
+   One pattern for every table on the site. There were five: .dt-table on
+   /dry-time, .faq-table on /faq, .verdict-table across the six essays,
+   .meas-table on /pairing, .vs-table on /versus. Each carried its own copy of
+   the same rules, each drifted, and three of them overflowed the viewport.
+
+   Two rules, and neither is negotiable.
+
+   1. No table scrolls horizontally, and none sits in an overflow-x container.
+      A table that scrolls sideways cannot be read as a table: the row label
+      leaves the screen exactly when the reader reaches the column they came
+      for, so comparison stops working, and comparison is the only reason any
+      of these tables exist. Measured before this block existed: /dry-time's
+      triples table ran 640px past its wrapper at 390px wide and 50px past on a
+      1440px desktop; /faq ran 157px past the document at 320px; the essays
+      ran 62px past.
+
+   2. Type is never shrunk to buy a column. Cell copy was 12.5px and label
+      columns 11px across these tables, with `white-space: nowrap` on the first
+      column - which is what forced the overflow in the first place. 15px
+      floor for content, 12px for the uppercase column heads.
+
+   Below 820px each row becomes its own card, so every number keeps its label
+   beside it instead of at the far end of a scroll. The markup carries explicit
+   ARIA roles because display:block strips the implicit table semantics out of
+   the accessibility tree, and data-label on each cell is what the card prints
+   in place of the column head.
+
+   Locked by tests/no-horizontal-scroll.spec.ts. If it fails, fix the table.
+*/
+table.dt-table, table.faq-table, table.verdict-table, table.meas-table, table.vs-table {
+  width: 100%; border-collapse: collapse; font-size: 19px;
+}
+table.faq-table, table.verdict-table, table.meas-table, table.vs-table {
+  font-family: var(--font-mono);
+}
+table.dt-table thead th, table.faq-table th, table.verdict-table th,
+table.vs-table thead th {
+  font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  font-weight: 500; text-align: left; padding: 10px 12px;
+  border-bottom: 1px solid var(--ink);
+}
+/* A column head sits over its own column. The rule above set every head left
+   while /dry-time's readings are right-aligned, which put "EF" at one edge of
+   the column and "6 s" at the other. Heads follow their data: text columns
+   left, reading columns right. Checked by tests/no-horizontal-scroll.spec.ts,
+   which reads the computed alignment of each head and of the cells beneath it
+   rather than trusting this comment. */
+table.dt-table thead th[data-num-head] { text-align: right; }
+table.dt-table thead th:first-child { text-align: left; padding-left: 0; }
+table.dt-table td, table.faq-table td, table.verdict-table td,
+table.meas-table td, table.vs-table td {
+  padding: 11px 12px; border-bottom: 1px dotted var(--hairline-strong); vertical-align: top;
+}
+/* The label column: still quieter than the data, no longer 11px, and never
+   nowrap. A first column that refuses to wrap sets the table's minimum width
+   from its longest specimen name. */
+table.faq-table td:first-child, table.verdict-table td:first-child,
+table.meas-table td:first-child, table.vs-table td:first-child {
+  color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.1em;
+  font-size: 16px; white-space: normal;
+}
+/* Readings never wrap; names always may. */
+table.dt-table td.dt-num { white-space: nowrap; }
+table.dt-table td.dt-text { text-align: left; white-space: normal; line-height: 1.35; }
+
+@media (max-width: 820px) {
+  table.dt-table, table.faq-table, table.verdict-table, table.meas-table, table.vs-table,
+  table.dt-table tbody, table.faq-table tbody, table.verdict-table tbody,
+  table.meas-table tbody, table.vs-table tbody,
+  table.dt-table tr, table.faq-table tr, table.verdict-table tr,
+  table.meas-table tr, table.vs-table tr,
+  table.dt-table th, table.faq-table th, table.verdict-table th,
+  table.meas-table th, table.vs-table th,
+  table.dt-table td, table.faq-table td, table.verdict-table td,
+  table.meas-table td, table.vs-table td {
+    display: block;
+  }
+  table.dt-table thead, table.faq-table thead, table.verdict-table thead,
+  table.meas-table thead, table.vs-table thead,
+  table.faq-table tr.thead-row, table.verdict-table tr.thead-row {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    overflow: hidden; clip-path: inset(50%);
+  }
+  table.dt-table tr, table.faq-table tr, table.verdict-table tr,
+  table.meas-table tr, table.vs-table tr {
+    border: 1px solid var(--hairline); padding: 14px 16px 6px; margin: 0 0 12px;
+  }
+  /* The row's own name heads its card. */
+  table.dt-table th[scope="row"],
+  table.faq-table td:first-child, table.verdict-table td:first-child,
+  table.meas-table td:first-child, table.vs-table td:first-child {
+    padding: 0 0 10px; border-bottom: 1px solid var(--hairline);
+    font-size: 20px; color: var(--ink); text-align: left;
+  }
+  table.dt-table td, table.faq-table td:not(:first-child),
+  table.verdict-table td:not(:first-child),
+  table.vs-table td:not(:first-child) {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 20px; padding: 8px 0; border-bottom: 0; text-align: right;
+    /* A value longer than the space its label leaves drops to its own line
+       instead of pushing the card, and the page, past the viewport. */
+    flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere;
+  }
+  table.dt-table td::before, table.faq-table td:not(:first-child)::before,
+  table.verdict-table td:not(:first-child)::before,
+  table.vs-table td:not(:first-child)::before {
+    content: attr(data-label);
+    font-family: var(--font-mono); font-size:14.5px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-mute);
+    /* A pseudo flex item defaults to min-width:auto; a long column title as
+       data-label then refuses to shrink and pushes the card past 320. */
+    min-width: 0; overflow-wrap: anywhere;
+  }
+  /* Verdict tables label their cells with full column titles. On a card that
+     title owns its line; the value sits under it, never beside it. */
+  table.verdict-table td:not(:first-child)::before {
+    text-align: left; flex: 0 0 100%;
+  }
+  /* .meas-table has no column heads to borrow - it is already label, value,
+     note. Stack it plainly rather than print an empty label before each cell. */
+  table.meas-table td:not(:first-child) {
+    padding: 6px 0; border-bottom: 0; text-align: left;
+  }
+}
+
+/* ───── image-slot frames ───── */
+.slot-frame { position: relative; overflow: hidden; }
+.slot-frame image-slot { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.slot-frame image-slot::part(empty),
+.slot-frame image-slot::part(slot) { background: var(--paper-2); }
+.hero-slot { --slot-empty-bg: var(--paper-2); }
+
+/* ───── find-my-pairing picker ───── */
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.2fr;
+  gap: 64px;
+  border-top: 1px solid var(--ink);
+  padding-top: 36px;
+}
+.picker-axes { display: flex; flex-direction: column; }
+.picker-axis {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 90px;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 0;
+  border-bottom: var(--rule);
+}
+.picker-axis:last-child { border-bottom: 0; }
+.picker-axis .ak { font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-mute); }
+.picker-axis .av { font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1; text-align: right; color: var(--ink); }
+.picker-track {
+  position: relative; height: 36px;
+  display: flex; align-items: center;
+}
+/* the rail line — sits at the vertical centre of the 36px track, where the thumb's centre is */
+.picker-track::before {
+  content: ""; position: absolute;
+  left: 0; right: 0;
+  top: 50%;
+  height: 1px;
+  margin-top: -0.5px;
+  background: var(--ink);
+}
+/* tick marks — short verticals centred on the rail, not full-height bars */
+.picker-track::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: 50%;
+  height: 9px;
+  margin-top: -4.5px;
+  background-image: repeating-linear-gradient(to right, transparent 0 calc(20% - 0.5px), var(--hairline-strong) calc(20% - 0.5px) 20%);
+  pointer-events: none;
+}
+.picker-track input[type=range] {
+  appearance: none; -webkit-appearance: none;
+  width: 100%; background: transparent; margin: 0;
+  position: relative; z-index: 2;
+  height: 36px;
+}
+.picker-track input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--oxblood); border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1px var(--ink);
+  cursor: grab;
+}
+.picker-track input[type=range]::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--oxblood); border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1px var(--ink);
+  cursor: grab;
+}
+.picker-track input[type=range]::-webkit-slider-runnable-track { background: transparent; height: 36px; }
+.picker-ends {
+  position: absolute; inset: auto 0 -4px 0;
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute);
+  pointer-events: none;
+}
+
+.picker-results {
+  display: flex; flex-direction: column; gap: 0;
+  border: var(--rule);
+  background: var(--paper);
+  align-self: start;
+}
+.picker-results-head {
+  padding: 18px 22px 24px;
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-bottom: 0;
+  background: var(--ruled), var(--paper-2);
+}
+.picker-results-head .pr-count { font-family: var(--font-display); font-size: 36px; }
+.picker-results-head .pr-count em { color: var(--oxblood); font-style: italic; }
+.picker-results-head .pr-meta { font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-mute); }
+.picker-result {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 18px; align-items: center;
+  padding: 18px 22px;
+  border-bottom: var(--rule);
+}
+.picker-result:last-child { border-bottom: 0; }
+.picker-result:hover { background: var(--paper-2); }
+.pr-rank { font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.16em; color: var(--ink-mute); width: 40px; }
+/* The row is a container, not a link: its destination is the COUNTERPART
+   specimen (the pen, on a paper page), and the curated marriage is a second,
+   quieter destination beside it. Linking the whole row at the pairing record
+   sent a reader who asked "which pens suit this paper" to a third page about
+   both, when what they wanted was the pen. */
+.pr-title { font-family: var(--font-display); font-size: 30px; line-height: 1.05; display: block; color: inherit; font-weight: 600; letter-spacing: -0.02em; }
+a.pr-title:hover { color: var(--oxblood); }
+.pr-title em { color: var(--oxblood); font-weight: 500; }
+.pr-sub { font-family: var(--font-display); font-style: italic; font-size: 17px; color: var(--ink-2); margin-top: 2px; }
+.pr-note { font-family: var(--font-mono); font-style: normal; font-size:12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); white-space: nowrap; }
+.pr-note:hover { color: var(--oxblood); }
+/* Which KIND of specimen this row names. A paper page's marriages list read
+   "Vanishing Point × No. 16 Dot Pad" - brand stripped, and the paper you were
+   already standing on repeated in every row. Four mentions of the paper on
+   screen, nothing identifying a pen, so a reader asked to "see its pairings"
+   was shown what looked like three more papers. The counterpart now leads with
+   its maker, and this line says what it is. */
+.pr-kind { font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-mute); display: block; margin-bottom: 5px; }
+/* A marriage row names its ink and how the ink gets into the pen, under the
+   paper (Micah 2026-10-06: the list named only the paper, so an iron gall
+   bottle married to a safari never said "Z 28 converter"). */
+.pr-ink { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.08em; color: var(--ink-2); margin-top: 6px; overflow-wrap: anywhere; }
+.pr-ink a { color: inherit; border-bottom: 1px solid var(--rule-color, currentColor); }
+.pr-ink a:hover { color: var(--oxblood); }
+.fill-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; box-shadow: 0 0 0 1px var(--ink-mute); }
+/* What to fill it with (public.best_inks): one group per route the pen takes. */
+.fill-picks { border-bottom: var(--rule); margin-bottom: 8px; }
+.fill-lede { padding: 14px 22px 0; color: var(--ink-mute); font-size: 15px; }
+.fill-head { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); margin: 0; padding: 18px 22px 6px; font-weight: 600; }
+.fill-empty { padding: 4px 22px 16px; color: var(--ink-mute); }
+/* A pick names an ink and a paper; both can be long ("Clairefontaine Classic
+   Staplebound Pocket Notebook"). .pr-note is nowrap for short labels, which
+   pushed the page sideways at phone width, so the paper link here wraps. */
+.fill-group .pr-title { font-size: 22px; }
+.fill-group .pr-sub { font-size: 15px; overflow-wrap: anywhere; }
+.fill-group .pr-note { white-space: normal; }
+.pr-score {
+  font-family: var(--font-display); font-size: 27px;
+  display: flex; flex-direction: column; align-items: flex-end;
+}
+.pr-score .lbl { font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.14em; color: var(--ink-mute); }
+.picker-foot {
+  padding: 14px 22px;
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-mute);
+  background: var(--paper-2);
+}
+
+.picker-footnote {
+  font-family: var(--font-mono);
+  font-size:12.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: var(--rule);
+}
+
+/* ───── the compare flight (floating chip + panel) ───── */
+.tray {
+  position: fixed; right: 20px; bottom: 20px;
+  z-index: 40;
+  /* chip first in DOM (so its CTA is the first visible compare link),
+     reversed so the panel opens above it */
+  display: flex; flex-direction: column-reverse; align-items: flex-end;
+  gap: 10px;
+  /* compare-tray.txt: every tray label is the display serif in tracked
+     caps, not the mono - the tray is a slip of the almanac's own paper */
+  font-family: var(--font-display);
+}
+.tray-chip {
+  display: flex; align-items: stretch;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-left: 3px solid var(--oxblood);
+  /* square corners and an ink-tinted throw (compare-tray.txt:8) */
+  box-shadow: 0 12px 32px color-mix(in oklch, var(--ink) 22%, transparent);
+  overflow: hidden;
+  transition: transform 160ms ease;
+}
+.tray-chip { transform: rotate(-0.4deg); }
+.tray-chip.bump { animation: tray-bump 320ms ease; }
+@keyframes tray-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.06) rotate(-0.4deg); }
+  100% { transform: scale(1); }
+}
+.tray-chip-main {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.tray-chip-main:hover { background: var(--paper-2); }
+.tray-fan { display: flex; align-items: center; }
+.tray-fan-item { display: block; width: 34px; height: 20px; margin-left: -12px; }
+.tray-fan-item:first-child { margin-left: 0; }
+.tray-fan-item .tray-mini {
+  width: 34px; height: 22px; flex: none; position: relative; overflow: hidden;
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--hairline-strong);
+}
+.tray-mini + .tray-mini { margin-left: -8px; }
+.tray-mini .stroke {
+  position: absolute; left: 15%; right: 15%; top: 45%; height: 3px;
+  display: block; border-radius: 2px; opacity: .9;
+}
+.tray-fan-item .tray-mini svg { width: 100%; height: auto; padding: 2px; }
+.tray-chip-label {
+  font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.tray-chip-cta {
+  display: flex; align-items: center;
+  padding: 10px 16px;
+  background: var(--ink); color: var(--paper);
+  font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.tray-chip-cta:hover { background: var(--oxblood); }
+
+.tray-panel {
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(60vh, 480px);
+  overflow-y: auto;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-left: 3px solid var(--oxblood);
+  box-shadow: 0 16px 48px color-mix(in oklch, var(--ink) 25%, transparent);
+  padding: 16px 18px 12px;
+}
+.tray-panel-head {
+  display: flex; align-items: baseline; gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink);
+}
+.tray-panel-title {
+  font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink);
+  margin-right: auto;
+}
+.tray-clear {
+  font-size: 12.5px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ink-mute);
+  border-bottom: 1px solid var(--ink-mute);
+  padding-bottom: 1px;
+}
+.tray-clear:hover { color: var(--oxblood); border-color: var(--oxblood); }
+.tray-close { font-size: 16px; color: var(--ink-mute); padding: 0 2px; line-height: 1; }
+.tray-close:hover { color: var(--ink); }
+
+.tray-group { padding-top: 12px; }
+.tray-group-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-mute);
+  padding-bottom: 6px;
+}
+.tray-group-head .cap { opacity: 0.55; }
+.tray-group-cta { color: var(--oxblood); letter-spacing: 0.12em; }
+.tray-group-cta:hover { border-bottom: 1px solid var(--oxblood); }
+
+.tray-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  /* the flight's rows are the ledger's dotted line (compare-tray.txt:48) */
+  border-bottom: 1px dotted var(--hairline-strong);
+}
+.tray-group .tray-row:last-child { border-bottom: 0; }
+.tray-row .tray-mini {
+  width: 48px; height: 28px;
+  background: var(--paper-2);
+  border: 1px solid var(--hairline-strong);
+  overflow: hidden;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.tray-row .tray-mini svg { width: 100%; height: auto; padding: 2px; }
+.tray-row-body { min-width: 0; display: flex; flex-direction: column; }
+.tray-row-name {
+  font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1.15;
+  color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tray-row-name:hover { color: var(--oxblood); }
+.tray-row-sub {
+  font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-top: 1px;
+}
+.tray-row-remove { color: var(--ink-mute); font-size: 16px; padding: 4px 6px; }
+.tray-row-remove:hover { color: var(--oxblood); }
+
+.tray-hint {
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px dotted var(--hairline-strong);
+  font-family: var(--font-display); font-style: italic;
+  font-size: 14px; color: var(--ink-mute);
+}
+
+/* paper minis: the archive card class carries a fixed height — pin it */
+.tray-mini .paper-swatch, .tray-mini.paper .paper-swatch {
+  height: 100% !important; width: 100%; min-height: 0; margin: 0; border: 0;
+}
+.tray-mini.paper { overflow: hidden; }
+
+@media (max-width: 640px) {
+  .tray { right: 10px; bottom: 10px; left: 10px; align-items: stretch; }
+  /* the bottom tab bar owns the bottom edge on phones - the tray floats
+     clear of it, never under it */
+  body.has-mobile-tabs .tray { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  .tray-chip { justify-content: space-between; }
+  .tray-chip-main { flex: 1; }
+  .tray-panel { width: 100%; max-height: 60vh; }
+}
+
+
+/* ───── grouped attribute cards (detail pages) ───── */
+.attr-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--ink);
+  border-left: var(--rule);
+}
+.attr-group {
+  padding: 32px 36px 28px;
+  border-right: var(--rule);
+  border-bottom: var(--rule);
+  background: var(--paper);
+}
+.attr-group.tall { grid-row: span 2; }
+.attr-group.wide { grid-column: span 2; }
+@media (max-width: 430px) {
+  .attr-groups { grid-template-columns: minmax(0, 1fr); }
+  .attr-group.wide { grid-column: auto; }
+  .attr-group.tall { grid-row: auto; }
+}
+.attr-group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 24px;
+  border-bottom: 0;
+  background: var(--ruled);
+  margin-bottom: 14px;
+}
+.attr-group-head .ttl {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600; /* prototype detail.txt:103 - the group title carries weight */
+  line-height: 1.0;
+  letter-spacing: -0.01em;
+}
+.attr-group-head .ttl em { color: var(--oxblood); font-style: italic; }
+.attr-group-head .num {
+  font-family: var(--font-mono);
+  font-size:13.5px;
+  letter-spacing: .16em;
+  color: var(--ink-mute);
+  text-transform: uppercase;
+}
+.attr-group-lede {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  margin-bottom: 14px;
+  max-width: 36ch;
+}
+.attr-list { display: flex; flex-direction: column; }
+.attr-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.4fr;
+  gap: 18px;
+  align-items: baseline;
+  padding: 11px 0 10px;
+  border-bottom: 1px dotted var(--hairline-strong);
+}
+.attr-line:last-child { border-bottom: 0; }
+.attr-line .label {
+  font-family: var(--font-mono);
+  font-size: 13.5px; /* prototype detail.txt:115 */
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  padding-top: 5px;
+}
+.attr-line .value {
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 500; /* prototype detail.txt:118 */
+  line-height: 1.2;
+  text-align: right;
+}
+.attr-line .value em { color: var(--oxblood); font-style: italic; }
+.attr-line .label, .attr-line .value { min-width: 0; overflow-wrap: break-word; }
+
+/* Attribute cards collapse to one column on phones — two 1fr tracks plus
+   long label/value pairs otherwise exceed the viewport's min-content. */
+@media (max-width: 640px) {
+  .attr-groups { grid-template-columns: minmax(0, 1fr); }
+  .attr-group { padding: 24px 20px 22px; }
+}
+/* Three sub-columns inside a wide group (Ergonomics on pen.html, Format on
+   paper.html). At phone width three tracks were ~95px each and the two-track
+   .attr-line inside them rendered every label one letter per line. */
+.attr-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 760px) {
+  .attr-cols { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .attr-cols > div + div { border-top: var(--rule); padding-top: 12px; }
+}
+.attr-line.with-meter {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.attr-line.with-meter .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.4fr;
+  gap: 18px;
+  align-items: baseline;
+}
+.attr-line .meter { position: relative; padding: 4px 0 0; }
+.attr-line .meter .scale-bar {
+  height: 1px; background: var(--hairline); position: relative;
+}
+.attr-line .meter .scale-bar::before,
+.attr-line .meter .scale-bar::after {
+  content: ""; position: absolute; top: -3px; width: 1px; height: 7px; background: var(--ink);
+}
+.attr-line .meter .scale-bar::before { left: 0; }
+.attr-line .meter .scale-bar::after  { right: 0; }
+.attr-line .meter .scale-bar i {
+  position: absolute; top: -3px; width: 7px; height: 7px;
+  background: var(--ink); border-radius: var(--blot); transform: translateX(-50%);
+}
+.attr-line .meter .ends {
+  display: flex; justify-content: space-between;
+  /* Scale captions are single words that cannot break; when the tracked caps
+     outgrow a phone column the row wraps rather than widening the page. */
+  flex-wrap: wrap; gap: 2px 12px;
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-mute);
+  margin-top: 4px;
+}
+.attr-line .tag {
+  display: inline-block;
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-2);
+  border: 1px solid var(--ink); padding: 3px 8px;
+  margin-left: 6px; vertical-align: 2px;
+}
+.attr-tag-row {
+  /* wrapped chip rows need more air vertically than chips do laterally:
+     two filled .primary chips 6px apart read as one broken block */
+  display: flex; flex-wrap: wrap; gap: 8px 6px;
+  padding-top: 10px;
+  /* a tag group is a paragraph: the next label must not hug its chips */
+  margin-bottom: 18px;
+}
+.attr-tag-row:last-child { margin-bottom: 0; }
+.attr-tag-row .tag {
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-2);
+  border: var(--rule); padding: 4px 8px;
+}
+.attr-tag-row .tag.primary {
+  background: var(--ink); color: var(--paper); border-color: var(--ink);
+}
+
+/* Editor's strip below the groups */
+.editor-strip {
+  display: grid;
+  grid-template-columns: 1.4fr minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  border: var(--rule);
+  border-top: 0;
+  background: var(--paper-2);
+}
+.editor-strip > div {
+  padding: 28px 32px;
+  border-right: var(--rule);
+}
+.editor-strip > div:last-child { border-right: 0; }
+.editor-strip h4 {
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--ink-mute); font-weight: 500;
+  margin-bottom: 12px;
+}
+.editor-strip .quote {
+  font-family: var(--font-display); font-style: italic;
+  font-size: 27px; line-height: 1.35; color: var(--ink-2);
+}
+.editor-strip ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.editor-strip ul li {
+  font-family: var(--font-display); font-size: 21px;
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding-bottom: 6px;
+  border-bottom: var(--rule);
+}
+.editor-strip ul li .lk { font-family: var(--font-mono); font-size:12.5px; letter-spacing: .14em; color: var(--ink-mute); }
+
+/* transparent-PNG ready slot — keeps a subtle paper tone behind product cutouts */
+.slot-frame { background: var(--paper-2); }
+.slot-frame image-slot::part(img) { object-fit: contain; }
+
+@media (max-width: 1100px) {
+  .attr-groups { grid-template-columns: minmax(0, 1fr); }
+  .attr-group { border-right: 0; }
+  .attr-group.tall { grid-row: auto; }
+  .attr-group.wide { grid-column: auto; }
+  .editor-strip { grid-template-columns: minmax(0, 1fr); }
+  .editor-strip > div { border-right: 0; border-bottom: var(--rule); min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 640px) {
+  .editor-strip > div { padding: 22px 20px; }
+}
+
+/* ───── ink archive (ink.html) ───── */
+.ink-archive {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* the facet-tabs rail above already rules this seam */
+  border-left: var(--rule);
+}
+.ink-card {
+  border-right: var(--rule);
+  border-bottom: var(--rule);
+  background: var(--paper);
+  padding: 22px 22px 24px;
+  display: flex; flex-direction: column;
+  gap: 14px;
+  min-height: 440px;
+  position: relative;
+}
+.ink-card:hover { background: var(--paper-2); }
+.ink-card .card-top { display: flex; justify-content: space-between; align-items: baseline; }
+.ink-swatch {
+  height: 140px;
+  position: relative;
+  border: var(--rule);
+  overflow: hidden;
+  margin: 6px 0 6px;
+  display: flex; align-items: flex-end;
+}
+.ink-swatch::before {
+  /* base wash of the ink colour */
+  content: ""; position: absolute; inset: 0;
+  background: var(--ink-color, oklch(28% 0.06 255));
+}
+.ink-swatch::after {
+  /* a hint of pooling at the bottom — darker shade */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 32%;
+  background: linear-gradient(to top,
+    var(--ink-shade-low, oklch(20% 0.06 255)) 0%,
+    transparent 100%);
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+}
+.ink-swatch .swatch-tag {
+  position: absolute; top: 10px; left: 10px;
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--paper);
+  background: rgba(0,0,0,0.25); padding: 4px 8px; backdrop-filter: blur(4px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.ink-swatch .swatch-marks {
+  position: absolute; top: 10px; right: 10px;
+  display: flex; gap: 4px;
+}
+.ink-swatch .swatch-marks .m {
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--paper);
+  background: rgba(0,0,0,0.35); padding: 3px 6px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.ink-swatch .sheen-stripe {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 18px;
+  background: var(--ink-sheen);
+  mix-blend-mode: screen;
+  opacity: 0.85;
+}
+.ink-swatch .shimmer-dust {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle, var(--ink-shimmer, transparent) 0.8px, transparent 1px),
+    radial-gradient(circle, var(--ink-shimmer, transparent) 0.6px, transparent 1px);
+  background-size: 13px 13px, 21px 21px;
+  background-position: 0 0, 7px 7px;
+  opacity: 0.7;
+  mix-blend-mode: screen;
+}
+.ink-swatch .writing {
+  position: absolute; left: 14px; right: 14px; bottom: 26px;
+  font-family: var(--font-display); font-style: italic; font-size: 26px;
+  color: var(--paper); opacity: 0.95;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+
+.ink-card .card-brand { font-family: var(--font-mono); font-size:12.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 2px; }
+.ink-card .card-trans { font-family: var(--font-display); font-style: italic; font-size: 17px; color: var(--ink-mute); }
+
+.ink-card .stats {
+  display: flex; flex-direction: column; gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: var(--rule);
+}
+.ink-card .stats .row {
+  display: grid; grid-template-columns: 80px minmax(0, 1fr) 32px;
+  gap: 10px; align-items: center;
+}
+.ink-card .stats .row .k {
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-mute);
+}
+.ink-card .stats .row .bar {
+  height: 1px; background: var(--hairline); position: relative;
+}
+.ink-card .stats .row .bar i {
+  position: absolute; top: -3px; width: 7px; height: 7px;
+  background: var(--ink); border-radius: var(--blot); transform: translateX(-50%);
+}
+.ink-card .stats .row .v {
+  font-family: var(--font-display); font-size: 19px;
+  text-align: right; font-variant-numeric: tabular-nums;
+}
+.ink-card .card-foot {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding-top: 12px;
+  margin-top: 6px;
+  border-top: var(--rule);
+}
+.ink-card .card-foot .fam {
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: .18em;
+  text-transform: uppercase; padding: 4px 8px; border: 1px solid var(--ink);
+}
+.ink-card .card-foot .price {
+  font-family: var(--font-display); font-size: 22px;
+}
+
+@media (max-width: 1100px) {
+  .ink-archive { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ───── hue swatch filter (ink.html) ───── */
+.hue-row {
+  display: flex; gap: 4px; align-items: stretch;
+  border: var(--rule);
+  height: 56px;
+  margin-bottom: 32px;
+}
+.hue-row > div {
+  flex: 1; position: relative;
+  /* min-width:0 at EVERY width - thirteen labelled cells' intrinsic label
+     widths pushed the band 4px past a 768 viewport */
+  min-width: 0; overflow: hidden;
+  cursor: pointer;
+  border-right: var(--rule);
+  display: flex; align-items: flex-end;
+  padding: 6px 8px;
+}
+.hue-row > div:last-child { border-right: 0; }
+.hue-row > div .hue-label {
+  position: relative; z-index: 2;
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--paper);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hue-row > div.empty .hue-label { color: var(--ink-mute); text-shadow: none; }
+.hue-row > div.empty { background: var(--paper-2); }
+.hue-row > div:not(.empty):hover { filter: brightness(0.82); }
+@media (max-width: 640px) {
+  /* Eleven labelled cells can't fit a phone — the band becomes a pure
+     colour strip; each cell keeps its aria-label for assistive tech. */
+  .hue-row > div { min-width: 0; }
+  .hue-row > div .hue-label { display: none; }
+  .hue-row { height: 44px; }
+}
+.hue-band-label {
+  font-family: var(--font-mono);
+  font-size:12.5px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 8px;
+}
+
+/* dense mode (tweak) */
+body.dense .section { padding: 56px 0; }
+body.dense .principle { min-height: 220px; padding: 20px 18px 24px; }
+body.dense .pen-card, body.dense .paper-card { min-height: 300px; padding: 18px 18px 20px; }
+body.dense .pairing { min-height: 320px; padding: 24px; }
+body.dense .sample { padding: 36px 40px; }
+
+@media (max-width: 1100px) {
+  .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pairings { grid-template-columns: minmax(0, 1fr); }
+  .featured-grid { grid-template-columns: minmax(0, 1fr); }
+  .detail { grid-template-columns: minmax(0, 1fr); }
+  .section-head { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .section-kicker { text-align: left; font-style: italic; font-weight: 500; }
+}
+
+@media (max-width: 640px) {
+  /* Pairing cards stack their two inner columns — long marriage titles
+     otherwise inflate the min-content past the viewport. */
+  .pairing { grid-template-columns: minmax(0, 1fr); gap: 20px; min-height: 0; }
+  .pairing-score { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pairing-title { overflow-wrap: break-word; font-weight: 600; letter-spacing: -0.02em; }
+  /* Archive cards go single-column — at two-up the 26px card names
+     (e.g. "Staplebound") exceed a phone-width track. */
+  .archive-grid { grid-template-columns: minmax(0, 1fr); }
+  .card-name { overflow-wrap: break-word; font-weight: 600; letter-spacing: -0.02em; }
+}
+
+/* ── Pagination (states.txt:132-140) ──────────────────────────────────
+   One shared block - pens/papers/pairings each carried a mono-faced copy.
+   The prototype walks the page numbers in the display serif, tracked
+   caps, the current page inked and underlined. */
+.pagination {
+  display: flex; justify-content: center; align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 56px 0 32px;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.pagination a, .pagination span { padding: 4px 6px; }
+.pagination .current { color: var(--ink); border-bottom: 1px solid var(--ink); }
+.pagination a:hover { color: var(--oxblood); }
+
+/* ── Skeleton loaders ─────────────────────────────────────────────── */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.35; }
+  50%       { opacity: 0.65; }
+}
+.skeleton-card {
+  display: grid; gap: 12px;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+.skeleton-card::before {
+  content: ""; display: block; height: 14px; width: 60%; background: var(--paper-2);
+}
+.skeleton-card::after {
+  content: ""; display: block; aspect-ratio: 4/5; background: var(--paper-2) var(--ruled) center 44% / 80px 6px repeat-x;
+}
+.skeleton-card-sm {
+  height: 26px; width: 80%; background: var(--paper-2);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+/* ── Save to Collection button ────────────────────────────────────── */
+.fav-btn {
+  font-family: var(--font-mono);
+  font-size:12.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+  padding: 3px 8px;
+  transition: color 120ms, border-color 120ms;
+  user-select: none;
+}
+.fav-btn:hover       { color: var(--oxblood); border-color: var(--oxblood); }
+.fav-btn--on         { color: var(--oxblood); }
+.fav-btn--on:hover   { color: var(--ink-mute); }
+
+/* ── the phone is an app (<=640px) ────────────────────────────────────────
+   A fixed bottom tab bar carries the five primary rooms; its icons are the
+   almanac's own kanji. The masthead reduces to mark + search + language,
+   the nav ribbon retires, and no type renders below the phone floor. */
+.mobile-tabs { display: none; }
+@media (max-width: 640px) {
+  .mobile-tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: color-mix(in oklch, var(--paper) 94%, transparent);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--ink);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .mobile-tabs a {
+    display: grid; justify-items: center; align-content: center; gap: 2px;
+    min-height: 54px; padding: 7px 1px 6px;
+    text-decoration: none; color: var(--ink-mute);
+  }
+  .mobile-tabs .mt-kanji { font-family: var(--font-display); font-size: 20px; line-height: 1; font-weight: 600; }
+  .mobile-tabs .mt-label {
+    font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0;
+    text-transform: uppercase; max-width: 100%; overflow: hidden;
+    white-space: nowrap; text-overflow: ellipsis;
+  }
+  .mobile-tabs a[aria-current="page"] { color: var(--oxblood); }
+  .mobile-tabs a[aria-current="page"] .mt-kanji { font-weight: 700; }
+  body.has-mobile-tabs { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  /* the ribbon retires - the tab bar is the navigation */
+  body.has-mobile-tabs .topbar-nav { display: none; }
+  body.has-mobile-tabs .topbar-inner { grid-template-rows: auto; padding-bottom: 10px; }
+
+  /* the phone type floor: chrome never below 13.5, labels at 14, the small
+     print legible at arm's length */
+  .topbar-nav a, .topbar-meta { font-size: 14px; }
+  .topbar-mark { font-size: 22px; }
+  .card-attr-line, .card-no, .pairing-no, .attr-line .label, .keyspec .k,
+  .sample-card-head, .sample-card-foot .mm .k, .pp-card-visual .pp-label,
+  .feat-eyebrow, div[class*="hero-issue"], .maker-card .mk-meta,
+  .colophon-foot, .ps-foot { font-size: 14px; }
+  .attr-line .value { font-size: 19px; }
+  .keyspec .v { font-size: 24px; }
+  .feat-facts .v { font-size: 21px; }
+  .tag, .attr-tag-row .tag { font-size: 13.5px; padding: 6px 10px; }
+  .facet-tab { min-height: 44px; }
+  .chip { min-height: 40px; padding: 8px 14px; }
+  .topbar-search-hint { padding: 8px 6px; }
+}
+
+/* Bilingual display copy: paired .only-en / .only-ja elements, switched by
+   <html lang>. Each language gets its own DESIGNED line (with its own accent),
+   never an English frame with a translated word dropped in. The essays carry
+   per-page copies of this rule; this global one covers every other surface. */
+html[lang="ja"] .only-en { display: none; }
+html:not([lang="ja"]) .only-ja { display: none; }
+
+/* ── Japanese typography (:lang(ja) — i18n.js sets <html lang>) ─────────── */
+:lang(ja) {
+  /* Latin stays in the house faces; kana/kanji fall through to Mincho /
+     Gothic system stacks. No webfont download. */
+  --font-display: "Cormorant Garamond", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-display);
+  --font-hand: "Caveat", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", cursive;
+}
+/* The mono-caps tracking idiom doesn't exist in Japanese — wide letter-
+   spacing breaks kana rhythm. A slight uniform tracking reads correctly for
+   CJK and is harmless on the Latin that remains. */
+:lang(ja) * { letter-spacing: 0.05em !important; }
+/* Japanese has no italics; emphasis carries through the oxblood colour the
+   em elements already wear. Translated chrome ledes drop the slant too. */
+:lang(ja) :is(em, i, .lede) { font-style: normal; }
+:lang(ja) .picker-axis-value, :lang(ja) .picker-result-sub { font-style: normal; }
+/* Negative display tracking is wrong for CJK glyphs. */
+:lang(ja) h1, :lang(ja) h2, :lang(ja) h3 { letter-spacing: 0 !important; }
+/* CJK line wrapping */
+:lang(ja) p, :lang(ja) .lede, :lang(ja) .deck { line-break: strict; overflow-wrap: anywhere; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   THE POCKET EDITION
+   Below 880px the almanac re-sets itself the way a broadsheet becomes a
+   bunko-bon: same text, different edition. One column, one gutter, one
+   reading rhythm. The masthead is a title strip, not a control panel; the
+   nav is a contents ribbon; running heads hold one line; display type is
+   sized to wrap as a set stack, never one orphaned word per line.
+   Selectors are element-qualified on purpose — per-page <style> blocks
+   load after this sheet and would otherwise win the tie.
+   ════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 880px) {
+  /* ── masthead: mark left, search + language right, nothing else ── */
+  .topbar-inner {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
+    padding: 10px var(--pad-x) 0;
+    gap: 0;
+  }
+  .topbar-mark { grid-column: 1; grid-row: 1; }
+  .topbar-meta { grid-column: 2; grid-row: 1; justify-self: end; gap: 14px; }
+  .topbar-meta > span { display: none; }
+  .topbar-meta > .pp-search-trigger,
+  .topbar-meta > .lang-toggle { display: flex; }
+  .topbar-meta, .topbar-search-hint, .lang-toggle, .lang-toggle button { white-space: nowrap; }
+
+  /* The ⌘K chord is a desktop affordance; on a phone the trigger is a tap.
+     The language toggle shows only the language you can switch TO — the
+     current one is the page itself. Both cuts exist so the mark, the search
+     word, and the toggle share one 320px line without colliding. */
+  .kbd-hint { display: none; }
+  .topbar-nav a, .topbar-meta { font-size: 13.5px; }
+  .topbar-mark { font-size: 20px; }
+  .topbar-mark .topbar-nib { width: 22px; height: auto; }
+  .topbar-meta { gap: 10px; }
+  .topbar-search-hint { padding-inline: 0; }
+  .lang-toggle .sep,
+  .lang-toggle button[aria-pressed="true"] { display: none; }
+
+  /* ── contents ribbon: thumbable, edge-faded, no clipped words ── */
+  .topbar-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 24px;
+    padding: 12px 28px 12px 0;
+    border-top: var(--rule);
+    margin-top: 10px;
+    white-space: nowrap;
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 36px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 36px), transparent);
+  }
+  .topbar-nav::-webkit-scrollbar { display: none; }
+  .topbar-nav a { flex-shrink: 0; padding: 4px 0; }
+
+  /* ── filtering becomes a gesture: search + facet tabs, no spreadsheet ── */
+  .filterbar .fb-cell { display: none; }
+  .filterbar .fb-search { padding: 16px 18px; }
+}
+
+@media (max-width: 640px) {
+  /* ── the type scale, re-set for the pocket page ──
+     Display faces drop to sizes that wrap as a designed two-line stack. */
+  h1.feat-h1 { font-size: clamp(44px, 13vw, 60px); line-height: 0.96; }
+  h1.pen-archive-hero-title, h1.paper-archive-hero-title, h1.ink-hero-title,
+  h1.pairings-hero-title, h1.catalogue-hero-title, h1.picker-hero-title,
+  h1.compare-hero-title, h1.collection-hero-title {
+    font-size: clamp(40px, 12vw, 56px);
+    line-height: 1.0;
+  }
+  h1.essay-hero-title { font-size: clamp(32px, 9.5vw, 42px); line-height: 1.08; }
+  .section-title, h2.section-title { font-size: clamp(30px, 8.5vw, 42px); font-weight: 600; letter-spacing: -0.02em; }
+
+  /* ledes read as captions, not competing heads */
+  .pen-archive-hero-tag p.lede, .paper-archive-hero-tag p.lede,
+  .ink-hero-tag p.lede, .pairings-hero-tag p.lede, .catalogue-hero-tag p.lede,
+  .picker-hero-tag p.lede, .compare-hero-tag p.lede,
+  p.compare-hero-tag { font-size: 21px; line-height: 1.55; }
+  p.feat-deck { font-size: 22px; margin-top: 24px; }
+
+  /* hero side-notes: desktop-authored <br> breaks widow badly at phone
+     measure — let the text wrap naturally instead */
+  .ink-hero-tag br { display: none; }
+
+  /* running heads hold the line: items wrap as units, never mid-word */
+  /* on phones the running head is a left-set stack, not a ragged wrap */
+  div[class*="hero-issue"], .feat-eyebrow, .essay-hero-issue,
+  .pairing-hero-eyebrow {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 6px;
+    justify-content: flex-start;
+  }
+  /* items wrap as units, and a long unit (the count line, a mood pair)
+     shrinks and ellipsizes instead of pushing the page sideways */
+  div[class*="hero-issue"] > *, .feat-eyebrow > *, .essay-hero-issue > * {
+    white-space: nowrap; min-width: 0; max-width: 100%;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* facet tabs: same voice, pocket size */
+  .facet-tab { font-size: 22px; }
+  .facet-tab + .facet-tab::before { margin: 0 10px; }
+
+  /* detail-page attribute cards */
+  .attr-group { padding: 24px 20px 22px; }
+  .attr-group-head .ttl { font-size: 30px; }
+
+  /* essays: bunko measure */
+  .essay p { font-size: 22px; line-height: 1.7; }
+  .essay p.lede { font-size: 26px; font-style: italic; font-weight: 500; }
+  .essay p.beat { font-size: 22px; }
+
+  /* ink swatch cards read one to a page, like plates in the almanac */
+  .ink-archive { grid-template-columns: minmax(0, 1fr); }
+
+  /* vertical rhythm: the pocket page breathes in smaller intervals */
+  .section { padding: 52px 0; }
+  .section-head { margin-bottom: 32px; }
+}
+
+/* ── "Where to buy" — primary commerce CTA, in the detail-page hero ────────── */
+.buy-links { margin: 24px 0 4px; }
+.buy-links[hidden] { display: none; }
+.buy-kicker { display: block; font-family: var(--font-mono); font-size:12.5px; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--ink-mute); margin-bottom: 10px; }
+.buy-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+.buy-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size:14.5px; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 13px 22px; border: 1px solid var(--ink); color: var(--ink);
+  text-decoration: none; transition: background 120ms, color 120ms, border-color 120ms, transform 80ms;
+}
+.buy-link:hover { background: var(--paper-2); transform: translateY(-1px); }
+.buy-link .buy-arrow { opacity: 0.5; }
+/* the earning retailer (Amazon) — filled, the obvious primary action */
+.buy-link--primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.buy-link--primary:hover { background: var(--oxblood); border-color: var(--oxblood); color: var(--paper); }
+.buy-link--primary .buy-arrow { opacity: 0.75; }
+@media (max-width: 600px) { .buy-row { flex-direction: column; } .buy-link { justify-content: center; } }
+
+/* ── Sources ────────────────────────────────────────────────────────────────
+   Rendered by sources.js from public.measurement_sources. Appears only on
+   entities that have at least one checked measurement. */
+.src-list { list-style: none; margin: 12px 0 0; padding: 0; border-top: var(--rule); }
+.src-item {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) minmax(120px, 180px) minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: var(--rule);
+  align-items: baseline;
+}
+.src-field {
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing: .06em;
+  color: var(--ink-mute); word-break: break-word;
+}
+.src-name { font-family: var(--font-display); font-size: 17px; }
+.src-name a { color: var(--oxblood); text-decoration: none; border-bottom: 1px solid currentColor; }
+.src-note {
+  font-family: var(--font-display); font-style: italic; font-size: 17px;
+  color: var(--ink-2); line-height: 1.5;
+  /* citation notes quote raw URLs; an unbroken 60-char token latched the
+     phone layout viewport at 494px and stretched the tab bar (2026-09-14) */
+  overflow-wrap: anywhere; min-width: 0;
+}
+.src-name { overflow-wrap: anywhere; min-width: 0; }
+.src-item > * { min-width: 0; }
+@media (max-width: 720px) {
+  .src-item { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+
+/* ── v4 restyle: measured numbers keep columns even in a serif world ────── */
+.dt-num, .spec-row .value, .attr .v, .price, .score-cell .v,
+.picker-axis .av, .meta-v, table td, .keyspecs .v, .cv-val {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── v4 restyle: judgements are handwritten; measurements are not ───────── */
+.pr-score, .score-cell .v, .cat-verdict .cv-score, .affinity-dial .number {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-variant-numeric: normal;
+}
+.seal {
+  display: grid; place-items: center;
+  border-radius: var(--blot);
+  border: 2px solid var(--oxblood); color: var(--oxblood);
+  font-family: var(--font-hand); font-weight: 700;
+  transform: rotate(-6deg);
+}
+.seal.filled { background: var(--oxblood); color: var(--cream); }
+
+/* ── v4 restyle: editorial prose in the editor's hand ───────────────────── */
+:is(.tasting-note, .editor-strip .tasting-note, .long-note .tasting-note) {
+  font-family: var(--font-hand); font-style: normal;
+  font-size: 27px; line-height: 1.35; font-weight: 400;
+}
+.tasting-note p + p { margin-top: 0.5em; }
+.signature { font-family: var(--font-hand); font-size: 22px; color: var(--ink-mute); }
+
+/* ── v4 restyle: the nib test card (pairing cards) ──────────────────────── */
+.pairing-paper-field { position: relative; flex: 1; width: 100%; }
+.nt-sample  { position: absolute; left: 8%; right: 8%; top: 9%; font-family: var(--font-hand); line-height: 1.15; max-height: 46%; overflow: hidden; overflow-wrap: anywhere; text-align: left; }
+.nt-strokes { position: absolute; left: 8%; width: 84%; top: 56%; height: 26%; overflow: visible; }
+.nt-caption { position: absolute; left: 8%; right: 30%; bottom: 9px; font-size: 12.5px; letter-spacing: .1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+.pairing-visual .seal { position: absolute; right: -12px; bottom: -12px; width: 60px; height: 60px; font-size: 30px; z-index: 2; }
+
+/* ── v4 restyle: the nib mark, and text on dark grounds ─────────────────── */
+.topbar-mark { display: inline-flex; align-items: center; gap: 10px; }
+.topbar-nib { width: 22px; height: 25px; color: var(--oxblood); flex: none; }
+.band .mono, .band .sr-kicker { color: var(--cream); opacity: .82; }
+
+.filterbar .mono:first-child, .fb-cell .mono:first-child { color: var(--oxblood); font-weight: 700; }
+
+/* ── prototype detail pages: kanji section heads, keyspec rules, meters ── */
+.section-head .sec-kanji, .attr-group-head .sec-kanji {
+  font-size: 40px; font-weight: 700; color: var(--oxblood); line-height: 1;
+}
+.attr-group-head .g-kanji { font-size: 28px; font-weight: 700; color: var(--oxblood); }
+/* prototype sample-card foot (detail.txt:157-166): three freestanding
+   tick cells under the sheet - no boxed strip, no top hairline; the
+   sheet's own shadow is the separation. Values 21px/600. */
+.sample-card-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; }
+.sample-card-foot .mm { padding: 2px 12px; border-left: 1px solid var(--ink); display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: break-word; }
+.sample-card-foot .mm .k { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-mute); }
+.sample-card-foot .mm .v { font-family: var(--font-display); font-size: 21px; font-weight: 600; }
+.sample-card-foot .mm .v em { color: var(--oxblood); font-style: normal; }
+
+/* prototype detail keyspecs (detail.txt lines 71-79): freestanding stats
+   on the open ground. Auto-fit 160px columns, 18px of air between rows, a
+   single ink tick on each stat's left - no box, no hairline cage. The
+   boxed two-column table this replaces mixed a heavy ink tick into light
+   hairline rules and crushed the cell insets. */
+.keyspecs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 18px 0;
+  margin-bottom: 28px;
+  border: 0;
+}
+.keyspec, .keyspecs .keyspec {
+  border-left: 1px solid var(--ink); background: transparent; padding: 4px 18px;
+  min-width: 0; overflow-wrap: break-word;
+}
+.keyspec .v { font-family: var(--font-display); font-size: 22px; font-weight: 500; line-height: 1.2; margin-top: 2px; }
+.keyspec .k { font-family: var(--font-mono); font-size: 13.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-mute); }
+.keyspec .v { font-size: 22px; font-weight: 500; line-height: 1.2; margin-top: 2px; }
+.attr-line .label { font-size: 13.5px; letter-spacing: .14em; }
+.attr-line .value { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.attr-line .meter .scale-bar { height: 2px; }
+.attr-line .meter .scale-bar i {
+  width: 12px; height: 12px; top: -5px; margin-left: -6px;
+  background: var(--oxblood); border-radius: var(--blot);
+}
+.hanko-note {
+  position: absolute; top: -14px; right: 28px; writing-mode: vertical-rl;
+  background: color-mix(in oklch, var(--cream) 70%, transparent);
+  color: var(--oxblood); border: 1.5px solid var(--oxblood);
+  padding: 12px 7px; font-size: 15px; letter-spacing: .2em; font-weight: 600;
+  border-radius: 3px 5px 4px 6px; transform: rotate(3deg);
+}
+.editor-strip { position: relative; background: var(--paper-2); padding: 40px 44px; }
+.editor-strip .signature, .editor-strip .by { font-family: var(--font-hand); font-size: 22px; color: var(--ink-mute); }
+.picker-result .pr-score, .marriage-seal {
+  width: 68px; height: 68px; border-radius: var(--blot); border: 2px solid var(--oxblood);
+  color: var(--oxblood); display: grid; place-items: center;
+  font-family: var(--font-hand); font-size: 30px; font-weight: 700; transform: rotate(-6deg);
+  position: relative;
+}
+/* Phone width: a 40px rank column, a 68px stamp and the gaps left a marriage
+   or fill row 44px for "Pilot Iroshizuku Shin-kai" at 320px (2026-10-06),
+   one syllable per line. The rank rides above the title; the stamp shrinks. */
+@media (max-width: 560px) {
+  .picker-result { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; padding: 16px 16px; }
+  .picker-result .pr-rank { grid-column: 1 / -1; width: auto; }
+  .picker-result .pr-title { font-size: 22px; }
+  .picker-result .pr-score { width: 52px; height: 52px; font-size: 24px; }
+}
+/* the stamp holds ONLY the number - a 55px word cannot live inside a 68px
+   ring's upper arc. The label sits beneath the seal, level (counter-rotated),
+   the way a stamp is captioned. */
+.picker-result .pr-score .lbl {
+  position: absolute; top: calc(100% + 4px); left: 50%;
+  transform: translateX(-50%) rotate(6deg);
+  font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase;
+  white-space: nowrap;
+}
+/* a suggestion without a score is a caption, not an empty stamp */
+.picker-result .pr-score.no-ring { width: auto; height: auto; border: 0; border-radius: 0; transform: none; }
+.picker-result .pr-score.no-ring .lbl { position: static; transform: none; }
+.related a, .related-row { border-bottom: 1px dotted var(--hairline-strong); }
+
+.section-no-wrap { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.section-no-wrap .sec-kanji { flex: none; }
+
+.clear-filters {
+  border: 1px solid var(--ink); background: transparent; color: var(--ink);
+  padding: 11px 20px; margin-top: 18px; cursor: pointer;
+  font-family: var(--font-display); font-size: 13.5px; letter-spacing: .16em;
+  text-transform: uppercase; font-weight: 700; white-space: nowrap;
+}
+.clear-filters:hover { background: var(--ink); color: var(--cream); }
+
+/* ── the marriage sheet: every pairing's hero, and its social card ───────
+   The composition the front page introduced: the paper as a full-bleed
+   sheet on the hatched ground, the sample line handwritten in the
+   pairing's ink, the nib's three test strokes, the pen's photograph
+   riding over the top edge at -32°, the affinity seal. Rendered from the
+   pairing's own rows wherever a pairing is the subject. */
+.marriage-ground {
+  background: var(--hatch), var(--paper-2);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 25%, transparent);
+  padding: clamp(14px, 2.4vw, 30px);
+  margin: 8px 0 40px;
+}
+.marriage-sheet {
+  position: relative;
+  height: clamp(300px, 42vh, 520px);
+  border: var(--rule);
+  box-shadow: 0 1px 0 color-mix(in oklch, var(--ink) 20%, transparent);
+  overflow-x: clip; overflow-y: visible;
+}
+.marriage-sheet .paper-swatch.fill { position: absolute; inset: 0; height: auto; }
+.marriage-sheet .ms-sample {
+  position: absolute; left: 6%; right: 32%; top: 10%;
+  font-family: var(--font-hand); font-weight: 500; line-height: 1.15;
+  font-size: clamp(24px, 3vw, 42px);
+  max-height: 42%; overflow: hidden; overflow-wrap: anywhere; text-align: left;
+}
+.marriage-sheet .ms-strokes {
+  position: absolute; left: 6%; width: 52%; top: 58%; height: 22%; overflow: visible;
+}
+.marriage-sheet .ms-pen {
+  position: absolute; right: 0; top: -14%;
+  width: min(44%, 440px); aspect-ratio: 1; object-fit: contain;
+  transform: rotate(-32deg);
+  filter: drop-shadow(0 18px 24px color-mix(in oklch, var(--ink) 28%, transparent));
+  pointer-events: none;
+}
+.marriage-sheet .ms-caption {
+  position: absolute; left: 6%; right: 34%; bottom: 10px;
+  font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .1em;
+  text-transform: uppercase; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; opacity: .85;
+}
+.marriage-sheet .seal {
+  position: absolute; right: 20px; bottom: -16px;
+  width: 76px; height: 76px; font-size: 36px; z-index: 2;
+}
+@media (max-width: 760px) {
+  .marriage-sheet .ms-pen { display: none; }
+  .marriage-sheet .ms-sample { right: 8%; }
+  .marriage-sheet .ms-strokes { width: 84%; }
+  .marriage-sheet .seal { right: 12px; bottom: 8px; }
+}
+
+/* card mode: ?card=1 renders ONLY the sheet, sized for a 1200x630 capture */
+.og-card-mode body > *:not([data-og-root]) { display: none !important; }
+.og-card-mode [data-og-root] { display: block !important; }
+.og-card-mode .marriage-ground {
+  position: fixed; inset: 0; margin: 0; z-index: 999;
+  padding: 24px 28px;
+}
+.og-card-mode .marriage-sheet { height: calc(100vh - 48px); }
+.og-card-mode .marriage-sheet .ms-pen { display: block; width: min(40%, 420px); }
+.og-card-mode .marriage-sheet .ms-sample { font-size: 52px; max-height: 46%; }
+.og-card-mode .marriage-sheet .ms-caption { font-size: 15px; }
+.og-card-mode .marriage-sheet .ms-caption::after { content: " · pen paper & ink"; }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   The phone is a first-class reader (2026-09-14, Micah: the app must not
+   feel ported from the desktop). Three axes, one block, last in the
+   cascade so it wins: thumb targets stand 44px with air around them,
+   ledger rows breathe, and the smallest interactive type steps up from
+   the floor. Ornamental tracked-caps eyebrows keep their scale; this
+   block touches what a reader taps and reads. */
+@media (max-width: 640px) {
+  /* targets */
+  .card-flight { min-height: 44px; padding: 11px 16px; font-size: 13.5px; }
+  .fav-btn { min-height: 44px; padding: 11px 16px; font-size: 13.5px; }
+  .chip { min-height: 44px; padding: 11px 16px; font-size: 13.5px; }
+  .buy-link { min-height: 44px; padding: 11px 14px; display: inline-flex; align-items: center; gap: 6px; }
+  .pagination { gap: 8px 12px; padding: 48px 0 32px; }
+  .pagination a, .pagination span {
+    padding: 12px; min-height: 44px;
+    display: inline-flex; align-items: center;
+  }
+  .clear-filters { min-height: 44px; }
+  .tray-chip-main { min-height: 48px; }
+  .tray-chip-cta { min-height: 48px; }
+  .colophon ul { gap: 2px; }
+  .colophon ul a { padding: 10px 0; }
+  /* topbar controls: the hit area grows, the layout does not move */
+  .lang-toggle button { padding: 14px 8px; margin: -14px -2px; }
+  .pp-search-trigger { padding: 14px 10px; margin: -14px -10px; }
+  /* the breadcrumb strip wraps by unit, never mid-phrase */
+  .topbar-meta > span { white-space: nowrap; }
+  /* air */
+  .attr-line { padding: 14px 0 13px; }
+  .keyspecs { gap: 24px 0; }
+  .attr-group { padding: 26px 20px 24px; }
+  .section { padding: 64px 0; }
+  .note-card { padding: 30px 0; }
+  .src-item { padding: 16px 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   BEAUTY PASS · 2026-09-24
+   Padding, margins and Gestalt across the archives and the detail pages,
+   measured at 1440 and 390. Each rule names the defect it corrects. The
+   block sits last so it wins ties inside this sheet; where a per-page
+   <style> sets the same property, the selector is qualified to outrank it.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── archive cards ──
+   The foot (price + tier) is the ledger line. Cards in one grid row stretch
+   to the tallest, but the foot sat wherever the name's line count left it,
+   so a two-line name in one card dropped its price 40px below its
+   neighbours'. The foot now rests on the row's shared floor. */
+.archive-grid .pen-card .card-foot,
+.archive-grid .paper-card .card-foot { margin-top: auto; }
+
+/* The meta line never folds the flight button underneath itself. Wrapping
+   put "+ Flight" on a second line in three of four ink cards, which started
+   their bottle plates at three different heights. The meta wraps by word
+   inside its own space; the button stays anchored on the right. */
+.card-top { flex-wrap: nowrap; align-items: center; gap: 12px; }
+.card-top .card-no { min-width: 0; flex: 1 1 auto; }
+.card-top .card-flight { flex: none; }
+
+/* ── the ink cupboard ──
+   Three plates to a row, as pens and papers are, not four: a 300px bottle
+   plate under a 30-character maker line was the wrap above. The card is a
+   flex column (ink.html) so its foot can sit on the row's floor. */
+@media (min-width: 1101px) {
+  .ink-archive { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.ink-archive .ink-card .card-foot { margin-top: auto; }
+.ink-archive .ink-card .card-top { flex-wrap: nowrap; align-items: center; gap: 12px; }
+
+/* ── the filter block ──
+   Two rows read as two competing controls: the summary cells listed every
+   value the archive holds ("All · ARM · CAN · CN …") in 19px serif, one
+   line above the 27px facet tabs that actually filter. The summary is a
+   status line and now speaks like one; the tabs remain the instrument. */
+.filterbar { gap: 8px 28px; padding: 16px 0; }
+.fb-cell > span:not(.mono) { font-family: var(--font-display); font-style: italic; font-size: 18px; color: var(--ink-2); }
+/* The tabs' hairline closes the filter block and the first row of meta
+   lines opens the archive. The grid used to draw its own ink rule 60px
+   under that hairline, and once the slack between them was taken in the
+   two read as one double rule. One rule, then air, then the cards. */
+.archive-grid { border-top: 0; padding-top: 32px; }
+.pairings { border-top: 0; }
+@media (max-width: 880px) {
+  /* The search cue shared the rail with nothing: 18px of side padding
+     indented it alone. It sits on the rail; the hover ground bleeds out. */
+  .filterbar .fb-search { padding: 14px 10px; margin-inline: -10px; }
+}
+@media (max-width: 640px) {
+  /* Wrapped tabs began their second line with a stray "·". Words and air. */
+  .facet-tabs { gap: 0 24px; padding: 12px 0 10px; }
+  .facet-tab + .facet-tab::before { content: none; margin: 0; }
+  .archive-grid { padding-top: 24px; gap: 40px 24px; }
+}
+
+/* ── detail heroes ── */
+/* The retailer buttons sat 8px above the key specs; a paragraph's air. */
+.buy-links { margin: 24px 0 30px; }
+/* The weight is already the eyebrow's and the key specs' business; in the
+   title it is a subtitle line, set like the variant, not a second headline. */
+.paper-hero h1 .h1-gsm { font-size: .6em; font-weight: 400; color: var(--ink-2); }
+@media (max-width: 640px) {
+  /* The running head stacks on a phone, as every other running head does,
+     instead of wrapping "$ 360" alone onto a second line. */
+  .pen-hero-eyebrow, .paper-hero-eyebrow, .ink-hero-eyebrow {
+    flex-direction: column; align-items: flex-start; gap: 6px;
+  }
+  /* The pairing running head centred its middle line while the others sat
+     left; one edge for all three. */
+  .pairing-hero-eyebrow > * { text-align: left; max-width: 100%; }
+}
+/* The trail wraps by unit and the position ("1 of 148") never splits. */
+nav.breadcrumb { flex-wrap: wrap; gap: 6px 18px; }
+nav.breadcrumb > span:last-child { white-space: nowrap; flex: none; margin-left: auto; }
+
+/* ── attribute ledgers on a phone ──
+   The label track was 1fr against 1.4fr for the value: 116px, in which
+   "(DESIGNATION)" broke mid-word and left a ")" on a line of its own.
+   Equal tracks and a touch less tracking; long values still wrap by word. */
+@media (max-width: 640px) {
+  .attr-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .attr-line.with-meter { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .attr-line.with-meter .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .attr-line .label { letter-spacing: .1em; }
+}
+
+/* ── writing-sample cards (pen, paper, ink detail) ──
+   A paper name that ran to two lines, beside a weight line that broke into
+   three, pushed one sheet 40px below its neighbours. The weight never
+   breaks; the head holds two lines; the sheets line up. */
+.samples-grid .sample-card-head { align-items: flex-start; min-height: 44px; }
+.samples-grid .sample-card-head .nm { min-width: 0; }
+.samples-grid .sample-card-head .gsm,
+.samples-grid .sample-card-head .pen-mini,
+.samples-grid .sample-card-head .pn { flex: none; white-space: nowrap; }
+/* On a card narrower than 432px (a 480px phone) the unbreakable weight and
+   the name's longest word no longer share a line: the weight drops beneath
+   the name, flush right, instead of pushing the page sideways. The cards
+   are one to a row there, so nothing needs to line up across them. */
+@media (max-width: 480px) {
+  .samples-grid .sample-card-head { flex-wrap: wrap; row-gap: 2px; }
+  .samples-grid .sample-card-head .gsm,
+  .samples-grid .sample-card-head .pen-mini,
+  .samples-grid .sample-card-head .pn { margin-left: auto; }
+}
+
+/* ── the pairings ledger on a phone ──
+   A later block collapsed the row to one column and floated the seal,
+   centred, under the text. The seal belongs beside the marriage it scores:
+   the text takes the measure, the seal keeps an 80px column on the right. */
+@media (max-width: 640px) {
+  .pairings .pairing { grid-template-columns: minmax(0, 1fr) 92px; gap: 14px; align-items: center; padding: 26px 0; }
+  .pairings .pairing-mid { gap: 6px; }
+  .pairings .pairing-tags { gap: 4px 14px; }
+  .pairings .pairing-seal-col { gap: 6px; }
+  /* "DRY · M · 28 S" under a 76px seal: two even lines, never a lone "S". */
+  .pairings .pairing-dry { line-height: 1.5; letter-spacing: .1em; text-wrap: balance; }
+}
+
+/* ── the specimen facts (home + pairing) ──
+   auto-fit 110px tracks gave three columns at phone width and orphaned the
+   fourth fact alone on a second row. Two by two. */
+@media (max-width: 640px) {
+  .pp-card .pp-card-body .row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; }
+  a.feat-cta { font-size: 22px; }
+}
+
+
+/* Small phones, 320 to 359px: the masthead's search and language controls ran
+   20px into the wordmark, and "Sommelier" clipped in the tab bar
+   (site sweep, 2026-12-02). */
+@media (max-width: 359px) {
+  .topbar-mark { font-size: 18px; }
+  .topbar-meta { letter-spacing: 0.04em; }
+  .topbar-search-hint { padding: 2px 0; }
+  .mobile-tabs a { padding-inline: 0; }
+  .mobile-tabs .mt-label { font-size: 11.5px; }
+}
+
+
+/* ── The teardown strip (teardown-strip.js) ─────────────────────────────────
+   Editor's note 09's thirteen pens as links, on the home page and the pen
+   archive, drawn like the plate's own timeline: side elevations at one scale,
+   paper fill, ink line, red where the pen was new. Ancestors get cells half as
+   wide again, so one scale holds across the strip, on phones too (3fr against
+   2fr). */
+.tds { display: grid; grid-template-columns: minmax(0, 4.5fr) minmax(0, 10fr); column-gap: 28px; }
+.tds-era { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.tds-era + .tds-era { border-left: var(--rule); padding-left: 28px; }
+.tds-head { font-family: var(--font-display); font-size: 12.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 2px; }
+.tds-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.tds-thumb { position: relative; display: grid; justify-items: center; align-content: end; gap: 3px; padding: 6px 4px 8px; min-width: 0; font-family: var(--font-display); font-size: 14.5px; font-variant-numeric: lining-nums; color: var(--ink-mute); text-decoration: none; border-bottom: 2px solid transparent; transition: color 120ms, background-color 120ms, border-color 120ms; }
+.tds-thumb svg { display: block; width: 100%; height: auto; max-width: none; overflow: visible; }
+.tds-thumb path { fill: var(--paper); stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.tds-thumb path.hot { stroke: var(--oxblood); }
+.tds-yr { white-space: nowrap; }
+.tds-thumb:hover, .tds-thumb:focus-visible { color: var(--oxblood); background: var(--paper-2); border-bottom-color: var(--oxblood); }
+.tds-thumb:hover path, .tds-thumb:focus-visible path { fill: var(--paper-3); }
+.tds-vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 720px) {
+  .tds { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  .tds-era + .tds-era { border-left: 0; padding-left: 0; }
+  .tds-row { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 2fr)); row-gap: 4px; }
+  .tds-era[data-era="a"] .tds-row { grid-template-columns: repeat(3, minmax(0, 3fr)) minmax(0, 1fr); }
+}

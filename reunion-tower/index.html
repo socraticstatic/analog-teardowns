@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reunion Tower, taken apart · conscious_shell</title>
+<meta name="description" content="How the lights on Dallas' Reunion Tower work: 259 nodes, 8,547 RGBW pixels since the 2026 refit, and the picture every pixel samples. A film and a teardown you can drive.">
+<link rel="canonical" href="https://conscious-shell.com/reunion-tower">
+<meta property="og:title" content="Reunion Tower, taken apart">
+<meta property="og:description" content="259 nodes, 8,547 pixels, one picture. How the ball's lights work.">
+<meta property="og:image" content="https://conscious-shell.com/reunion-tower/poster.jpg">
+<meta property="og:type" content="video.other">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  @font-face { font-family: 'JetBrains Mono'; src: url('fonts/JetBrainsMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'JetBrains Mono'; src: url('fonts/JetBrainsMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  :root { --bg: #07070a; --bone: #e8e4dc; --warm: #c9b8a6; --dim: #6b6660; --ghost: #605a52; --magenta: #e040fb; --cyan: #00d4ff; --rule: #2a2620; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-variant-ligatures: none; }
+  html, body { background: var(--bg); color: var(--bone); font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  body { min-height: 100vh; display: flex; flex-direction: column; background: radial-gradient(ellipse 60% 40% at 15% 0%, rgba(224,64,251,0.12), transparent 70%), radial-gradient(ellipse 50% 40% at 90% 100%, rgba(0,212,255,0.07), transparent 70%), var(--bg); }
+  header, footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px clamp(16px, 5vw, 56px); font-size: 14px; }
+  header a { color: inherit; text-decoration: none; }
+  header .mark { display: flex; align-items: center; gap: 10px; }
+  header .mark i { width: 8px; height: 8px; background: var(--magenta); display: block; }
+  header .v { color: var(--dim); }
+  header .tag { color: var(--cyan); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; }
+  main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 8px clamp(16px, 5vw, 56px) 40px; }
+  h1 { font-weight: 400; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.15; }
+  h1 span { color: var(--magenta); text-shadow: 0 0 8px rgba(224,64,251,0.6), 0 0 26px rgba(224,64,251,0.3); }
+  .dek { margin-top: 12px; color: var(--warm); font-size: clamp(13px, 1.6vw, 15px); line-height: 1.6; max-width: 66ch; }
+  .film { margin-top: 26px; border: 1px solid rgba(0,212,255,0.25); box-shadow: 0 30px 80px rgba(0,0,0,0.6); background: #000; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 16px; background: var(--magenta); color: #0b0a08; font-weight: 700; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.ghost { background: transparent; color: var(--cyan); border: 1px solid rgba(0,212,255,0.6); }
+  .note { font-size: 12px; color: var(--dim); }
+  .facts { margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border: 1px solid #1f1c17; }
+  .facts div { padding: 14px 16px; border-right: 1px solid #1f1c17; border-bottom: 1px solid #1f1c17; }
+  .facts b { display: block; font-size: 22px; font-weight: 400; color: var(--bone); }
+  .facts span { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+  .how { margin-top: 30px; display: grid; gap: 14px; max-width: 76ch; font-size: 13.5px; line-height: 1.7; color: var(--warm); }
+  .how h2 { font-size: 11px; font-weight: 400; letter-spacing: 0.24em; text-transform: uppercase; color: var(--magenta); display: flex; align-items: center; gap: 8px; }
+  .how h2 i { width: 6px; height: 6px; background: var(--magenta); display: block; }
+  .how b { font-weight: 400; color: var(--bone); }
+  .src { margin-top: 30px; font-size: 11.5px; line-height: 1.9; color: var(--ghost); }
+  .src a { color: var(--dim); }
+  .src a:hover { color: var(--bone); }
+  footer { border-top: 1px solid var(--rule); color: var(--dim); flex-wrap: wrap; }
+  footer a { color: var(--warm); text-decoration: none; }
+  footer a:hover { color: var(--bone); }
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="https://conscious-shell.com/"><i></i><span>conscious_shell</span><span class="v">v5.0</span></a>
+  <div class="tag">teardown · dallas · 1978</div>
+</header>
+<main>
+  <h1>Reunion Tower, <span>taken apart_</span></h1>
+  <p class="dek">How the ball's lights work. Every show is a picture wrapped around the sphere; each of the 259 nodes samples that picture where it sits, and its driver splits the colour into the channels its LEDs have. Since March 2026 that is 33 RGBW pixels per node, white on its own die.</p>
+  <div class="film">
+    <video controls playsinline preload="metadata" poster="poster.jpg">
+      <source src="reunion-tower.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="actions">
+    <a class="btn" href="live.html">Drive the teardown</a>
+    <a class="btn ghost" href="reunion-tower.mp4" download>Download the film</a>
+    <span class="note">best on a desktop or a phone held sideways</span>
+  </div>
+  <div class="facts">
+    <div><b>259</b><span>nodes, one per strut joint</span></div>
+    <div><b>8,547</b><span>RGBW pixels since 2026</span></div>
+    <div><b>1 + 32</b><span>60 W centre, 1 W ring</span></div>
+    <div><b>118 ft</b><span>geodesic sphere</span></div>
+    <div><b>9 mi</b><span>of wire in the refit</span></div>
+  </div>
+  <div class="how">
+    <h2><i></i>Three generations of node</h2>
+    <p><b>Before 2011:</b> 130 W bulbs. <b>2011 to 2026:</b> one 50 W RGB pixel per node, 259 in all, red, green and blue mixed for every colour including white. <b>Since March 2026:</b> a 60 W RGBW centre LED and a ring of 32 1 W RGBW LEDs per node. The ring draws effects you only see up close; the W die makes cleaner whites and softer colours. The refit took 1.4 tons off the ball.</p>
+    <h2><i></i>What is modeled and what is not</h2>
+    <p>The counts, wattages, heights and the ride time are published figures. The four shows are illustrations, the power totals are nodes times watts, and the build order and lift count are the model's. The elevators run a 60-second ride to the GeO-Deck at 470 ft.</p>
+  </div>
+  <p class="src">Sources: <a href="https://www.dallasnews.com/news/2026/03/20/reunion-tower-upgrade-adds-thousands-of-lights-to-dallas-skyline/">Dallas Morning News</a> · <a href="https://www.audacy.com/krld/news/local/ask-the-expert-whats-new-with-the-lights-on-reunion-tower">KRLD</a> · <a href="https://www.fox4news.com/news/reunion-tower-installs-new-lights">Fox 4</a> · <a href="https://dallasvoice.com/beaming-pride/">Dallas Voice</a> · <a href="https://www.wiedamark.com/reunion-tower-wdm-lighting/">Wiedamark</a> · <a href="https://en.wikipedia.org/wiki/Reunion_Tower">Wikipedia</a>. A procedural model, not affiliated with Reunion Tower.</p>
+</main>
+<footer>
+  <span><a href="mailto:micah@conscious-shell.com">micah@conscious-shell.com</a></span>
+  <span><a href="https://conscious-shell.com">conscious-shell.com</a> · <a href="https://www.linkedin.com/in/micahboswell">in/micahboswell</a></span>
+</footer>
+</body>
+</html>

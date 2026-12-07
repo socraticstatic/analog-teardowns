@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Three ancestors and ten filling mechanisms, from the reed to the Pilot Capless, drawn at one scale. Turn each pen, take it apart, cut it open and work the filler.">
+<title>The Fountain Pen, in Every Incarnation · Pen Paper &amp; Ink</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<!--
+  ════════════════════════════════════════════════════════════════════════════
+  CLAUDE CODE · fountain-pen-incarnations.html
+  Editor's note 09. Route: /fountain-pen-incarnations
+  One interactive plate instead of a long read: thirteen pens at one scale, in
+  3D, each of which can be turned, taken apart, sectioned and filled.
+  Copy lives in <ol id="pt-plates"> (data-pen keys the geometry in
+  pen-teardown.js; data-year places the tick on the rail; data-act names the
+  mechanism button). Bilingual: .only-en / .only-ja switched by html[lang].
+  The list is also the no-JavaScript and no-WebGL edition of the page.
+-->
+<style>
+  /* A compact head: the plate has to fit one screen with its controls. */
+  .essay-hero { padding: 34px 0 20px; border-bottom: 0; background: var(--ruled); }
+  .essay-hero-issue { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--hairline-strong); padding-bottom: 12px; margin-bottom: 16px; }
+  .essay-hero-issue .mono, .essay-hero-issue span { font-family: var(--font-display); font-size: 13.5px; letter-spacing: .16em; text-transform: uppercase; }
+  .essay-hero-title { font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 4.6vw, 62px); line-height: 0.98; letter-spacing: -0.02em; }
+  .essay-hero-title em { color: var(--oxblood); font-style: italic; font-weight: 500; }
+  .essay-byline { font-family: var(--font-display); font-size: 13.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-mute); margin-top: 12px; }
+  html[lang="ja"] .only-en { display: none; }
+  html:not([lang="ja"]) .only-ja { display: none; }
+
+  /* ── the plate ── */
+  .pt-stage { padding-top: 6px; }
+  .pt-view { position: relative; overflow: hidden; height: clamp(340px, calc(100vh - 560px), 620px); }
+  #pt-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; touch-action: pan-y; cursor: grab; }
+  .pt-drag #pt-gl { cursor: grabbing; }
+  #pt-leads { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+  #pt-leads line { stroke: var(--ink); stroke-width: .75; transition: opacity .25s; }
+  #pt-leads line.hot { stroke: var(--oxblood); }
+  #pt-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .pt-lab { position: absolute; left: 0; top: 0; white-space: nowrap; font-family: var(--font-display); }
+  .pt-lab { font-style: italic; font-size: 18px; line-height: 1.1; padding: 2px 5px; color: var(--ink); opacity: 0; transition: opacity .25s; }
+  /* a paper halo, as a map sets names over hatching: unseen on bare paper, it keeps a label legible where it falls on a shadow */
+  .pt-lab { text-shadow: 0 0 1px var(--paper), 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper); }
+  .pt-lab.hot { color: var(--oxblood); font-weight: 600; }
+  #pt-scale { position: absolute; right: 0; bottom: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; pointer-events: none; font-family: var(--font-display); font-size: 13.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-mute); font-variant-numeric: lining-nums; }
+  #pt-scale svg { display: block; max-width: none; overflow: visible; }
+  #pt-scale path { stroke: var(--ink); stroke-width: 1; }
+  /* the key sits over the scale bar, one legend in the one corner no pen reaches: every pen
+     points its nib down to the left, and the long ones (reed, quill) reach that corner. The
+     swatch is a patch of the hatching a new part is cut in. Its bottom clears the scale bar's
+     rule (10px), gap (3px) and line, plus 8px. */
+  #pt-scale, #pt-key { line-height: 1.5; }
+  #pt-key { position: absolute; right: 0; bottom: calc(29px + 1.5em); display: flex; align-items: center; gap: 8px; pointer-events: none; font-family: var(--font-display); font-size: 13.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-mute); white-space: nowrap; }
+  #pt-key svg { display: block; flex: none; }
+  #pt-key path { stroke: var(--oxblood); stroke-width: 1; }
+  .pt-hint { position: absolute; right: 0; top: 4px; font-family: var(--font-hand); font-size: 21px; color: var(--ink-mute); pointer-events: none; transition: opacity .4s; }
+  .pt-touched .pt-hint { opacity: 0; }
+
+  .pt-cap { position: absolute; left: 0; top: 4px; width: min(36ch, 44%); pointer-events: none; font-family: var(--font-display); }
+  .pt-cap .rl { display: none; }
+  .pt-cap .ix { color: var(--ink-mute); font-weight: 500; margin-right: 10px; font-variant-numeric: tabular-nums lining-nums; }
+  .pt-cap .yr { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--oxblood); }
+  .pt-cap .nm { display: block; font-size: clamp(28px, 3.1vw, 42px); font-weight: 600; font-style: italic; line-height: 1.05; letter-spacing: -0.01em; margin-top: 2px; }
+  .pt-cap .mk { display: block; font-size: 13.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-mute); margin-top: 6px; }
+  .pt-cap .nt { display: block; font-size: 17.5px; line-height: 1.42; color: var(--ink-2); margin-top: 10px; }
+
+  /* the timeline: every pen in side elevation at one scale, with a stepper at either end */
+  .pt-timeline { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid var(--ink); padding-top: 12px; margin-top: 4px; }
+  .pt-step { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--hairline-strong); border-radius: var(--blot); color: var(--ink); transition: 120ms; }
+  .pt-step svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .pt-step:hover { border-color: var(--ink); background: var(--ink); color: var(--cream); }
+  .pt-rail { display: grid; grid-template-columns: minmax(0, 4.5fr) minmax(0, 10fr); column-gap: 28px; }
+  .pt-era { display: flex; flex-direction: column; justify-content: space-between; }
+  .pt-era + .pt-era { border-left: var(--rule); padding-left: 28px; }
+  .pt-rail .pt-head { margin-bottom: 2px; color: var(--ink-mute); }
+  .pt-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .pt-thumb { position: relative; display: grid; justify-items: center; align-content: end; gap: 3px; padding: 6px 4px 8px; min-width: 0; font-family: var(--font-display); font-size: 14.5px; font-variant-numeric: lining-nums; color: var(--ink-mute); border-bottom: 2px solid transparent; transition: 120ms; }
+  .pt-thumb svg { display: block; width: 100%; height: auto; max-width: none; overflow: visible; }
+  .pt-thumb path { fill: var(--paper); stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .pt-thumb path.hot { stroke: var(--oxblood); }
+  .pt-thumb span { white-space: nowrap; }
+  .pt-thumb:hover { color: var(--ink); background: var(--paper-2); }
+  .pt-thumb[aria-current="true"] { color: var(--oxblood); font-weight: 700; border-bottom-color: var(--oxblood); }
+  .pt-thumb[aria-current="true"] path { fill: var(--paper-3); stroke-width: 1.5; }
+
+  /* the console: three ledger columns, each headed like a column in the almanac */
+  .pt-console { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.25fr); border-top: var(--rule); border-bottom: var(--rule); margin-top: 10px; }
+  .pt-col { padding: 14px 28px 16px; min-width: 0; }
+  .pt-col:first-child { padding-left: 0; }
+  .pt-col:last-child { padding-right: 0; }
+  .pt-col + .pt-col { border-left: var(--rule); }
+  .pt-head { font-family: var(--font-display); font-size: 12.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--oxblood); margin-bottom: 10px; }
+  .pt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 38px; }
+  .pt-chip { font-family: var(--font-display); font-size: 13.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; line-height: 1; min-height: 38px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: var(--rule); border-radius: 100px; color: var(--ink-2); background: var(--paper); transition: 120ms; white-space: nowrap; }
+  .pt-chip:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
+  .pt-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+  .pt-chip:disabled { opacity: .45; cursor: default; }
+  .pt-chip.go { background: var(--oxblood); border-color: var(--oxblood); color: var(--cream); padding: 0 22px; }
+  .pt-chip.go:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+  .pt-tri { width: 0; height: 0; border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+  #pt-play[aria-pressed="true"] .pt-tri { width: 8px; height: 10px; border: 0; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+  .pt-views { gap: 6px; }
+  .pt-slide { flex: 1 1 140px; min-width: 0; display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-size: 13.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+  .pt-slide input { flex: 1; min-width: 60px; height: 38px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+  .pt-slide input::-webkit-slider-runnable-track { height: 1px; background: var(--ink); }
+  .pt-slide input::-moz-range-track { height: 1px; background: var(--ink); }
+  .pt-slide input::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; margin-top: -8px; border-radius: var(--blot); background: var(--oxblood); border: 0; }
+  .pt-slide input::-moz-range-thumb { width: 17px; height: 17px; border-radius: var(--blot); background: var(--oxblood); border: 0; }
+  .pt-slide input:disabled { opacity: .4; cursor: default; }
+
+  .pt-nogl .pt-view, .pt-nogl .pt-timeline, .pt-nogl .pt-console { display: none; }
+
+  /* what sits under the plate */
+  .pt-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 22px 48px; padding: 34px 0 10px; }
+  .pt-notes h2 { font-family: var(--font-display); font-size: 13.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--oxblood); margin-bottom: 8px; }
+  .pt-notes p { font-family: var(--font-display); font-size: 19px; line-height: 1.5; color: var(--ink-2); max-width: 62ch; }
+  .pt-notes p + p { margin-top: .7em; }
+  .pt-list { padding: 8px 0 72px; }
+  .pt-list summary { cursor: pointer; font-family: var(--font-display); font-size: 13.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; padding: 14px 0; border-top: var(--rule); border-bottom: var(--rule); }
+  #pt-plates { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 48px; }
+  #pt-plates li { padding: 18px 0; border-bottom: 1px dotted var(--hairline-strong); font-family: var(--font-display); min-width: 0; }
+  #pt-plates .rl { display: none; }
+  #pt-plates .yr { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--oxblood); }
+  #pt-plates .nm { font-size: 24px; font-weight: 600; font-style: italic; }
+  #pt-plates .mk { font-size: 13.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-mute); margin-left: 8px; }
+  #pt-plates .nt { display: block; font-size: 17px; line-height: 1.5; color: var(--ink-2); margin-top: 4px; }
+
+  .pt-note { display: none; }
+  @media (max-width: 760px) {
+    .essay-hero { padding: 18px 0 8px; }
+    .essay-hero-issue { padding-bottom: 8px; margin-bottom: 10px; }
+    .essay-hero-issue span:nth-child(n+2), .essay-byline { display: none; }
+    .essay-hero-title { font-size: 31px; }
+    .pt-cap { width: 100%; top: 0; }
+    .pt-cap .nm { font-size: 26px; display: inline; margin-right: 8px; }
+    .pt-cap .mk { display: inline; font-size: 12.5px; }
+    .pt-cap .nt { display: none; }
+    .pt-note { display: block; font-family: var(--font-display); font-size: 17.5px; line-height: 1.45; color: var(--ink-2); padding: 14px 0 0; min-height: 7.6em; }
+    .pt-view { height: clamp(260px, calc(100vh - 500px), 400px); }
+    .pt-lab { font-size: 16px; }
+    .pt-rail { grid-template-columns: minmax(0, 3fr) minmax(0, 10fr); column-gap: 10px; padding-bottom: 22px; }
+    .pt-era + .pt-era { padding-left: 10px; }
+    .pt-rail .pt-head, .pt-thumb svg { display: none; }
+    .pt-thumb { padding: 0; height: 36px; border: 0; }
+    .pt-thumb::before { content: ""; width: 5px; height: 5px; border-radius: var(--blot); background: var(--ink-mute); align-self: center; }
+    .pt-thumb span { display: none; position: absolute; top: 34px; left: 50%; transform: translateX(-50%); }
+    .pt-thumb[aria-current="true"] span { display: block; }
+    .pt-thumb[aria-current="true"]::before { width: 11px; height: 11px; background: var(--oxblood); }
+    .pt-thumb:hover { background: none; }
+    .pt-timeline { column-gap: 10px; }
+    .pt-console { grid-template-columns: minmax(0, 1fr); }
+    .pt-col, .pt-col:first-child, .pt-col:last-child { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; padding: 10px 0; }
+    .pt-col + .pt-col { border-left: 0; border-top: var(--rule); }
+    .pt-head { margin: 0; font-size: 11.5px; letter-spacing: .14em; }
+    .pt-chip { padding: 0 12px; letter-spacing: .08em; }
+    .pt-chip.go { padding: 0 16px; }
+    .pt-views { gap: 5px; }
+    .pt-hint, .pt-slide .lead { display: none; }
+    .pt-slide { gap: 9px; }
+    #pt-scale, #pt-key { font-size: 12.5px; }
+    /* on a phone the reed's point reaches one line's left end: two lines, broken by sense */
+    #pt-key { white-space: normal; text-align: right; }
+    #pt-key span span { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pt-lab, #pt-leads line, .pt-hint { transition: none; } }
+</style>
+  <meta property="og:type"        content="article" />
+  <meta property="og:title"       content="The Fountain Pen, in Every Incarnation · Pen Paper &amp; Ink" />
+  <meta property="og:description" content="Three ancestors and ten filling mechanisms, from the reed to the Pilot Capless, drawn at one scale. Turn each pen, take it apart, cut it open and work the filler." />
+  <meta property="og:locale"      content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The Fountain Pen, in Every Incarnation · Pen Paper &amp; Ink" />
+  <meta name="twitter:description" content="Three ancestors and ten filling mechanisms, from the reed to the Pilot Capless, drawn at one scale. Turn each pen, take it apart, cut it open and work the filler." />
+  <link rel="canonical" href="https://penpaperandink.app/fountain-pen-incarnations" />
+</head>
+<body>
+
+<section class="essay-hero">
+  <div class="wrap">
+    <div class="essay-hero-issue">
+      <span class="mono">№ EDITOR'S NOTE · 09</span>
+      <span class="mono only-en">Thirteen pens · one scale</span>
+      <span class="mono only-ja" lang="ja">十三本 · 同一縮尺</span>
+      <span class="mono">Vol. IV · 2026-2027</span>
+    </div>
+    <h1 class="essay-hero-title only-en">The fountain pen, in <em>every</em> incarnation.</h1>
+    <h1 class="essay-hero-title only-ja" lang="ja">万年筆、その<em>すべての</em>姿。</h1>
+    <div class="essay-byline only-en">Every pen here does the same thing at the point.</div>
+    <div class="essay-byline only-ja" lang="ja">ここにあるどのペンも、先端でしていることは同じだ。</div>
+  </div>
+</section>
+
+<main class="wrap pt-stage" id="pt-stage" data-start="5">
+  <div class="pt-view">
+    <div class="pt-cap" id="pt-cap" aria-live="polite"></div>
+    <canvas id="pt-gl" role="img" aria-label="A fountain pen drawn in three dimensions. Drag to turn it."></canvas>
+    <svg id="pt-leads" aria-hidden="true"></svg>
+    <div id="pt-labels" aria-hidden="true"></div>
+    <div id="pt-scale" aria-hidden="true"><svg height="10"><path fill="none"/></svg><span>100 mm</span></div>
+    <div id="pt-key" aria-hidden="true"><svg width="22" height="10" viewBox="0 0 22 10"><path fill="none" d="M.5 0v10M3.5 0v10M6.5 0v10M9.5 0v10M12.5 0v10M15.5 0v10M18.5 0v10M21.5 0v10"/></svg><span class="only-en">Red marks <span>what was new</span></span><span class="only-ja" lang="ja">赤は、その時代に<span>新しかった部分</span></span></div>
+    <div class="pt-hint" aria-hidden="true"><span class="only-en">drag to turn</span><span class="only-ja" lang="ja">ドラッグで回す</span></div>
+  </div>
+
+  <div class="pt-timeline">
+    <button type="button" class="pt-step" id="pt-prev" aria-label="Earlier pen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
+    <div class="pt-rail" id="pt-rail" role="group" aria-label="Timeline">
+      <div class="pt-era" data-era="a">
+        <div class="pt-head"><span class="only-en">Ancestors</span><span class="only-ja" lang="ja">祖先</span></div>
+        <div class="pt-strip"></div>
+      </div>
+      <div class="pt-era" data-era="b">
+        <div class="pt-head"><span class="only-en">Reservoir pens, 1884 to 1963</span><span class="only-ja" lang="ja">万年筆 1884〜1963年</span></div>
+        <div class="pt-strip"></div>
+      </div>
+    </div>
+    <button type="button" class="pt-step" id="pt-next" aria-label="Later pen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+  </div>
+
+  <div class="pt-console">
+    <div class="pt-col">
+      <div class="pt-head"><span class="only-en">Work it</span><span class="only-ja" lang="ja">動かす</span></div>
+      <div class="pt-row">
+        <button type="button" class="pt-chip go" id="pt-act"><span class="only-en">Fill it</span><span class="only-ja" lang="ja">インクを入れる</span></button>
+        <button type="button" class="pt-chip" id="pt-play" aria-pressed="false"><i class="pt-tri" aria-hidden="true"></i><span class="only-en">Play history</span><span class="only-ja" lang="ja">通史を再生</span></button>
+      </div>
+    </div>
+    <div class="pt-col">
+      <div class="pt-head"><span class="only-en">Open it</span><span class="only-ja" lang="ja">開く</span></div>
+      <div class="pt-row">
+        <label class="pt-slide" for="pt-ex">
+          <span class="only-en lead">Whole</span><span class="only-ja lead" lang="ja">一体</span>
+          <input type="range" id="pt-ex" min="0" max="100" value="0" aria-label="Take apart">
+          <span class="only-en">Apart</span><span class="only-ja" lang="ja">分解</span>
+        </label>
+        <button type="button" class="pt-chip" id="pt-sec" aria-pressed="false"><span class="only-en">Cut open</span><span class="only-ja" lang="ja">断面</span></button>
+      </div>
+    </div>
+    <div class="pt-col">
+      <div class="pt-head"><span class="only-en">Look from</span><span class="only-ja" lang="ja">視点</span></div>
+      <div class="pt-row pt-views" role="group" aria-label="View">
+        <button type="button" class="pt-chip" data-view="quarter" aria-pressed="true"><span class="only-en">Oblique</span><span class="only-ja" lang="ja">斜め</span></button>
+        <button type="button" class="pt-chip" data-view="profile" aria-pressed="false"><span class="only-en">Profile</span><span class="only-ja" lang="ja">側面</span></button>
+        <button type="button" class="pt-chip" data-view="above" aria-pressed="false"><span class="only-en">Above</span><span class="only-ja" lang="ja">上から</span></button>
+        <button type="button" class="pt-chip" data-view="nib" aria-pressed="false"><span class="only-en">The nib</span><span class="only-ja" lang="ja">ペン先</span></button>
+      </div>
+    </div>
+  </div>
+
+  <p class="pt-note" id="pt-note"></p>
+
+  <div class="pt-notes">
+    <div>
+      <h2 class="only-en">The one thing that never changed</h2>
+      <h2 class="only-ja" lang="ja">変わらなかった、ただ一つのこと</h2>
+      <p class="only-en">Every pen here does the same thing at the point. Ink runs down a narrow slit by capillary action and waits at the tip until paper draws it off. The reed had that slit thousands of years before anyone put the inkwell inside the handle. Everything after is a change to the supply behind the slit: where the ink is kept, how it is let down without flooding, and how the owner puts more in.</p>
+      <p class="only-ja" lang="ja">ここにあるどのペンも、先端でしていることは同じだ。インクは細い切り割りを毛細管現象で下り、紙が吸い取るまで先端で待つ。葦ペンは、誰かがインク壺を軸の中に入れようと考える何千年も前から、その切り割りを持っていた。その後に変わったのは、切り割りの背後にある供給だけである。インクをどこに貯め、溢れさせずにどう下ろし、持ち主がどう補うか。</p>
+    </div>
+    <div>
+      <h2 class="only-en">Recorded before it was built</h2>
+      <h2 class="only-ja" lang="ja">作られる前に、記録されていた</h2>
+      <p class="only-en">In 953 the Fatimid caliph al-Mu&#703;izz asked for a pen that held its ink inside and would not stain the hand. Samuel Pepys noted a silver pen made to carry ink in 1663. Nicolas Bion described a <em>plume sans fin</em> in 1709, and Petrache Poenaru took a French patent in 1827 for a pen with a swan-quill barrel. None of them is drawn here, because there is nothing reliable to draw them from. The sequence begins in earnest in 1884, when the feed learned to trade air for ink at a controlled rate.</p>
+      <p class="only-ja" lang="ja">953年、ファーティマ朝のカリフ、ムイッズは、インクを内に蓄え、手を汚さないペンを求めた。1663年、サミュエル・ピープスはインクを携える銀のペンを日記に記した。1709年にはニコラ・ビオンが「尽きないペン」を記述し、1827年にはペトラケ・ポエナルが白鳥の羽軸を胴にしたペンでフランスの特許を得た。どれもここには描いていない。描くに足る確かな資料がないからだ。歴史が本当に始まるのは1884年、ペン芯が空気とインクを制御された割合で交換することを覚えたときである。</p>
+    </div>
+    <div>
+      <h2 class="only-en">What is drawn and what is not</h2>
+      <h2 class="only-ja" lang="ja">描いたもの、描いていないもの</h2>
+      <p class="only-en">All thirteen share one scale, and the rule beneath each pen is 100 mm. Proportions are typical for each type, not measured from particular specimens. The mechanisms are schematic: walls are drawn without thickness, and a sac, a piston or a diaphragm is shown as the idea of the part. The hatching follows the turned surface the way an engraver would cut it, and it follows the light as the pen turns.</p>
+      <p class="only-ja" lang="ja">十三本はすべて同じ縮尺で、各ペンの下の定規は100ミリである。プロポーションは各形式の典型であり、特定の個体を実測したものではない。機構は模式図で、壁には厚みを描かず、サックもピストンもダイヤフラムも、部品の考え方として示している。ハッチングは彫版師が刻むように旋削面に沿い、ペンを回せば光に従う。</p>
+    </div>
+  </div>
+
+  <details class="pt-list" id="pt-list">
+    <summary><span class="only-en">The thirteen, as a list</span><span class="only-ja" lang="ja">十三本を一覧で</span></summary>
+    <ol id="pt-plates">
+      <li data-pen="reed" data-year="" data-act="dip">
+        <span class="rl"><span class="only-en">reed</span><span class="only-ja" lang="ja">葦</span></span>
+        <span class="yr"><span class="only-en">antiquity</span><span class="only-ja" lang="ja">古代</span></span>
+        <span class="nm"><span class="only-en">Reed pen</span><span class="only-ja" lang="ja">葦ペン</span></span>
+        
+        <span class="nt"><span class="only-en">A hollow reed cut to a point and split. The slit is the invention every later pen keeps: ink travels down it by capillary action.</span><span class="only-ja" lang="ja">中空の葦を尖らせ、先を割ったもの。この切り割りこそ、後のすべてのペンが受け継ぐ発明である。インクは毛細管現象でそこを伝っていく。</span></span>
+      </li>
+      <li data-pen="quill" data-year="" data-act="dip">
+        <span class="rl"><span class="only-en">quill</span><span class="only-ja" lang="ja">羽根</span></span>
+        <span class="yr"><span class="only-en">c. 600 to 1850</span><span class="only-ja" lang="ja">600年頃〜1850年頃</span></span>
+        <span class="nm"><span class="only-en">Quill</span><span class="only-ja" lang="ja">羽根ペン</span></span>
+        
+        <span class="nt"><span class="only-en">A goose flight feather, hardened and cut with a penknife. The hollow shaft holds a few words of ink, and the point wears and must be recut.</span><span class="only-ja" lang="ja">鵞鳥の風切羽を硬化させ、ペンナイフで削ったもの。中空の羽軸が保てるインクは数語ぶん。先はすり減り、削り直さねばならない。</span></span>
+      </li>
+      <li data-pen="dip" data-year="" data-act="dip">
+        <span class="rl"><span class="only-en">steel</span><span class="only-ja" lang="ja">鋼</span></span>
+        <span class="yr"><span class="only-en">1820s</span><span class="only-ja" lang="ja">1820年代</span></span>
+        <span class="nm"><span class="only-en">Steel dip pen</span><span class="only-ja" lang="ja">鋼のつけペン</span></span>
+        <span class="mk"><span class="only-en">Birmingham</span><span class="only-ja" lang="ja">バーミンガム</span></span>
+        <span class="nt"><span class="only-en">Presses stamp nibs from sheet steel by the million. The point no longer wears out, but the pen still returns to the inkwell every line.</span><span class="only-ja" lang="ja">プレス機が鋼板からペン先を百万単位で打ち抜く。先はもう減らない。それでもペンは、一行ごとにインク壺へ戻る。</span></span>
+      </li>
+      <li data-pen="eyedropper" data-year="1884" data-act="fill">
+        <span class="rl">1884</span>
+        <span class="yr"><span class="only-en">1884</span><span class="only-ja" lang="ja">1884年</span></span>
+        <span class="nm"><span class="only-en">Eyedropper</span><span class="only-ja" lang="ja">アイドロッパー式</span></span>
+        <span class="mk"><span class="only-en">L. E. Waterman</span><span class="only-ja" lang="ja">ウォーターマン</span></span>
+        <span class="nt"><span class="only-en">The barrel itself is the reservoir, filled with a dropper through the open mouth. Waterman’s feed lets air in as ink goes out, which is what stops the blot.</span><span class="only-ja" lang="ja">胴軸そのものがインクの貯蔵庫で、開いた口からスポイトで満たす。ウォーターマンのペン芯は、インクが出るぶんだけ空気を入れる。染みを止めたのはそれだ。</span></span>
+      </li>
+      <li data-pen="crescent" data-year="1901" data-act="fill">
+        <span class="rl">1901</span>
+        <span class="yr"><span class="only-en">1901</span><span class="only-ja" lang="ja">1901年</span></span>
+        <span class="nm"><span class="only-en">Crescent filler</span><span class="only-ja" lang="ja">クレセント式</span></span>
+        <span class="mk"><span class="only-en">Conklin</span><span class="only-ja" lang="ja">コンクリン</span></span>
+        <span class="nt"><span class="only-en">An ink sac inside the barrel, a pressure bar, and a crescent that stands proud of the barrel to squeeze it. A locking ring keeps it from being pressed in the pocket.</span><span class="only-ja" lang="ja">胴軸の中にインクサック、押さえ板、そして胴から突き出てそれを押す三日月。ロックリングが、ポケットの中で押されるのを防ぐ。</span></span>
+      </li>
+      <li data-pen="lever" data-year="1912" data-act="fill">
+        <span class="rl">1912</span>
+        <span class="yr"><span class="only-en">1912</span><span class="only-ja" lang="ja">1912年</span></span>
+        <span class="nm"><span class="only-en">Lever filler</span><span class="only-ja" lang="ja">レバー式</span></span>
+        <span class="mk"><span class="only-en">Sheaffer</span><span class="only-ja" lang="ja">シェーファー</span></span>
+        <span class="nt"><span class="only-en">Walter Sheaffer’s patent of 1908 replaces the crescent with a lever that lies flush in the barrel. It became the most widely copied filling system of the next thirty years.</span><span class="only-ja" lang="ja">ウォルター・シェーファーの1908年の特許は、三日月を、胴に面一で収まるレバーに置き換えた。その後三十年で、もっとも広く模倣された吸入方式になった。</span></span>
+      </li>
+      <li data-pen="button" data-year="1913" data-act="fill">
+        <span class="rl">1913</span>
+        <span class="yr"><span class="only-en">c. 1913</span><span class="only-ja" lang="ja">1913年頃</span></span>
+        <span class="nm"><span class="only-en">Button filler</span><span class="only-ja" lang="ja">ボタン式</span></span>
+        <span class="mk"><span class="only-en">Parker</span><span class="only-ja" lang="ja">パーカー</span></span>
+        <span class="nt"><span class="only-en">The pressure bar is worked from the end. A blind cap unscrews to show a button, and pressing it bows the bar against the sac.</span><span class="only-ja" lang="ja">押さえ板を軸尻から動かす。尻軸を外すとボタンが現れ、押せば板がたわんでサックを押す。</span></span>
+      </li>
+      <li data-pen="piston" data-year="1929" data-act="fill">
+        <span class="rl">1929</span>
+        <span class="yr"><span class="only-en">1929</span><span class="only-ja" lang="ja">1929年</span></span>
+        <span class="nm"><span class="only-en">Piston filler</span><span class="only-ja" lang="ja">ピストン式</span></span>
+        <span class="mk"><span class="only-en">Pelikan</span><span class="only-ja" lang="ja">ペリカン</span></span>
+        <span class="nt"><span class="only-en">No sac. A screw-driven piston draws ink straight into the barrel, and a clear window shows how much is left. Turning the end knob is the whole procedure.</span><span class="only-ja" lang="ja">サックはない。ねじで動くピストンがインクを胴軸へ直接吸い上げ、透明な窓が残量を見せる。尾栓を回す、手順はそれだけだ。</span></span>
+      </li>
+      <li data-pen="vacumatic" data-year="1933" data-act="fill">
+        <span class="rl">1933</span>
+        <span class="yr"><span class="only-en">1933</span><span class="only-ja" lang="ja">1933年</span></span>
+        <span class="nm"><span class="only-en">Vacumatic</span><span class="only-ja" lang="ja">バキュマティック</span></span>
+        <span class="mk"><span class="only-en">Parker</span><span class="only-ja" lang="ja">パーカー</span></span>
+        <span class="nt"><span class="only-en">A rubber diaphragm pumped by a plunger under the blind cap. The barrel is laminated celluloid with clear stripes, so the ink level reads through the body.</span><span class="only-ja" lang="ja">尻軸の下のプランジャーで、ゴムのダイヤフラムを動かす。胴軸は透明な縞の入った積層セルロイドで、インクの残量が軸越しに読める。</span></span>
+      </li>
+      <li data-pen="hooded" data-year="1941" data-act="hood">
+        <span class="rl">1941</span>
+        <span class="yr"><span class="only-en">1941</span><span class="only-ja" lang="ja">1941年</span></span>
+        <span class="nm"><span class="only-en">Hooded nib</span><span class="only-ja" lang="ja">フーデッドニブ</span></span>
+        <span class="mk"><span class="only-en">Parker 51</span><span class="only-ja" lang="ja">パーカー51</span></span>
+        <span class="nt"><span class="only-en">The nib retreats under a hood so that a fast-drying ink will not dry on it. Only the tip shows.</span><span class="only-ja" lang="ja">速乾インクがペン先で乾かないよう、ペン先はフードの下へ退く。見えるのは先端だけだ。</span></span>
+      </li>
+      <li data-pen="snorkel" data-year="1952" data-act="fill">
+        <span class="rl">1952</span>
+        <span class="yr"><span class="only-en">1952</span><span class="only-ja" lang="ja">1952年</span></span>
+        <span class="nm"><span class="only-en">Snorkel</span><span class="only-ja" lang="ja">スノーケル</span></span>
+        <span class="mk"><span class="only-en">Sheaffer</span><span class="only-ja" lang="ja">シェーファー</span></span>
+        <span class="nt"><span class="only-en">A tube extends past the nib to drink from the bottle, so the nib never needs wiping. It is among the most intricate filling mechanisms put into regular production.</span><span class="only-ja" lang="ja">管がペン先の先まで伸びて壜から吸うので、ペン先を拭う必要がない。量産された吸入機構のうち、もっとも精緻な部類に入る。</span></span>
+      </li>
+      <li data-pen="cartridge" data-year="1953" data-act="fill">
+        <span class="rl">1953</span>
+        <span class="yr"><span class="only-en">1953</span><span class="only-ja" lang="ja">1953年</span></span>
+        <span class="nm"><span class="only-en">Cartridge</span><span class="only-ja" lang="ja">カートリッジ式</span></span>
+        <span class="mk"><span class="only-en">Waterman C/F</span><span class="only-ja" lang="ja">ウォーターマン C/F</span></span>
+        <span class="nt"><span class="only-en">The reservoir becomes a sealed plastic cartridge, pierced when it is pushed home. Filling stops being a skill.</span><span class="only-ja" lang="ja">貯蔵庫は密封された樹脂のカートリッジになり、押し込めば封が破れる。インクを入れることは、もう技術ではなくなった。</span></span>
+      </li>
+      <li data-pen="capless" data-year="1963" data-act="retract">
+        <span class="rl">1963</span>
+        <span class="yr"><span class="only-en">1963</span><span class="only-ja" lang="ja">1963年</span></span>
+        <span class="nm"><span class="only-en">Capless</span><span class="only-ja" lang="ja">キャップレス</span></span>
+        <span class="mk"><span class="only-en">Pilot</span><span class="only-ja" lang="ja">パイロット</span></span>
+        <span class="nt"><span class="only-en">The cap is abolished. The nib withdraws into the barrel behind a small trapdoor, and the clip moves to the writing end to keep the point upward in the pocket.</span><span class="only-ja" lang="ja">キャップは廃された。ペン先は小さな蓋の奥、胴軸の中へ引っ込む。クリップは筆記側へ移り、ポケットの中でペン先を上に保つ。</span></span>
+      </li>
+    </ol>
+  </details>
+  <noscript><style>.pt-view, .pt-timeline, .pt-console, .pt-cap { display: none; }</style></noscript>
+</main>
+
+<footer class="wrap" style="padding:28px 0 40px;font-family:var(--font-display);font-size:16px;">
+  Editor's note 09 of <a href="https://penpaperandink.app/fountain-pen-incarnations">Pen Paper &amp; Ink</a>. &nbsp;·&nbsp; <a href="../">All teardowns</a>
+</footer>
+
+<script type="module" src="pen-teardown.js"></script>
+</body>
+</html>
