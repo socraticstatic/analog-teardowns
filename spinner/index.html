@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The police spinners, taken apart · conscious_shell</title>
+<meta name="description" content="Three Blade Runner police spinners: Syd Mead's 1982 car measured against the 1980 art-department sheets, K's 2049 car against a five-view vector drawing, and the Blade Runner 2099 car traced from photographs of its design model, every size inferred. Take them apart, sit in them, fly them.">
+<link rel="canonical" href="https://conscious-shell.com/spinner">
+<meta property="og:title" content="The police spinners, taken apart">
+<meta property="og:description" content="1982, 2049 and 2099, side by side. Open them, sit in them, fly them.">
+<meta property="og:image" content="https://conscious-shell.com/spinner/poster-r23.jpg">
+<meta property="og:type" content="video.other">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  @font-face { font-family: 'JetBrains Mono'; src: url('fonts/JetBrainsMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'JetBrains Mono'; src: url('fonts/JetBrainsMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  :root { --bg: #07070a; --bone: #e8e4dc; --warm: #c9b8a6; --dim: #6b6660; --ghost: #605a52; --magenta: #e040fb; --cyan: #00d4ff; --rule: #2a2620; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-variant-ligatures: none; }
+  html, body { background: var(--bg); color: var(--bone); font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  body { min-height: 100vh; display: flex; flex-direction: column; background: radial-gradient(ellipse 60% 40% at 15% 0%, rgba(224,64,251,0.12), transparent 70%), radial-gradient(ellipse 50% 40% at 90% 100%, rgba(0,212,255,0.07), transparent 70%), var(--bg); }
+  header, footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px clamp(16px, 5vw, 56px); font-size: 14px; }
+  header a { color: inherit; text-decoration: none; }
+  header .mark { display: flex; align-items: center; gap: 10px; }
+  header .mark i { width: 8px; height: 8px; background: var(--magenta); display: block; }
+  header .v { color: var(--dim); }
+  header .tag { color: var(--cyan); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; }
+  /* on a narrow screen the tag takes its own line under the mark: beside it, it broke onto five */
+  @media (max-width: 640px) { header { flex-wrap: wrap; row-gap: 8px; } header .tag { flex-basis: 100%; letter-spacing: 0.14em; line-height: 1.6; } }
+  main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 8px clamp(16px, 5vw, 56px) 40px; }
+  h1 { font-weight: 400; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.15; }
+  h1 span { color: var(--magenta); text-shadow: 0 0 8px rgba(224,64,251,0.6), 0 0 26px rgba(224,64,251,0.3); }
+  /* the lead says what the page is in two sentences; the method is below, where it is read by those who want it */
+  /* one line under the title (Micah, 11-29: "minimize the words above the illustration") */
+  .dek { margin-top: 14px; color: var(--bone); font-size: clamp(15px, 1.7vw, 19px); line-height: 1.5; max-width: 80ch; text-wrap: balance; }
+  .film { margin-top: 26px; border: 1px solid rgba(0,212,255,0.25); box-shadow: 0 30px 80px rgba(0,0,0,0.6); background: #000; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 16px; background: var(--magenta); color: #0b0a08; font-weight: 700; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.ghost { background: transparent; color: var(--cyan); border: 1px solid rgba(0,212,255,0.6); }
+  .note { font-size: 12px; color: var(--dim); }
+  .facts { margin-top: 30px; display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid #1f1c17; }
+  @media (min-width: 600px) { .facts { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1100px) { .facts { grid-template-columns: repeat(6, 1fr); } }
+  .facts div { padding: 14px 16px; border-right: 1px solid #1f1c17; border-bottom: 1px solid #1f1c17; }
+  .facts b { display: block; font-size: 22px; font-weight: 400; color: var(--bone); }
+  .facts span { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+  .how { margin-top: 30px; display: grid; gap: 14px; max-width: 76ch; font-size: 13.5px; line-height: 1.7; color: var(--warm); }
+  .how .col { display: grid; gap: 14px; }
+  .how h2 { font-size: 11px; font-weight: 400; letter-spacing: 0.24em; text-transform: uppercase; color: var(--magenta); display: flex; align-items: center; gap: 8px; }
+  .how h2 i { width: 6px; height: 6px; background: var(--magenta); display: block; }
+  .how b { font-weight: 400; color: var(--bone); }
+  .src { margin-top: 30px; max-width: 96ch; font-size: 11.5px; line-height: 1.9; color: var(--ghost); }
+  /* on a wide screen the reading text runs in two columns across the same width as the film: as one column it
+     held half the page and left the other half empty */
+  @media (min-width: 1000px) {
+    .how { max-width: none; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
+    .src { max-width: none; columns: 2; column-gap: 56px; }
+  }
+  .src a { color: var(--dim); }
+  .src a:hover { color: var(--bone); }
+  footer { border-top: 1px solid var(--rule); color: var(--dim); flex-wrap: wrap; }
+  footer a { color: var(--warm); text-decoration: none; }
+  footer a:hover { color: var(--bone); }
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="https://conscious-shell.com/"><i></i><span>conscious_shell</span><span class="v">v5.0</span></a>
+  <div class="tag">teardown · los angeles · 2019 / 2049 / 2099</div>
+</header>
+<main>
+  <h1>The police spinners, <span>taken apart_</span></h1>
+  <p class="dek">Three Blade Runner police cars. Take them apart, sit in them, fly them.</p>
+  <div class="film">
+    <video controls playsinline preload="metadata" poster="poster-r23.jpg">
+      <source src="spinner-r23.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="actions">
+    <a class="btn" href="live.html">Fly the spinners</a>
+    <a class="btn ghost" href="spinner-r23.mp4" download>Download the film</a>
+    <span class="note">Best on a desktop. On a phone, upright for the buttons, sideways for the full console.</span>
+  </div>
+  <div class="facts">
+    <div><b>15 ft 5 in</b><span>1982 car, as written on sheet 1</span></div>
+    <div><b>8 ft 1 in</b><span>1982 width, as written</span></div>
+    <div><b>10 ft 0 in</b><span>1982 wheelbase, as written</span></div>
+    <div><b>16 ft 10 in</b><span>K's car, from the 1/32 kit</span></div>
+    <div><b>2 ft 6 in</b><span>K's front tyres, inside the arms</span></div>
+    <div><b>2 ft 7 in</b><span>K's rear tyre</span></div>
+  </div>
+  <div class="how">
+    <div class="col">
+    <h2><i></i>What you can do</h2>
+    <p><b>Pick a car</b>, or stand all three together. <b>Lift off</b> and watch each convert: the 1982 car's rear tyres lift into the body, and K's third wheel folds under the tail. <b>Open the doors</b> (both on the 1982 car, the pilot's on K's, none on the 2099 car), x-ray the body, or take the car apart. <b>Cabin</b> puts you in the pilot's seat, where the screens read the car's own speed and height. <b>Drive</b> flies the car down the canyon toward the pyramids. Touch W A S D, space or shift and it is yours; V takes the seat. On a phone, thumb pads appear. <b>Photo</b> shows the wet roof at night. <b>Mesh</b> shows the same scene as a line drawing, with stations and waterlines over each hull. <b>Wide</b> looks up the canyon to the Tyrell pyramids. The cars make their own sound over the film's music; the chip at the top turns it off.</p>
+    <h2><i></i>The 1982 car</h2>
+    <p>Syd Mead drew it for Blade Runner in 1980, and Gene Winfield built it on a Volkswagen chassis. Mead called it an aerodyne. The press kit gave it three engines: <b>internal combustion, jet and anti-gravity</b>. This one is traced from Bill Skinner's two art-department sheets of November and December 1980: the exterior plan, elevations and sections, and the cockpit laid out element by element. It has no steering wheel. The sheets draw a <b>drive control and a brake control</b>, a main video console, an artificial horizon, a scanning LED readout and a holographic projector, with speakers in the wrap-around headrests. The monitor that reads <b>PURGE</b> at lift-off was first made for Alien.</p>
+    <h2><i></i>K's car</h2>
+    <p>Heavier, angular, built for a harsher city. Seven were finished in under six weeks at Pinewood and Origo, fiberglass over welded frames. The pilot flies it with <b>twin control sticks</b>, one by the door and one at the centre, facing a housing with two screens. A third screen sits on an arm beside it. In the deck rides the <b>pilotfish</b>, a scout that undocks, scans ahead and sends pictures back. Territory Studio drew the screens to look old and glitchy on purpose. They are redrawn here from the studio's own boards and from film frames: the <b>flight page</b> with its four thrust channels, the <b>engine page</b>, the officer card reading DETECTIVE KD6-3.7, the two blue tell-tales, the street map, the pilotfish's scan and the suspect file. Each reads the car's own state.</p>
+    </div>
+    <div class="col">
+    <h2><i></i>The 2099 car</h2>
+    <p>The LAPD spinner of the series Blade Runner 2099, drawn by George Hull with production designer Paul Inglis. <b>Nothing about its size is published</b>: no drawing, no dimension, no kit. It is traced here panel by panel from six photographs of the production's design model, each solved for its own camera. The roof gear, the hatch on the rear quarter, the pod lamps and the searchlight are dressed by eye from photographs of the car as built. One picture shows the model beside K's car, and that puts it at about 5.6 m long, <b>good to about ten per cent either way</b>. Drawn back through each photograph's camera, its outline sits a median 4.5 to 13.4 pixels from the photograph's own. No door or wheel is traced, so it flies as one piece and comes apart into its systems. Its cabin is a sketch from one photograph. Its belly is a guess: no photograph shows the underside.</p>
+    <h2><i></i>How exact it is</h2>
+    <p><b>The 1982 car</b> measures 15 ft 5 in long, 8 ft 2 in across its covers and 4 ft 11 in high. The sheets give 15 ft 5 in, 8 ft 1 in and 4 ft 11 in. Its canopy, roof, doors, body and both drawn sections sit within 2 cm of the ink. Three places sit further out: the tail's lip (3 to 4 cm), one stretch of the underside (6.6 cm) where the two sheets disagree, and the crowns of the wheel covers (up to 5.6 cm in plan), built stepped as the cars were built where the sheet draws a point. Its covers fold flat on the road and its front wheels stow in flight, as sheet 1's front view draws. The livery, the cabin, its screens and the power plant are drawn here too, the cabin from sheet 2 and the film.</p>
+    <p><b>K's car</b> has no published production drawing. <b>Its body is another maker's model</b>, Lor.Hang.Chuan's, used under Creative Commons Attribution and credited below, cut into its moving parts and seated here. The model is pulled onto the side outline of the officially licensed kit, which agrees with the car in the film to within 3%, and onto a vector drawing in plan and from the ends. Half of its side outline sits within <b>0.2 cm</b> and 95% within <b>8 cm</b>; in plan, 95% is within <b>2 cm</b>. The widest gaps are at the rear wheel, where the kit's outline is traced by hand. Its size is not on record: the kit is 1/32 scale and 160 mm long, which gives 5.12 m. Only its left door opens. Its cabin is the model's own, relit here, with this page's screens laid over the ones it carried.</p>
+    <p>Speeds, heights and handling belong to this simulation, not to the films. The pad sits on a roof above the city, as the police station's does in the first film. The city round it is the films' own: the Hades landscape and the lit face of the Tyrell pyramid from Blade Runner (1982) behind the first car, and the towers in the fog from Blade Runner 2049 behind K's.</p>
+    </div>
+  </div>
+  <p class="src">The 2099 car: design by George Hull and the Blade Runner 2099 art department. Traced for this page from photographs posted by <a href="https://x.com/SciFiArchives/status/2125755666535219351">Sci-Fi Archives</a>; none of those photographs is reproduced here. 3D model: <a href="https://sketchfab.com/models/d5f947e6e7304c62a1b9bab9ced9f68d">K's Blade Runner Spinner</a> by Lor.Hang.Chuan, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, taken from the Objaverse mirror; here it is cut into parts, fitted to the drawing and repainted. The 1982 car is this page's own, body and cabin; K's keeps its maker's cabin, with this page's screens over the ones painted on it and its bare white shells darkened. Sources: Bill Skinner's sheets 1 and 2 for Blade Runner, 1980, in scans published by <a href="https://propstore.com/product/blade-runner-1982/spinner-blueprint">Propstore</a> and <a href="https://silodrome.com/blade-runner-blueprints/">Silodrome</a> · <a href="http://media.bladezone.com/contents/fan/spinners/fan/ronkemp/kemp.php">Ron Kemp's three-view</a> · <a href="https://paragonfxgroup.com/pages/blade-runner-2049-spinner-studio-scale-model">Paragon FX Group</a> · <a href="https://bellfine.co.jp/products/plastic-model/kit/p724031">Bellfine's licensed 1/32 kit</a> · <a href="https://community.foundry.com/portfolio/34297/blade-runner-2049">Craig Clark's production model</a> · Hum3D's five-view vector drawing · Emanuela Achilli's cabin renders · <a href="https://territorystudio.com/project/blade-runner-2049">Territory Studio</a> · <a href="https://makezine.com/article/maker-news/behind-the-scenes-on-blade-runner-2049-painting-police-spinners-in-budapest/">Robert Stannage in Make</a> · <a href="https://en.wikipedia.org/wiki/Spinner_(Blade_Runner)">Wikipedia</a> · museum photographs by zombieite, Analise Zocher, Tydence Davis and DanB (Wikimedia Commons, CC BY and CC BY-SA). The film is recorded from the live page, frame by frame, at 60 frames a second. Music in the film and on the live page: “Spinner Ascent” by Vangelis, from his score for Blade Runner (1982), Esper Edition; the cars' own sounds are synthesised for this page. The skyline and the towers' lights are frames from Blade Runner (1982) and Blade Runner 2049. Paint, leather, plastic, metal, rubber and asphalt are photographed surfaces from <a href="https://ambientcg.com">ambientCG</a> (CC0). Made for study. Blade Runner and its vehicles belong to their owners; this page is not affiliated with them.</p>
+</main>
+<footer>
+  <span><a href="mailto:micah@conscious-shell.com">micah@conscious-shell.com</a></span>
+  <span><a href="https://conscious-shell.com">conscious-shell.com</a> · <a href="https://www.linkedin.com/in/micahboswell">in/micahboswell</a></span>
+</footer>
+</body>
+</html>
