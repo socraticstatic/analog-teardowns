@@ -17,10 +17,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/comtoise-teardown.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%23f3eadb%22%2F%3E%3Cpath%20d%3D%22M16%204v17%22%20stroke%3D%22%231b2333%22%20stroke-width%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2224%22%20r%3D%224.4%22%20fill%3D%22%237a1f22%22%2F%3E%3C%2Fsvg%3E">
-<script>
-// the fade from one page of the set to the next is skipped when a page is opened out of sight; that is no error
-for (const on of ['pagereveal', 'pageswap']) addEventListener(on, (e) => { const t = e.viewTransition; if (t) for (const p of [t.ready, t.finished, t.updateCallbackDone]) p && p.catch(() => {}); });
-</script>
 <style>
 @font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:normal;font-display:swap;src:url(assets/cormorant-garamond-latin-wght-normal.woff2) format('woff2');}
 @font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:italic;font-display:swap;src:url(assets/cormorant-garamond-latin-wght-italic.woff2) format('woff2');}
@@ -476,9 +472,6 @@ html, body { background: var(--paper); }
   .pl-plate.about:not(.narrow) .td-truth { animation: td-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 }
 .pl-plate.still .td-pend g { animation: none; }
-/* from one page of the set to the next, the paper stays and the ink changes */
-@view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.5s; }
 
 /* The page that scrolls, in a window wide enough (a short laptop window): the ways to the other clocks stand in one
    line over the masthead, not two, and the steps' picker is not stretched the width of the window. */
