@@ -1,0 +1,27 @@
+// The index page, read as text. Run: node --test tests/index.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+
+test('no title, intro or description leaves one word alone on its last line', () => {
+  assert.match(css, /main>p,li\{[^}]*text-wrap:balance/);
+});
+
+test('each row link is tall enough for a thumb', () => {
+  const a = css.match(/li a\{([^}]*)\}/);
+  assert.ok(a, 'a rule for the row links');
+  assert.match(a[1], /display:block/);
+  assert.match(a[1], /padding:1rem 0 0/);
+  assert.match(css, /\nli\{[^}]*padding:0[;}]/);
+  assert.match(css, /li span\{[^}]*padding-bottom:1rem/);
+});
+
+test('every teardown folder on the page exists', async () => {
+  const { existsSync } = await import('node:fs');
+  const hrefs = [...html.matchAll(/<li><a href="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(hrefs.length, 4);
+  for (const h of hrefs) assert.ok(existsSync(new URL('../' + h + 'index.html', import.meta.url)), h);
+});

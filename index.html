@@ -29,11 +29,13 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:'Corm
 main{max-width:34rem;padding:3rem 1.5rem}
 h1{font-weight:500;font-size:2.6rem;margin:0 0 .4rem}
 p{font-size:1.3rem;line-height:1.45;margin:0 0 2rem}
+main>p,li{text-wrap:balance}
 ul{list-style:none;padding:0;margin:0;border-top:1px solid #2a241c55}
-li{border-bottom:1px solid #2a241c55;padding:1rem 0}
+li{border-bottom:1px solid #2a241c55;padding:0}
 a{color:inherit;font-size:1.6rem;text-decoration:none}
+li a{display:block;padding:1rem 0 0}
 a:hover,a:focus{text-decoration:underline}
-li span{display:block;font-style:italic;font-size:1.15rem;margin-top:.2rem}
+li span{display:block;font-style:italic;font-size:1.15rem;margin-top:.2rem;padding-bottom:1rem}
 footer{margin-top:2rem;font-size:1.1rem}
 footer a{font-size:inherit;text-decoration:underline;text-underline-offset:.15em}
 </style>
