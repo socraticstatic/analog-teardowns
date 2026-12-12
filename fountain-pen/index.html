@@ -166,6 +166,18 @@
     #pt-key span span { display: block; }
   }
   @media (prefers-reduced-motion: reduce) { .pt-lab, #pt-leads line, .pt-hint { transition: none; } }
+  /* a finger's worth (2026-12-12): on a touch screen every control is 44 px to aim at. The look is the same;
+     the dots of the timeline get a taller strip, and the pen's name under the current one moves down with it. */
+  @media (pointer: coarse) {
+    .pt-step { width: 44px; height: 44px; }
+    .pt-chip { min-height: 44px; }
+    .pt-row { min-height: 44px; }
+    .pt-slide input { height: 44px; }
+  }
+  @media (max-width: 760px) and (pointer: coarse) {
+    .pt-thumb { height: 44px; }
+    .pt-thumb span { top: 42px; }
+  }
 </style>
   <meta property="og:type"        content="article" />
   <meta property="og:title"       content="The Fountain Pen, in Every Incarnation · Pen Paper &amp; Ink" />
@@ -174,6 +186,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="The Fountain Pen, in Every Incarnation · Pen Paper &amp; Ink" />
   <meta name="twitter:description" content="Three ancestors and ten filling mechanisms, from the reed to the Pilot Capless, drawn at one scale. Turn each pen, take it apart, cut it open and work the filler." />
+  <meta property="og:url"         content="https://penpaperandink.app/fountain-pen-incarnations" />
   <link rel="canonical" href="https://penpaperandink.app/fountain-pen-incarnations" />
 </head>
 <body>
@@ -272,7 +285,7 @@
     </div>
   </div>
 
-  <details class="pt-list" id="pt-list">
+  <details class="pt-list" id="pt-list" open>
     <summary><span class="only-en">The thirteen, as a list</span><span class="only-ja" lang="ja">十三本を一覧で</span></summary>
     <ol id="pt-plates">
       <li data-pen="reed" data-year="" data-act="dip">
@@ -375,6 +388,7 @@
   Editor's note 09 of <a href="https://penpaperandink.app/fountain-pen-incarnations">Pen Paper &amp; Ink</a>. &nbsp;·&nbsp; <a href="../">All teardowns</a>
 </footer>
 
-<script type="module" src="pen-teardown.js"></script>
+<!-- if the module or three.js from the CDN cannot load, the plate has nothing to draw: show the list instead -->
+<script type="module" src="pen-teardown.js" onerror="document.getElementById('pt-stage').classList.add('pt-nogl');document.getElementById('pt-list').open=true"></script>
 </body>
 </html>
