@@ -57,3 +57,8 @@ test('reunion-tower: the switches are buttons to a keyboard and a screen reader,
   const html = pages[0][1];
   assert.match(html, /for\(let\[q,ft\]of Object\.entries\(r\.btn\)\)\{ft\.setAttribute\("role","button"\),ft\.setAttribute\("tabindex","0"\)/);
 });
+
+test('the Reunion Tower console clips its 1600px stage so a phone page stays screen width', () => {
+  const rt = readFileSync(new URL('../reunion-tower/live.html', import.meta.url), 'utf8');
+  assert.match(rt, /\nbody \{ position: fixed; inset: 0; contain: paint; \}\n/);
+});

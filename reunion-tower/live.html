@@ -39,6 +39,11 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+/* The stage is drawn at 1600 by 900 and scaled down. On a phone its
+   unscaled box widened the page past the screen, so the scale was worked
+   out from that wider page and the stage landed off screen. Clipping it
+   here keeps the page the size of the screen. */
+body { position: fixed; inset: 0; contain: paint; }
 #app {
   position: fixed; inset: 0; color: var(--fg);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
