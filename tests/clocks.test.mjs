@@ -1,0 +1,40 @@
+// The grandfather clock pages, read as text. Run: node --test tests/clocks.test.mjs
+// They are built pages: the kit that builds them is not in this repository, so these tests pin
+// the hand changes a rebuild would have to carry.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const dir = new URL('../grandfather-clocks/', import.meta.url);
+const pages = readdirSync(dir).filter((f) => f.endsWith('.html')).map((f) => [f, readFileSync(new URL(f, dir), 'utf8')]);
+const front = readFileSync(new URL('index.html', dir), 'utf8');
+
+test('fifteen pages', () => assert.equal(pages.length, 15));
+
+test('the front page has a way up to all teardowns, last in its foot', () => {
+  assert.match(front, /e\.up&&\(ut\("a","ga-up",e\.up\[0\],b\)\.href=e\.up\[1\]\);/);
+  assert.match(front, /up:\["All teardowns","\.\.\/"\]\}\);/);
+  assert.match(front, /\.ga-foot a\.ga-up \{ order: 3; pointer-events: auto;/);
+  assert.match(front, /\.ga-foot a\.ga-up:focus-visible \{ outline:/);
+});
+
+for (const [f, html] of pages) {
+  test(`${f}: says why it is blank when WebGL or JavaScript is missing, and where to go`, () => {
+    assert.match(html, /<main id="app"><\/main>\n<div id="nogl" role="alert" hidden>/);
+    assert.match(html, /<noscript><style>#nogl\[hidden\]\{display:flex\}<\/style><\/noscript>/);
+    assert.match(html, /getContext\('webgl2'\)\|\|c\.getContext\('webgl'\)/);
+    assert.match(html, /#nogl\[hidden\] \{ display: none; \}/);
+    assert.match(html, /<a href="\.\.\/">All teardowns<\/a><\/p><\/div>/);
+    if (f !== 'index.html') assert.match(html, /<a href="index\.html">All the clocks<\/a>/);
+    // the probe runs before three.js and the page's module
+    assert.ok(html.indexOf("getContext('webgl2')") < html.indexOf('<script src="assets/three.js">'));
+  });
+
+  if (f.endsWith('-teardown.html')) {
+    test(`${f}: the clock's name is an h1, set as the span was`, () => {
+      assert.match(html, /[A-Za-z$_]{1,3}\("h1","nm",e\.title,/);
+      assert.doesNotMatch(html, /\("span","nm",e\.title,/);
+      assert.match(html, /\.td-rail h1\.nm \{ margin-bottom: 0; \}/);
+    });
+  }
+}

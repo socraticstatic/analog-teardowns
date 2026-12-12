@@ -28,3 +28,17 @@ test('every teardown folder on the page exists', async () => {
   assert.equal(hrefs.length, 4);
   for (const h of hrefs) assert.ok(existsSync(new URL('../' + h + 'index.html', import.meta.url)), h);
 });
+
+test('the share card is served from this site, not another domain', () => {
+  assert.match(html, /<meta property="og:image" content="https:\/\/socraticstatic\.github\.io\/analog-teardowns\/spinner\/poster-r23\.jpg">/);
+  assert.match(html, /<meta property="og:image:alt" content="[^"]{20,}">/);
+});
+
+test('a favicon and a theme colour, as the clock pages have', () => {
+  assert.match(html, /<link rel="icon" href="data:image\/svg\+xml,/);
+  assert.match(html, /<meta name="theme-color" content="#f4efe4">/);
+});
+
+test('a keyboard sees which row it is on', () => {
+  assert.match(css, /a:focus-visible\{outline:1\.5px solid #7a1f22;outline-offset:4px\}/);
+});

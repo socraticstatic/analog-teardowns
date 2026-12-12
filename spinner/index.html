@@ -11,10 +11,12 @@
 <meta property="og:image" content="https://conscious-shell.com/spinner/poster-r23.jpg">
 <meta property="og:type" content="video.other">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%2307070a%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2210%22%20fill%3D%22%23e040fb%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#07070a">
 <style>
   @font-face { font-family: 'JetBrains Mono'; src: url('fonts/JetBrainsMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
   @font-face { font-family: 'JetBrains Mono'; src: url('fonts/JetBrainsMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-  :root { --bg: #07070a; --bone: #e8e4dc; --warm: #c9b8a6; --dim: #6b6660; --ghost: #605a52; --magenta: #e040fb; --cyan: #00d4ff; --rule: #2a2620; }
+  :root { --bg: #07070a; --bone: #e8e4dc; --warm: #c9b8a6; --dim: #959089; --ghost: #898075; --magenta: #e040fb; --cyan: #00d4ff; --rule: #2a2620; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-variant-ligatures: none; }
   html, body { background: var(--bg); color: var(--bone); font-family: 'JetBrains Mono', ui-monospace, monospace; }
   body { min-height: 100vh; display: flex; flex-direction: column; background: radial-gradient(ellipse 60% 40% at 15% 0%, rgba(224,64,251,0.12), transparent 70%), radial-gradient(ellipse 50% 40% at 90% 100%, rgba(0,212,255,0.07), transparent 70%), var(--bg); }
@@ -62,18 +64,32 @@
   footer { border-top: 1px solid var(--rule); color: var(--dim); flex-wrap: wrap; }
   footer a { color: var(--warm); text-decoration: none; }
   footer a:hover { color: var(--bone); }
+  /* The family pass (12-12). Paint and hit areas only: no box moves at rest on a desktop.
+     A keyboard sees where it is; a finger gets 44 px to aim at; a link in the sources reads as a link
+     without its colour; the fact figures fit two to a row on a 360 px phone. */
+  a:focus-visible, .btn:focus-visible { outline: 1px solid var(--cyan); outline-offset: 3px; }
+  video:focus-visible { outline: 1px solid var(--cyan); outline-offset: 2px; }
+  .src a { text-decoration: underline; text-decoration-color: rgba(149,144,137,0.45); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .src a:hover { text-decoration-color: currentColor; }
+  header .tag a { color: inherit; text-decoration: underline; text-decoration-color: rgba(0,212,255,0.45); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  header .tag a:hover { text-decoration-color: currentColor; }
+  .facts b { font-size: clamp(18px, 5.4vw, 22px); }
+  @media (pointer: coarse) {
+    .btn { height: 44px; }
+    footer a, .src a { display: inline-block; padding: 6px 0; margin: -6px 0; }
+  }
 </style>
 </head>
 <body>
 <header>
   <a class="mark" href="https://conscious-shell.com/"><i></i><span>conscious_shell</span><span class="v">v5.0</span></a>
-  <div class="tag">teardown · los angeles · 2019 / 2049 / 2099</div>
+  <div class="tag"><a href="../" title="All teardowns" aria-label="All teardowns">teardown</a> · los angeles · 2019 / 2049 / 2099</div>
 </header>
 <main>
   <h1>The police spinners, <span>taken apart_</span></h1>
   <p class="dek">Three Blade Runner police cars. Take them apart, sit in them, fly them.</p>
   <div class="film">
-    <video controls playsinline preload="metadata" poster="poster-r23.jpg">
+    <video aria-label="The film of the spinners teardown" controls playsinline preload="metadata" poster="poster-r23.jpg">
       <source src="spinner-r23.mp4" type="video/mp4">
     </video>
   </div>
