@@ -1,6 +1,7 @@
 // The grandfather clock pages, read as text. Run: node --test tests/clocks.test.mjs
 // They are built pages: the kit that builds them is not in this repository, so these tests pin
-// the hand changes a rebuild would have to carry.
+// the hand changes a rebuild would have to carry. The short names in a bundle are the minifier's and change with any
+// rebuild, so they are matched as any name, never by their letters.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -12,7 +13,7 @@ const front = readFileSync(new URL('index.html', dir), 'utf8');
 test('fifteen pages', () => assert.equal(pages.length, 15));
 
 test('the front page has a way up to all teardowns, last in its foot', () => {
-  assert.match(front, /e\.up&&\(ut\("a","ga-up",e\.up\[0\],b\)\.href=e\.up\[1\]\);/);
+  assert.match(front, /([\w$]+)\.up&&\([\w$]+\("a","ga-up",\1\.up\[0\],[\w$]+\)\.href=\1\.up\[1\]\)/);
   assert.match(front, /up:\["All teardowns","\.\.\/"\]\}\);/);
   assert.match(front, /\.ga-foot a\.ga-up \{ order: 3; pointer-events: auto;/);
   assert.match(front, /\.ga-foot a\.ga-up:focus-visible \{ outline:/);
@@ -32,8 +33,8 @@ for (const [f, html] of pages) {
 
   if (f.endsWith('-teardown.html')) {
     test(`${f}: the clock's name is an h1, set as the span was`, () => {
-      assert.match(html, /[A-Za-z$_]{1,3}\("h1","nm",e\.title,/);
-      assert.doesNotMatch(html, /\("span","nm",e\.title,/);
+      assert.match(html, /[\w$]+\("h1","nm",[\w$]+\.title,/);
+      assert.doesNotMatch(html, /\("span","nm",[\w$]+\.title,/);
       assert.match(html, /\.td-rail h1\.nm \{ margin-bottom: 0; \}/);
     });
   }

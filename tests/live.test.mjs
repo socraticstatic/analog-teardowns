@@ -1,5 +1,6 @@
 // The two live models (tower and spinner), read as text. Run: node --test tests/live.test.mjs
-// Built bundles: these pin the hand changes a rebuild of the kit would have to carry.
+// Built bundles: these pin the hand changes a rebuild of the kit would have to carry. The short names in a bundle are
+// the minifier's and change with any rebuild, so they are matched as any name, never by their letters.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -31,8 +32,8 @@ for (const [name, html] of pages) {
 
   test(`${name}: where less motion is asked for, the tour waits to be started and does not come back by itself`, () => {
     assert.match(html, /window\.__rm=matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
-    assert.match(html, /\{passive:!1\}\),[A-Za-z]{1,2}\(\),window\.__rm\?\.matches&&[A-Za-z]{1,2}\(\);/);
-    assert.match(html, /&&!window\.__rm\?\.matches&&[A-Za-z]{1,2}\(\)/);
+    assert.match(html, /\{passive:!1\}\),[\w$]+\(\),window\.__rm\?\.matches&&[\w$]+\(\);/);
+    assert.match(html, /&&!window\.__rm\?\.matches&&[\w$]+\(\)/);
     assert.match(html, /@media \(prefers-reduced-motion: reduce\) \{ \.tourchip\.on i \{ animation: none !important; \}/);
   });
 
@@ -55,7 +56,7 @@ test('reunion-tower: says it is loading until the first frame', () => {
 
 test('reunion-tower: the switches are buttons to a keyboard and a screen reader, as on the spinner page', () => {
   const html = pages[0][1];
-  assert.match(html, /for\(let\[q,ft\]of Object\.entries\(r\.btn\)\)\{ft\.setAttribute\("role","button"\),ft\.setAttribute\("tabindex","0"\)/);
+  assert.match(html, /for\(let\[[\w$]+,([\w$]+)\]of Object\.entries\([\w$]+\.btn\)\)\{\1\.setAttribute\("role","button"\),\1\.setAttribute\("tabindex","0"\)/);
 });
 
 test('the Reunion Tower console clips its 1600px stage so a phone page stays screen width', () => {
