@@ -6,8 +6,11 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
 
+// pretty, not balance: balance split each two-line description into two
+// half-width lines, so the text stopped halfway across the rule under it.
+// pretty still keeps a last word from sitting alone.
 test('no title, intro or description leaves one word alone on its last line', () => {
-  assert.match(css, /main>p,li\{[^}]*text-wrap:balance/);
+  assert.match(css, /main>p,li\{[^}]*text-wrap:pretty/);
 });
 
 test('each row link is tall enough for a thumb', () => {
