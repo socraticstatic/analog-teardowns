@@ -436,6 +436,8 @@ const LABELS = {
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
 catch (e) { stage.classList.add('pt-nogl'); $('#pt-list').open = true; throw e; }
+// the list stands open in the page, so that it is read without JavaScript or when three.js cannot load; the plate is here, so fold it
+$('#pt-list').open = false;
 renderer.localClippingEnabled = true;
 renderer.setClearColor(0x000000, 0);
 const scene = new THREE.Scene();
