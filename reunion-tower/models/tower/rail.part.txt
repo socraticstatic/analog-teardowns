@@ -1,0 +1,10 @@
+partdown 2
+part "Guide rail" {
+  material "1018 steel"
+  color "#7d848c"
+  made by "cold draw"
+  // a T-section, one 5 m length
+  sketch plan on xy { tee = rect(1.6, 13) + rect(6.2, 1.6, center: [3.1, 0]) }
+  tee = extrude(plan, 500)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

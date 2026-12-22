@@ -1,0 +1,9 @@
+partdown 2
+part "Centre lens" {
+  material "Polycarbonate" (density: 1200 kg/m3)
+  color "#dfe8ec"
+  made by injection_mold
+  sketch half_section on xz { lens = path([0, 80], line([30, 80]), line([34, 73.1]), line([64, 73.1]), line([64, 78]), line([72, 96]), line([72, 98]), spline([[36, 98.7], [0, 99]])) }
+  lens = revolve(half_section, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

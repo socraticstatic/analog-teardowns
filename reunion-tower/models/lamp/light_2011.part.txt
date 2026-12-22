@@ -1,0 +1,16 @@
+partdown 2
+part "50 W light, 2011" {
+  material "6061-T6"
+  color "#b9c0c6"
+  made by cast then machine
+  // one 50 W red, green and blue light a joint: published. Its shape is worked out.
+  sketch base_plan on xy(65.1) { disc = circle(d: 188) }
+  base = extrude(base_plan, 6)
+  sketch fin_plan on xy(66) { fins = spin(rect(52, 3.4, center: [46, 0]), count: 18) }
+  fins = extrude(fin_plan, 24, down: true)
+  sketch cup_section on xz { cup = polygon([[62, 71], [68, 71], [98, 97], [94, 97]]) }
+  cup = revolve(cup_section, axis: y)
+  sketch chip_plan on xy(71) { chips = spin(rect(13, 13, center: [14, 0]), count: 3) }
+  chips = extrude(chip_plan, 2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

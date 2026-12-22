@@ -1,0 +1,20 @@
+partdown 2
+assembly "A 2011 light" {
+  use housing = part("housing.part")
+  use gasket = part("gasket.part")
+  use glass = part("glass.part")
+  use clamp = part("clamp.part")
+  use carrier = part("carrier.part")
+  use gland = part("gland.part")
+  use light_2011 = part("light_2011.part")
+  use driver = part("driver.part")
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint housing_place = fixed(origin, housing.datum, same_way: true)
+  joint gasket_place = fixed(origin, gasket.datum, same_way: true)
+  joint glass_place = fixed(origin, glass.datum, same_way: true)
+  joint clamp_place = fixed(origin, clamp.datum, same_way: true)
+  joint carrier_place = fixed(origin, carrier.datum, same_way: true)
+  joint gland_place = fixed(origin, gland.datum, same_way: true)
+  joint light_2011_place = fixed(origin, light_2011.datum, same_way: true)
+  joint driver_place = fixed(origin, driver.datum, same_way: true)
+}

@@ -1,0 +1,14 @@
+partdown 2
+part "Joint bolt" {
+  material "304 stainless"
+  color "#a7acb0"
+  made by machine
+  // stands on z = 0, the top plate's outer face; one each through the plates and a strut end
+  sketch head_plan on xy { head = ngon(6, across: 30) }
+  head = extrude(head_plan, 12)
+  sketch shank_plan on xy { shank = circle(d: 20) }
+  shank = extrude(shank_plan, 72, down: true)
+  sketch nut_plan on xy(-56.2) { nut = ngon(6, across: 30) }
+  nut = extrude(nut_plan, 14, down: true)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Lamp holder, 1978" {
+  material "Porcelain" (density: 2400 kg/m3)
+  color "#d9d4c8"
+  made by mold
+  // a 130 W bulb is published; how it was held is worked out
+  sketch half_section on xz { holder = polygon([[0, 5.1], [34, 5.1], [34, 12], [23, 16], [23, 44], [16, 44], [16, 18], [0, 18]]) }
+  holder = revolve(half_section, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,16 @@
+partdown 2
+part "Counterweight" {
+  material "1018 steel"
+  color "#7d848c"
+  made by saw then weld
+  sketch post_plan on xy { posts = repeat(rect(8, 20), at: [[596, -118], [734, -118]]) }
+  posts = extrude(post_plan, 260)
+  sketch bar_plan on xy { bar = rect(146, 20, center: [665, -118]) }
+  low_bar = extrude(bar_plan, 14)
+  sketch top_plan on xy(246) { bar = rect(146, 20, center: [665, -118]) }
+  top_bar = extrude(top_plan, 20)
+  sketch block_plan on xy(14) { block = rect(134, 18, center: [665, -118]) }
+  block = extrude(block_plan, 13)
+  blocks = repeat(block, count: 14, by: [0, 0, 14.5])
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,13 @@
+partdown 2
+part "Restaurant table" {
+  material "1018 steel"
+  color "#7d848c"
+  made by cut then turn
+  sketch top_plan on xy(72) { top = circle(d: 90) }
+  top = extrude(top_plan, 3)
+  sketch stem_plan on xy { stem = circle(d: 8) }
+  stem = extrude(stem_plan, 73)
+  sketch foot_plan on xy { foot = circle(d: 50) }
+  foot = extrude(foot_plan, 3)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

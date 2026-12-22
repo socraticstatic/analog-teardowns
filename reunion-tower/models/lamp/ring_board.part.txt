@@ -1,0 +1,13 @@
+partdown 2
+part "Ring board" {
+  material "FR4" (density: 1850 kg/m3)
+  color "#1d3b33"
+  made by "etch" then router
+  // 32 lights of 1 W around the edge: published. Their spacing is worked out.
+  sketch plan on xy(72) { board = circle(d: 288) - circle(d: 184) }
+  board = extrude(plan, 2)
+  holes = hole(board.top, at: ring(center: [0, 0], d: 200, count: 6), d: 4.5)
+  sketch chip_plan on board.top { chips = spin(rect(5, 5, center: [128, 0]), count: 32) }
+  chips = extrude(chip_plan, 1.2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

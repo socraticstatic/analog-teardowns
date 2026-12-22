@@ -1,0 +1,14 @@
+partdown 2
+part "Stair tread" {
+  material "1018 steel"
+  color "#7d848c"
+  made by laser then bend then weld
+  // 837 steps to the deck is published, so each rises 171 mm; the winding is worked out
+  sketch plan on xy { step = path([14, -2.5], line([138, -22]), arc([138, 22], through: [139.8, 0]), line([14, 2.5])) }
+  step = extrude(plan, 3)
+  sketch eye_plan on xy(-7) { ring = circle(d: 32) }
+  eye = extrude(eye_plan, 17.1)
+  sketch post_plan on xy(-10) { bar = circle(d: 3, center: [134, 0]) }
+  post = extrude(post_plan, 100)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

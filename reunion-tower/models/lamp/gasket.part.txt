@@ -1,0 +1,9 @@
+partdown 2
+part "Gasket" {
+  material "EPDM" (density: 1150 kg/m3)
+  color "#26282b"
+  made by cut
+  sketch plan on xy(100) { ring = circle(d: 344) - circle(d: 326) }
+  ring = extrude(plan, 1.5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,15 @@
+partdown 2
+part "Roof deck" {
+  material "Concrete" (density: 2400 kg/m3)
+  color "#8f8a82"
+  made by cast
+  sketch slab_plan on xy(-20) { disc = circle(r: 1380) }
+  slab = extrude(slab_plan, 20)
+  sketch openings on xy(-200) {
+    core_hole = circle(r: 321)
+    lift_holes = spin(rect(262, 372, center: [660, 0]), count: 3)
+    all = core_hole + lift_holes
+  }
+  through = cut(openings)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

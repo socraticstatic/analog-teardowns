@@ -1,0 +1,14 @@
+partdown 2
+part "Car sling" {
+  material "1018 steel"
+  color "#7d848c"
+  made by saw then weld
+  // the frame that the ropes lift; the car stands in it
+  sketch side_plan on xy(-30) { sides = rect(16, 5, center: [665, 134]) + rect(16, 5, center: [665, -84]) }
+  sides = extrude(side_plan, 300)
+  sketch beam_plan on yz(657) { top_beam = rect(223, 18, center: [25, 261]) + rect(223, 14, center: [25, -23]) }
+  beams = extrude(beam_plan, 16)
+  sketch hitch_plan on xy(268) { plate = circle(d: 26, center: [665, 25]) }
+  hitch = extrude(hitch_plan, 8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

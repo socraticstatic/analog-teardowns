@@ -1,0 +1,17 @@
+partdown 2
+part "Shaft glazing frame" {
+  material "6061-T6"
+  color "#b9c0c6"
+  made by "extrude" then saw
+  // one storey of the glass outer wall
+  sketch plan on yz(752) {
+    outer = rect(300, 300, center: [0, 150])
+    a = rect(136, 138, center: [-73, 76])
+    b = rect(136, 138, center: [73, 76])
+    c = rect(136, 138, center: [-73, 224])
+    d = rect(136, 138, center: [73, 224])
+    frame_shape = outer - a - b - c - d
+  }
+  bars = extrude(plan, 10)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

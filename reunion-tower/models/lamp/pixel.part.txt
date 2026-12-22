@@ -1,0 +1,10 @@
+partdown 2
+part "Ring light lens" {
+  material "Polycarbonate" (density: 1200 kg/m3)
+  color "#dfe8ec"
+  made by injection_mold
+  // stands on the board, over one chip
+  sketch half_section on xz { lens = path([0, 5], line([4.2, 5]), line([4.2, 0]), line([9, 0]), line([9, 4]), spline([[7.5, 8.4], [4.4, 11.2], [0, 12.2]])) }
+  lens = revolve(half_section, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

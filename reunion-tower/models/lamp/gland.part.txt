@@ -1,0 +1,14 @@
+partdown 2
+part "Cable gland" {
+  material "360 brass"
+  color "#b99a4a"
+  made by machine
+  // the drop from the wiring in the frame comes through here
+  sketch body_plan on xy(5.05) { nut = move(ngon(6, across: 33), by: [0, 95]) }
+  nut = extrude(body_plan, 8)
+  sketch stem_plan on xy(-20) { stem = circle(d: 24.4, center: [0, 95]) }
+  stem = extrude(stem_plan, 40)
+  sketch bore_plan on xy(30) { bore = circle(d: 14, center: [0, 95]) }
+  bore = cut(bore_plan)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Bulb cap and filament, 1978" {
+  material "360 brass"
+  color "#b99a4a"
+  made by stamp then solder
+  sketch half_section on xz { cap = polygon([[0, 20], [6, 20], [13, 25], [13.1, 44.8], [0, 44.8]]) }
+  cap = revolve(half_section, axis: y)
+  sketch wire_plan on xy(44) { wires = repeat(circle(d: 1.2), at: [[-7, 0], [7, 0]]) }
+  wires = extrude(wire_plan, 30)
+  filament = tube(along: helix(d: 3, pitch: 1.4, turns: 10, about: place(origin: [-7, 0, 74], z: [1, 0, 0], x: [0, 1, 0])), d: 0.7)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

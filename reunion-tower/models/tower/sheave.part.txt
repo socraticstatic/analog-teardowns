@@ -1,0 +1,16 @@
+partdown 2
+part "Traction sheave" {
+  material "1018 steel"
+  color "#7d848c"
+  made by cast then turn
+  // sized so that its two sides hang straight over the car and over the counterweight
+  sketch half_section on xz {
+    rim = polygon([[8, -9], [56, -9], [56, -5], [66, -5], [66, -9], [73, -9], [73, 9], [66, 9], [66, 5], [56, 5], [56, 9], [8, 9]])
+  }
+  wheel = revolve(half_section, axis: y)
+  sketch groove_section on xz { grooves = repeat(circle(d: 2.4, center: [73, 0]), at: [[0, -6], [0, -3], [0, 0], [0, 3], [0, 6]]) }
+  grooves = cut(groove_section, axis: y)
+  sketch hole_plan on xy(20) { holes = spin(circle(d: 22, center: [34, 0]), count: 6) }
+  lightening = cut(hole_plan, depth: 40)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
