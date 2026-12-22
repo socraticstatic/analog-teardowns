@@ -1,0 +1,11 @@
+partdown 2
+part "Tie between shafts" {
+  material "Concrete" (density: 2400 kg/m3)
+  color "#8f8a82"
+  made by cast
+  sketch plan on xy(-20) { slab = rect(230, 120, center: [425, 0]) }
+  slab = extrude(plan, 40)
+  sketch hug on xy(-20) { round_wall = circle(r: 319) }
+  fitted = cut(hug)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,9 @@
+partdown 2
+part "Soffit under the deck" {
+  material "6061-T6"
+  color "#b9c0c6"
+  made by form
+  sketch half_section on xz { skin = path([845, -445], line([1250, -62]), line([1236, -62]), line([845, -431])) }
+  skin = revolve(half_section, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

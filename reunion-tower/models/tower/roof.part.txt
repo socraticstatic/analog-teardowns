@@ -1,0 +1,12 @@
+partdown 2
+part "Roof" {
+  material "1018 steel"
+  color "#7d848c"
+  made by form then weld
+  sketch half_section on xz { skin = path([0, 580], line([500, 580]), spline([[900, 480], [1230, 290], [1400, 60]]), line([1400, -20]), line([1385, -20]), line([1385, 55]), spline([[1220, 276], [892, 466], [497, 566]]), line([0, 566])) }
+  skin = revolve(half_section, axis: y)
+  sketch rib_plan on xz { rib = path([500, 575], spline([[900, 473], [1230, 283], [1390, 60]]), line([1350, 0]), line([1310, 0]), spline([[1160, 240], [870, 420], [500, 530]])) }
+  rib = extrude(rib_plan, 8, both: true)
+  ribs = spin(rib, count: 24, about: z)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

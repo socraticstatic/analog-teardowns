@@ -1,0 +1,16 @@
+partdown 2
+part "Carrier plate" {
+  material "6061-T6"
+  color "#b9c0c6"
+  made by laser
+  sketch plan on xy(62) {
+    disc = circle(d: 316) - circle(d: 152)
+    windows = spin(slot(from: [118, -22], to: [118, 22], width: 16), count: 6, step: 60 deg)
+    plate = disc - windows
+  }
+  plate = extrude(plan, 3)
+  post_holes = hole(plate.top, at: ring(center: [0, 0], d: 300, count: 6), d: 5.5)
+  sketch stand_plan on plate.top { stands = spin(circle(d: 8, center: [100, 0]), count: 6) }
+  stands = extrude(stand_plan, 7)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

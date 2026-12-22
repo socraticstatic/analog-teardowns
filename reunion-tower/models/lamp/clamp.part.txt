@@ -1,0 +1,11 @@
+partdown 2
+part "Clamp ring" {
+  material "304 stainless"
+  color "#a7acb0"
+  made by machine
+  sketch plan on xy(120.6) { ring = round(ngon(6, across: 400), 26) - circle(d: 316) }
+  ring = extrude(plan, 9)
+  bevel = chamfer(edges(ring.top, ring.sides), 3)
+  screws = hole(ring.top, at: ring(center: [0, 0], d: 404, count: 6, start: 30 deg), d: 9)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

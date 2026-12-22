@@ -1,0 +1,9 @@
+partdown 2
+part "Car door leaf" {
+  material "304 stainless"
+  color "#a7acb0"
+  made by laser then bend
+  sketch plan on yz(580) { leaf = rect(56, 210, center: [-2.5, 105]) }
+  leaf = extrude(plan, 3)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

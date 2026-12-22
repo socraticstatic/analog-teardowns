@@ -1,0 +1,10 @@
+partdown 2
+part "Drilled pier" {
+  material "Concrete" (density: 2400 kg/m3)
+  color "#8f8a82"
+  made by cast
+  // 60 ft long is published; the width is worked out
+  sketch plan on xy(-1829) { disc = circle(d: 107) }
+  pier = extrude(plan, 1829)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

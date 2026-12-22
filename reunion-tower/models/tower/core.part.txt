@@ -1,0 +1,17 @@
+partdown 2
+part "Central shaft" {
+  material "Concrete" (density: 2400 kg/m3)
+  color "#8f8a82"
+  made by cast
+  // why: a cylinder with the stair and the services is published; its width and wall are worked out
+  sketch plan on xy(-60) { wall = circle(r: 320) - circle(r: 285) }
+  shaft = extrude(plan, 15960)
+  // a doorway toward each lift, on every floor
+  sketch doors on yz(330) { d0 = rect(110, 220, center: [0, 140])
+    d1 = rect(110, 220, center: [0, 14436])
+    d2 = rect(110, 220, center: [0, 14939])
+    d3 = rect(110, 220, center: [0, 15439]) }
+  doorways = cut(doors, depth: 120)
+  more_doorways = spin(doorways, count: 3, about: z)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

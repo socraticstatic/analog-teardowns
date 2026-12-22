@@ -1,0 +1,9 @@
+partdown 2
+part "Window post" {
+  material "6061-T6"
+  color "#b9c0c6"
+  made by "extrude" then saw
+  sketch plan on xy { bar = rect(14, 6, corner: 1) }
+  bar = extrude(plan, 425)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Window pane" {
+  material "Glass" (density: 2500 kg/m3)
+  color "#9cc4cf"
+  made by cut
+  // drawn 100 wide, and stretched to each floor's bay on the page
+  sketch plan on yz(-1) { sheet = rect(100, 425, center: [0, 212.5]) }
+  sheet = extrude(plan, 2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

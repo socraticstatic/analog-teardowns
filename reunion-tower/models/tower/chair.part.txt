@@ -1,0 +1,13 @@
+partdown 2
+part "Restaurant chair" {
+  material "1018 steel"
+  color "#7d848c"
+  made by bend then weld
+  sketch seat_plan on xy(42) { seat = rect(44, 44, center: [68, 0], corner: 8) }
+  seat = extrude(seat_plan, 6)
+  sketch back_plan on xy(42) { back = rect(5, 44, center: [88, 0], corner: 2) }
+  back = extrude(back_plan, 44)
+  sketch leg_plan on xy { legs = repeat(circle(d: 3), at: [[52, 16], [52, -16], [84, 16], [84, -16]]) }
+  legs = extrude(leg_plan, 44)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

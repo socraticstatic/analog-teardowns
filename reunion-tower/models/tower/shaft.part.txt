@@ -1,0 +1,20 @@
+partdown 2
+part "Lift shaft" {
+  material "Concrete" (density: 2400 kg/m3)
+  color "#8f8a82"
+  made by "slip form"
+  // why: three rectangular shafts with glass outer walls are published; the sizes are worked out so that
+  // a car for 20 people fits, and so that the shaft clears the lattice where it enters the ball
+  sketch plan on xy(-60) {
+    outer = rect(260, 370, center: [660, 0], corner: [0, 17, 17, 0])
+    hollow = rect(260, 300, center: [695, 0])
+    walls = outer - hollow
+  }
+  shaft = extrude(plan, 15960)
+  sketch doors on yz(580) { d0 = rect(110, 220, center: [25, 140])
+    d1 = rect(110, 220, center: [25, 14436])
+    d2 = rect(110, 220, center: [25, 14939])
+    d3 = rect(110, 220, center: [25, 15439]) }
+  doorways = cut(doors, depth: 80)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

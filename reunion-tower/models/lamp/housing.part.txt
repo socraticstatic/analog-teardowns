@@ -1,0 +1,29 @@
+partdown 2
+part "Housing" {
+  material "304 stainless"
+  color "#a7acb0"
+  made by cast then machine
+  // nearly 16 in across, cast stainless: published. The hexagon is from photographs; the inside is worked out.
+  param across: length = 400 in 380..406 "Across the flats"
+  sketch wall_plan on xy {
+    outside_line = round(ngon(6, across: across), 26)
+    inside_line = round(ngon(6, across: across - 9), 21.5)
+    wall = outside_line - inside_line
+  }
+  wall = extrude(wall_plan, 120.6)
+  sketch floor_plan on xy { plate = round(ngon(6, across: across), 26) }
+  floor_plate = extrude(floor_plan, 5)
+  // the ledge that carries the glass, and the rim that the clamp is screwed to
+  sketch ledge_plan on xy(94) { ledge = round(ngon(6, across: across - 4), 24) - circle(d: 324) }
+  ledge = extrude(ledge_plan, 6)
+  sketch rim_plan on xy(99) { rim = round(ngon(6, across: across - 4), 24) - circle(d: 346) }
+  rim = extrude(rim_plan, 21.6)
+  // six posts for the carrier plate
+  sketch post_plan on xy(4) { posts = spin(circle(d: 14, center: [150, 0]), count: 6) }
+  posts = extrude(post_plan, 58)
+  clamp_taps = hole(rim.top, at: ring(center: [0, 0], d: 404, count: 6, start: 30 deg), thread: "M8", depth: 18)
+  post_taps = hole(posts.top, at: ring(center: [0, 0], d: 300, count: 6), thread: "M5", depth: 14)
+  mount_holes = hole(floor_plate.bottom, at: ring(center: [0, 0], d: 200, count: 4, start: 45 deg), d: 13)
+  cable_hole = hole(floor_plate.bottom, at: [0, -95], d: 25)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,17 @@
+partdown 2
+part "Lift machine" {
+  material "1018 steel"
+  color "#7d848c"
+  made by cast then machine
+  // the bed crosses the shaft walls; the motor drives the sheave directly. Worked out.
+  sketch bed_plan on xy { beams = rect(12, 380, center: [645, 0]) + rect(12, 380, center: [685, 0]) }
+  bed = extrude(bed_plan, 22)
+  sketch stand_plan on xy(20) { stands = rect(12, 34, center: [645, -46.5]) + rect(12, 34, center: [685, -46.5]) }
+  stands = extrude(stand_plan, 90)
+  sketch axle_plan on yz(630) { axle = circle(d: 14, center: [-46.5, 96]) }
+  axle = extrude(axle_plan, 70)
+  sketch motor_plan on yz(691) { motor = circle(d: 84, center: [-46.5, 96]) }
+  motor = extrude(motor_plan, 44)
+  sketch fin_plan on yz(694) { fins = spin(rect(5, 94), count: 12) }
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

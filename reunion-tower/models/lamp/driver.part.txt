@@ -1,0 +1,14 @@
+partdown 2
+part "Driver" {
+  material "6061-T6"
+  color "#b9c0c6"
+  made by "extrude" then machine
+  sketch plan on xy(5.1) { box = rect(150, 62, corner: 4) }
+  box = extrude(plan, 34)
+  soft = chamfer(edges(box.top, box.sides), 2)
+  sketch groove_plan on box.top { grooves = repeat(rect(130, 3), at: row(from: [0, -20], to: [0, 20], count: 6)) }
+  grooves = cut(groove_plan, depth: 4)
+  sketch plug_plan on yz(75) { plug = circle(d: 16, center: [0, 22]) }
+  plug = extrude(plug_plan, 16)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

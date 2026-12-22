@@ -1,0 +1,26 @@
+partdown 2
+part "Lift car" {
+  material "1018 steel"
+  color "#7d848c"
+  made by laser then bend then weld
+  // 20 people is published. 2.1 m by 1.6 m of floor gives them the usual 0.17 square metres each
+  sketch floor_plan on xy(-14) { slab = rect(160, 210, center: [665, 25], corner: 4) }
+  floor_slab = extrude(floor_plan, 14)
+  sketch lid_plan on xy(230) { slab = rect(160, 210, center: [665, 25], corner: 4) }
+  lid = extrude(lid_plan, 10)
+  sketch wall_plan on xy(-1) {
+    back = rect(4, 210, center: [587, 25])
+    a = rect(104, 4, center: [637, 128])
+    b = rect(104, 4, center: [637, -78])
+    posts = repeat(rect(6, 6), at: [[741, 126], [741, -76]])
+  }
+  walls = extrude(wall_plan, 232)
+  sketch door_plan on yz(600) { doorway = rect(110, 210, center: [25, 105]) }
+  doorway = cut(door_plan, depth: 40)
+  sketch rail_plan on xy(92) { rails = rect(110, 4, center: [682, 118]) + rect(110, 4, center: [682, -68]) + rect(4, 190, center: [735, 25]) }
+  rails = extrude(rail_plan, 4)
+  // brackets from the walls to the handrail
+  sketch bracket_plan on xy(93) { brackets = repeat(rect(4, 12), at: [[670, 122], [670, -72], [738, 118], [738, -68]]) }
+  brackets = extrude(bracket_plan, 2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

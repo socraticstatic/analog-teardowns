@@ -1,0 +1,13 @@
+partdown 2
+part "Deck guard rail" {
+  material "304 stainless"
+  color "#a7acb0"
+  made by bend then weld
+  sketch top_plan on xy(105) { rail = circle(r: 1240) - circle(r: 1235) }
+  top_rail = extrude(top_plan, 5)
+  sketch mid_plan on xy(55) { rail = circle(r: 1239) - circle(r: 1236) }
+  mid_rail = extrude(mid_plan, 3)
+  sketch post_plan on xy { posts = spin(rect(4, 4, center: [1237.5, 0]), count: 72) }
+  posts = extrude(post_plan, 106)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,23 @@
+partdown 2
+part "Restaurant floor" {
+  material "Concrete" (density: 2400 kg/m3)
+  color "#8f8a82"
+  made by cast
+  // 502 ft 11 in up is published; the slab and its beams are worked out
+  sketch slab_plan on xy(-20) { disc = circle(r: 1500) }
+  slab = extrude(slab_plan, 20)
+  // a ring beam and 24 radial beams carry the edge
+  sketch ring_plan on xy(-60) { ring_beam = circle(r: 890) - circle(r: 850) }
+  ring_beam = extrude(ring_plan, 45)
+  sketch beam_plan on xy(-50) { beams = spin(rect(620, 22, center: [1180.0, 0]), count: 24) }
+  beams = extrude(beam_plan, 35)
+  sketch edge_plan on xy(-45) { edge_beam = circle(r: 1500) - circle(r: 1486) }
+  edge_beam = extrude(edge_plan, 30)
+  sketch openings on xy(-200) {
+    core_hole = circle(r: 321)
+    lift_holes = spin(rect(262, 372, center: [660, 0]), count: 3)
+    all = core_hole + lift_holes
+  }
+  through = cut(openings)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

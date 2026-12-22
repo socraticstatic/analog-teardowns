@@ -1,0 +1,27 @@
+partdown 2
+part "Plinth" {
+  material "Concrete" (density: 2400 kg/m3)
+  color "#8f8a82"
+  made by cast
+  // 28 buttresses, counted from photographs; the rest is worked out
+  sketch base_plan on xy(-60) { slab = circle(r: 1450) }
+  base = extrude(base_plan, 90)
+  sketch fin_plan on xz { fin = polygon([[1180, 20], [1450, 20], [1390, 420], [1180, 420]], corner: 8) }
+  fin = extrude(fin_plan, 34, both: true)
+  fins = spin(fin, count: 28, about: z)
+  sketch roof_plan on xy(400) { ring = circle(r: 1400) }
+  roof = extrude(roof_plan, 40)
+  sketch openings on xy(450) {
+    core_hole = circle(r: 321)
+    lift_holes = spin(rect(262, 372, center: [660, 0]), count: 3)
+    all = core_hole + lift_holes
+  }
+  through = cut(openings, depth: 60)
+  sketch feet on xy(31) {
+    core_foot = circle(r: 321)
+    lift_feet = spin(rect(262, 372, center: [660, 0]), count: 3)
+    all = core_foot + lift_feet
+  }
+  feet_through = cut(feet, depth: 100)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

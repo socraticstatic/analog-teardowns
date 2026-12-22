@@ -1,0 +1,11 @@
+partdown 2
+part "Glass" {
+  material "Glass" (density: 2500 kg/m3)
+  color "#9cc4cf"
+  made by cut then grind
+  // 3/4 in thick, published
+  sketch plan on xy(101.5) { disc = circle(d: 343) }
+  disc = extrude(plan, 19.05)
+  edge = chamfer(edges(disc.top + disc.bottom, disc.sides), 1.5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

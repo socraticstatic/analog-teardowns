@@ -1,0 +1,18 @@
+partdown 2
+part "Joint plates" {
+  material "6061-T6"
+  color "#b9c0c6"
+  made by machine
+  // two plates clamp the flattened strut ends. Worked out.
+  sketch top_plan on xy(-24) { disc = circle(d: 440) }
+  top_plate = extrude(top_plan, 18)
+  sketch low_plan on xy(-62) { disc = circle(d: 440) }
+  low_plate = extrude(low_plan, 18)
+  sketch core_plan on xy(-46) { core = circle(d: 110) }
+  core = extrude(core_plan, 24)
+  top_rim = chamfer(edges(top_plate.top, top_plate.sides), 4)
+  low_rim = chamfer(edges(low_plate.bottom, low_plate.sides), 4)
+  mount_taps = hole(top_plate.top, at: ring(center: [0, 0], d: 200, count: 4, start: 45 deg), thread: "M12", depth: 16)
+  cable_way = hole(top_plate.top, at: [0, 95], d: 30)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,4 +1,4 @@
-// The two live models (tower and spinner), read as text. Run: node --test tests/live.test.mjs
+// The spinner's live model, read as text; the tower's has its own test. Run: node --test tests/live.test.mjs
 // Built bundles: these pin the hand changes a rebuild of the kit would have to carry. The short names in a bundle are
 // the minifier's and change with any rebuild, so they are matched as any name, never by their letters.
 import { test } from 'node:test';
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const pages = [['reunion-tower', read('reunion-tower/live.html')], ['spinner', read('spinner/live.html')]];
+const pages = [['spinner', read('spinner/live.html')]];
 
 for (const [name, html] of pages) {
   test(`${name}: a real title and description, not the build's file name`, () => {
@@ -47,19 +47,3 @@ for (const [name, html] of pages) {
     assert.match(html, /\.bt:focus-visible \{ outline: 1px solid #00d4ff;/);
   });
 }
-
-test('reunion-tower: says it is loading until the first frame', () => {
-  const html = pages[0][1];
-  assert.match(html, /<div id="boot"[^>]*>LOADING REUNION TOWER<\/div>/);
-  assert.match(html, /addEventListener\('simframe',function\(\)\{var x=document\.getElementById\('boot'\)/);
-});
-
-test('reunion-tower: the switches are buttons to a keyboard and a screen reader, as on the spinner page', () => {
-  const html = pages[0][1];
-  assert.match(html, /for\(let\[[\w$]+,([\w$]+)\]of Object\.entries\([\w$]+\.btn\)\)\{\1\.setAttribute\("role","button"\),\1\.setAttribute\("tabindex","0"\)/);
-});
-
-test('the Reunion Tower console clips its 1600px stage so a phone page stays screen width', () => {
-  const rt = readFileSync(new URL('../reunion-tower/live.html', import.meta.url), 'utf8');
-  assert.match(rt, /\nbody \{ position: fixed; inset: 0; contain: paint; \}\n/);
-});

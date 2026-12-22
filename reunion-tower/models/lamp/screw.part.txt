@@ -1,0 +1,15 @@
+partdown 2
+part "Clamp screw" {
+  material "304 stainless"
+  color "#a7acb0"
+  made by machine
+  // stands on z = 0, the clamp's top face
+  sketch head_plan on xy { head = circle(d: 14) }
+  head = extrude(head_plan, 7)
+  socket_edge = chamfer(edges(head.top, head.sides), 0.8)
+  sketch key_plan on head.top { key = ngon(6, across: 6) }
+  key = cut(key_plan, depth: 4)
+  sketch shank_plan on xy { shank = circle(d: 6.6) }
+  shank = extrude(shank_plan, 24, down: true)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Foundation pad" {
+  material "Concrete" (density: 2400 kg/m3)
+  color "#8f8a82"
+  made by cast
+  // 90 ft across and 10 ft deep, both published
+  sketch plan on xy(-365) { disc = circle(d: 2743) }
+  pad = extrude(plan, 305)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

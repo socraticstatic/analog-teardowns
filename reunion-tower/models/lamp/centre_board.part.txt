@@ -1,0 +1,12 @@
+partdown 2
+part "Centre board" {
+  material "FR4" (density: 1850 kg/m3)
+  color "#1d3b33"
+  made by "etch" then router
+  // one 60 W light with red, green, blue and white: published. The chip layout is worked out.
+  sketch plan on xy(71.1) { board = circle(d: 120) }
+  board = extrude(plan, 2)
+  sketch chip_plan on board.top { chips = repeat(rect(7, 7), at: grid(center: [0, 0], count: [4, 4], step: [9, 9])) }
+  chips = extrude(chip_plan, 1)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

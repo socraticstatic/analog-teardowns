@@ -1,0 +1,13 @@
+partdown 2
+part "Heat sink" {
+  material "6061-T6"
+  color "#b9c0c6"
+  made by cast then machine
+  sketch base_plan on xy(65.1) { disc = circle(d: 176) }
+  base = extrude(base_plan, 6)
+  sketch fin_plan on xy(66) { fins = spin(rect(50, 3, center: [46, 0]), count: 24) }
+  fins = extrude(fin_plan, 20, down: true)
+  sketch hub_plan on xy(66) { hub = circle(d: 48) }
+  hub = extrude(hub_plan, 20, down: true)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

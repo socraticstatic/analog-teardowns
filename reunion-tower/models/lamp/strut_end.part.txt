@@ -1,0 +1,17 @@
+partdown 2
+part "Strut end" {
+  material "6061-T6"
+  color "#b9c0c6"
+  made by forge then machine then weld
+  // along x from the joint's middle. The tube leaves at 6.4 degrees, half the turn from one joint to the next.
+  sketch tongue_plan on xy(-43.8) { tongue = rect(196, 76, center: [158, 0], corner: [30, 0, 0, 30]) }
+  tongue = extrude(tongue_plan, 19.6)
+  let k = 6.4 deg
+  sketch a on yz(236) { s = circle(d: 60, center: [0, -34]) }
+  sketch b on place(origin: [372, 0, -47.2], z: [0.99377, 0, -0.11147], x: [0, 1, 0]) { s = circle(d: 156) }
+  neck = loft([a, b])
+  // a sleeve that the tube is welded into
+  sketch c on place(origin: [370, 0, -47], z: [0.99377, 0, -0.11147], x: [0, 1, 0]) { s = circle(d: 156) }
+  collar = extrude(c, 46)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
