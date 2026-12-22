@@ -81,3 +81,8 @@ test('what is worked out is said to be, and the maker of K\u2019s body is named'
   assert.ok((page.match(/worked out/g) ?? []).length >= 8);
   assert.match(page, /Lor\.Hang\.Chuan/);
 });
+
+test('each car goes by the year its story is set, so the first is 2019 and not the film\u2019s 1982', () => {
+  assert.match(page, /YEAR = \{ 1982: '2019'/); assert.match(page, /marks: \[\['2019', /);
+  assert.doesNotMatch(page, /(the|The) 1982|\['1982', '/); assert.doesNotMatch(read('index.html'), /1982 (car|width|wheelbase)/);
+});
