@@ -1,10 +1,10 @@
-// What the two pages of running clocks share: the nine by name, the room their brass mirrors, and the sound of their bells.
+// What the two pages of running clocks share: the nine by name, and the room their brass mirrors.
 import * as THREE from 'three';
 
-// place and year, the drawn page's name, and how the strike is counted; oldest first
+// place and year, the drawn page's name; oldest first
 export const CLOCKS = {
-  amsterdam: ['Amsterdam, c. 1690', 'dutch', 'count'], london: ['London, c. 1705', 'clock', 'count'], harborough: ['Market Harborough, c. 1730', 'thirty', 'count'], bornholm: ['Bornholm, 1745', 'bornholm', 'count'], comtoise: ['Franche-Comté, c. 1790', 'comtoise', 'rack'],
-  bergisch: ['Bergisches Land, c. 1795', 'german', 'rack'], roxbury: ['Roxbury, c. 1795', 'willard', 'rack'], connecticut: ['Connecticut, c. 1810', 'wooden', 'count'], mora: ['Mora, 1835', 'mora', 'rack'],
+  amsterdam: ['Amsterdam, c. 1690', 'dutch'], london: ['London, c. 1705', 'clock'], harborough: ['Market Harborough, c. 1730', 'thirty'], bornholm: ['Bornholm, 1745', 'bornholm'], comtoise: ['Franche-Comté, c. 1790', 'comtoise'],
+  bergisch: ['Bergisches Land, c. 1795', 'german'], roxbury: ['Roxbury, c. 1795', 'willard'], connecticut: ['Connecticut, c. 1810', 'wooden'], mora: ['Mora, 1835', 'mora'],
 };
 
 export function light(renderer) {
@@ -15,12 +15,3 @@ export function light(renderer) {
   return made;
 }
 
-// a few ringing tones, made here and recorded from none of these clocks. which: 1 for the second bell of a pair
-const BELL = { amsterdam: 740, london: 880, harborough: 820, bornholm: 800, comtoise: 1040, bergisch: 1180, roxbury: 700, connecticut: 660, mora: 760 };
-export function toll(sound, id, which, loudness = 1) {
-  const at = sound.currentTime, base = BELL[id] * (which ? 1.26 : 1);
-  [[1, 0.5, 2.6], [2.02, 0.32, 1.7], [2.74, 0.26, 1.2], [4.1, 0.12, 0.6], [5.43, 0.08, 0.35]].forEach(([k, loud, long]) => {
-    const tone = sound.createOscillator(), level = sound.createGain(); tone.frequency.value = base * k; level.gain.setValueAtTime(0, at); level.gain.linearRampToValueAtTime(loud * 0.22 * loudness, at + 0.004); level.gain.exponentialRampToValueAtTime(0.0001, at + long);
-    tone.connect(level).connect(sound.destination); tone.start(at); tone.stop(at + long + 0.05);
-  });
-}

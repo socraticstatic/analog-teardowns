@@ -205,14 +205,6 @@ export function going(clock, swings, train = swings, smooth = false, set = 0) {
     put(clock, i, null, angle, m.ax, m.p?.length === 1 ? times(m.p[0], Math.min(run, 9e3)) : m.p?.[Math.round(part * (m.p.length - 1))], m.s?.length === 1 ? times(m.s[0], Math.min(run, 9e3)) : m.s?.[Math.round(part * (m.s.length - 1))]);
   }
 }
-// three o'clock, from a second before the first blow until the fly stops; f runs 0 to 1
-export function striking(clock, f) {
-  const s = clock.data.strike, x = clamp(f) * s.n;
-  if (!clock.eve) { clock.eve = {}; for (const [i, v] of Object.entries(s.from)) clock.eve[i] = { p: new Vector3().fromArray(v), q: new Quaternion().fromArray(v, 3), s: new Vector3().fromArray(v, 7) }; }
-  for (const i of Object.keys(clock.eve)) if (!s.tracks[i]) put(clock, i, clock.eve[i]);
-  const mix = (t) => { if (!t) return undefined; if (t.length === 1) return t[0].map((v) => v * x / s.n); const i = Math.min(t.length - 2, Math.floor(x)), g = x - i; return t[i].map((v, k) => v + (t[i + 1][k] - v) * g); };
-  for (const [i, t] of Object.entries(s.tracks)) put(clock, i, clock.eve[i], t.a ? at(t.a, x) : (t.r ?? 0) * x / s.n, t.ax, mix(t.p), mix(t.s));
-}
 // how much of each piece's way out has been travelled, 0 to 1 over the whole order
 export function apart(clock, p) {
   const n = clock.steps.length + 1, shift = new Vector3(), turnBack = new Quaternion();

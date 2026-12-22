@@ -1,8 +1,8 @@
 // The page: six ways to look at any of nine clocks, one camera, and one slider that means what the view needs.
 import * as THREE from 'three';
 import { columns, labels } from '../shared/labels.js';
-import { CLOCKS, light, toll } from './room.js';
-import { apart, dated, going, read, shown, stepAt, still, striking } from './clock.js';
+import { CLOCKS, light } from './room.js';
+import { apart, dated, going, read, shown, stepAt, still } from './clock.js';
 
 const $ = (id) => document.getElementById(id), { Box3, Vector3 } = THREE, RAD = Math.PI / 180;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,10 +39,6 @@ const VIEWS = [
     text: () => (S.clock.id === 'comtoise' ? 'Two flags on the verge take turns to stop the crown wheel. Each swing lets it on by half a tooth, and the tooth pushes back enough to keep the pendulum going.' : 'The two arms of the anchor take turns to stop the wheel. Each swing lets it on by half a tooth, and the tooth pushes back enough to keep the pendulum going.'),
     basis: () => 'Watch the wheel after each tick: the swing carries on a little, and presses it back.',
     slide: ['One swing there and back', percent, 0], play: 9, loop: true, az: 16, el: 10, solid: ['esc'], faint: 0.94, gone: ['dial', 'front', 'case', 'weights', 'strikeweight', 'hands', 'strike', 'frame', 'seat'], frame: ['esc'], room: 1.15, name: /pallet|anchor|escape|crown|verge/i },
-  { id: 'strike', nav: 'Strike', title: () => 'Three o’clock',
-    text: () => (CLOCKS[S.clock.id][2] === 'rack' ? 'A rack drops onto a stepped snail that turns with the hours. How far it falls is how many blows it gets, and each blow gathers up one tooth.' : 'A wheel with notches cut further and further apart does the counting. Between two notches the hammer keeps on lifting; at the next one an arm drops in and stops it.'),
-    basis: () => 'The fly, a fan on the last arbor, beats the air to keep the blows even.',
-    slide: ['The strike', percent, 0], play: 'strike', az: -36, el: 15, solid: ['strike'], gone: ['dial', 'front', 'case', 'weights', 'strikeweight', 'hands', 'pend', 'seat'], frame: ['strike'], room: 1.08, name: /count ?wheel|hammer$|^bells?$|hour bell|^fly$|rack|snail|barrel$|pin wheel|great wheel/i },
   { id: 'apart', nav: 'Apart', title: () => 'Taken apart, in order', text: (d) => d.text.note.replace(/\s+/g, ' '), basis: () => `The order is the one on the ink page, where each step is explained: <a href="${CLOCKS[S.clock.id][1]}-teardown.html">see it drawn</a>.`,
     slide: ['Step', (v) => { const n = stepAt(S.clock, v), all = S.clock.data.steps; return v < 0.02 ? 'whole' : all[n]; }, 1], az: 52, el: 13, gone: ['case'], spread: true, frame: ['dial', 'going', 'strike', 'frame', 'front', 'esc', 'motion', 'hands', 'seat'], room: 1.04, name: /dial plate|^dial$|back plate|^bell$|hour bell|escape wheel|minute hand|countwheel|count wheel|great wheel|cage|front bar|rear bar|pallets/i },
 ];
@@ -67,18 +63,13 @@ $('which').onchange = () => choose($('which').value);
 $('before').onclick = () => choose(IDS[(IDS.indexOf(S.clock.id) + IDS.length - 1) % IDS.length]); $('after').onclick = () => choose(IDS[(IDS.indexOf(S.clock.id) + 1) % IDS.length]);
 const navs = VIEWS.map((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = v.nav; b.onclick = () => open(i); $('chapters').append(b); return b; });
 $('slide').oninput = () => { S.playing = false; S.values[V().id] = $('slide').value / 1000; sync(); };
-$('go').onclick = () => { S.playing = !S.playing; if (V().play === 'strike' && S.playing) { sound ??= window.AudioContext ? new AudioContext() : null; sound?.resume(); } if (S.playing && S.values[V().id] >= 1) S.values[V().id] = 0; sync(); };
-// a small bell, made of a few ringing tones; it only sounds after a press of Strike
-let sound = null;
-function ring(which) {
-  if (!sound) return; toll(sound, S.clock.id, which);
-}
+$('go').onclick = () => { S.playing = !S.playing; if (S.playing && S.values[V().id] >= 1) S.values[V().id] = 0; sync(); };
 const words = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 function sync() {
   const v = V(), d = S.clock.data;
   words('place', CLOCKS[S.clock.id][0]); words('title', v.title(d)); words('text', v.text(d)); const b = v.basis(d); if ($('basis').innerHTML !== b) $('basis').innerHTML = b;
   navs.forEach((q, i) => (i === S.n ? q.setAttribute('aria-current', 'step') : q.removeAttribute('aria-current')));
-  $('go').hidden = !v.play; words('go', S.playing ? 'Pause' : v.play === 'strike' ? 'Strike' : 'Play'); slider(); dirty = true;
+  $('go').hidden = !v.play; words('go', S.playing ? 'Pause' : 'Play'); slider(); dirty = true;
 }
 function slider() {
   const v = V(), x = S.values[v.id]; words('what', v.slide[0]); words('text', v.text(S.clock.data)); words('value', v.slide[1](x)); $('slide').value = Math.round(x * 1000); $('slide').setAttribute('aria-valuetext', v.slide[1](x));
@@ -191,7 +182,7 @@ let ratio = Math.min(devicePixelRatio, 2), slow = 0, last = 0;
 function resize() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); measure(); dirty = true; }
 function draw(dt = 0) {
   const v = V(), c = S.clock, x = S.values[v.id];
-  if (v.id === 'strike') striking(c, x); else if (v.id === 'escapement') going(c, x); else if (v.id === 'time') { const on = Math.round(x * 43200 / c.period); going(c, S.swings, S.train + on, false, S.set + on); } else going(c, S.swings, S.train, S.train - S.swings - S.set > 2 && pace(S.values.going) > 8 && v.id === 'going', S.set);
+  if (v.id === 'escapement') going(c, x); else if (v.id === 'time') { const on = Math.round(x * 43200 / c.period); going(c, S.swings, S.train + on, false, S.set + on); } else going(c, S.swings, S.train, S.train - S.swings - S.set > 2 && pace(S.values.going) > 8 && v.id === 'going', S.set);
   if (dated(c, new Date(Date.now() + (v.id === 'time' ? x * 43200e3 : 0)).getDate())) renderer.shadowMap.needsUpdate = true;
   apart(c, v.spread ? x : 0);
   const cut = v.id === 'clock' ? ease(x) : 0; c.clip.constant = cut > 0 ? caseDepth[1] + (c.middle.z - 0.35 - caseDepth[1]) * cut + 0.02 : 1e4;
@@ -205,10 +196,9 @@ function loop(ms) {
   requestAnimationFrame(loop); if (!S.clock || S.n < 0) return;
   const dt = Math.min(0.1, (ms - last) / 1000 || 0.016), v = V(); last = ms;
   if (travel < 1) { travel = Math.min(1, travel + dt / 1.6); dirty = true; }
-  if (!S.still && !['strike', 'escapement'].includes(v.id)) { const n = dt / S.clock.period; S.swings += n; S.train += n * (v.id === 'going' ? pace(S.values.going) : 1); dirty = true; }
+  if (!S.still && v.id !== 'escapement') { const n = dt / S.clock.period; S.swings += n; S.train += n * (v.id === 'going' ? pace(S.values.going) : 1); dirty = true; }
   if (S.playing) {
-    const id = v.id, long = v.play === 'strike' ? S.clock.data.strike.n / S.clock.data.strike.hz : v.play; const was = S.values[id]; let x = was + dt / long;
-    if (v.play === 'strike') for (const [f, which] of S.clock.data.strike.blows) { const at = f / S.clock.data.strike.n; if (was < at && x >= at) ring(which); }
+    const id = v.id; let x = S.values[id] + dt / v.play;
     if (x >= 1) { if (v.loop) x -= 1; else { x = 1; S.playing = false; } } S.values[id] = x; if (S.playing) slider(); else sync(); dirty = true;
   }
   if (!dirty) { if (alive) names(dt); return; } dirty = false; draw(dt);
