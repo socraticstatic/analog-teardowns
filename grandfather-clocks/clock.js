@@ -1,0 +1,226 @@
+// One clock: its solids (live/<id>.glb), what each is made of, and how it moves (live/<id>.json).
+// Shapes, tooth counts and motion are taken from the ink pages' own model, piece by piece; nothing is redrawn here.
+import * as THREE from 'three';
+import { GLTFLoader } from '../vendor/three-0.160/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from '../vendor/three-0.160/libs/meshopt_decoder.module.js';
+import { DATES, dateTurn } from './dates.js';
+
+const { Vector3, Quaternion, Box3 } = THREE, TAU = Math.PI * 2;
+export const SCALE = 0.01;   // the models are in millimetres; the scene is in tenths of a metre
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+
+// ---------- what things are made of
+const metal = (color, rough) => ({ color, rough, metal: 1 }), stuff = (color, rough = 0.7) => ({ color, rough, metal: 0 }), wood = (color, rough = 0.55) => ({ color, rough, metal: 0, grain: 1 });
+const KIND = {
+  brass: metal('#dfb562', 0.3), plate: metal('#dab061', 0.36), count: metal('#dfb562', 0.34), dialBrass: metal('#cfa14a', 0.42), brassCast: metal('#c79543', 0.5), brassGilt: metal('#e2b455', 0.38), gilt: metal('#e2b455', 0.38), caseBrass: metal('#d8a94c', 0.34), caseFlute: metal('#c99b45', 0.4),
+  bell: metal('#c99a62', 0.24), bronze: metal('#c99a62', 0.24), silver: metal('#dcdcd6', 0.42), pewter: metal('#a9abab', 0.45), tin: metal('#b8babb', 0.42), lead: metal('#7d8187', 0.62), weight: metal('#7d8187', 0.6),
+  steel: metal('#c3c7cc', 0.3), ironBright: metal('#b7bbc0', 0.34), pallet: metal('#dfe3e8', 0.2), iron: metal('#6a6c70', 0.5), castIron: metal('#55565a', 0.62), sheet: metal('#4a4f5c', 0.4), blued: metal('#2f4a9c', 0.28),
+  gut: stuff('#c39a62', 0.6), hemp: stuff('#b79a6c', 0.9), thread: stuff('#d8ccb4', 0.9), ink: stuff('#171b28', 0.6), enamel: stuff('#f7f3e8', 0.22), paint: { ...stuff('#f1eadb', 0.45), pale: 1 }, paintGreen: stuff('#476552', 0.5), dialDark: stuff('#2a2c33', 0.5), bush: stuff('#d8c7a0', 0.6),
+  oak: wood('#a87b48'), wood: wood('#9a6d40'), pine: wood('#c9a26a'), walnut: wood('#6d472c'), walnutDark: wood('#4a2f1e'), walnutInner: wood('#8a6340', 0.8), walnutFigured: wood('#7a5030', 0.42),
+  caseWood: wood('#7a5030'), caseDark: wood('#4a2f1e'), caseHead: wood('#6d472c'), caseDoor: wood('#7f5433'), caseInlay: stuff('#dfc498', 0.5), caseBlue: stuff('#4f6f8f', 0.6), caseRed: stuff('#963a2c', 0.6), caseInk: stuff('#2a2520', 0.6), caseRing: wood('#6d472c'),
+  dialFace: metal('#e0b35a', 0.46), dialSilver: metal('#f4f2ec', 0.5), dateFace: metal('#f4f2ec', 0.5), glass: { color: '#eef2ee', rough: 0.05, metal: 0, clear: 0.12 },
+};
+// each case in its own wood or paint, as its page describes it
+const CASES = {
+  harborough: { caseWood: wood('#a57a48'), caseDark: wood('#83603a'), caseHead: wood('#a57a48'), caseDoor: wood('#ae8350') },
+  bornholm: { caseWood: stuff('#4c6a52', 0.6), caseDark: stuff('#415a47', 0.6), caseHead: stuff('#4c6a52', 0.6), caseDoor: stuff('#53735a', 0.6) },
+  comtoise: { caseWood: wood('#9a7046'), caseDark: wood('#6f4e30'), caseHead: wood('#9a7046'), caseDoor: wood('#a2784c') },
+  bergisch: { caseWood: wood('#ad8450'), caseDark: wood('#6b4a2c'), caseHead: wood('#a57c4a'), caseDoor: wood('#b58c58') },
+  roxbury: { caseWood: wood('#64301f', 0.36), caseDark: wood('#55261a', 0.4), caseHead: wood('#5f2d1d', 0.36), caseDoor: wood('#6f3622', 0.32) },
+  connecticut: { caseWood: wood('#6b4529'), caseDark: wood('#4a2e1b'), caseHead: wood('#64402a'), caseDoor: wood('#724a2c') },
+  mora: { caseWood: stuff('#83301f', 0.6), caseDark: stuff('#74281f', 0.6), caseHead: stuff('#83301f', 0.6), caseDoor: stuff('#8c3726', 0.6), caseRing: stuff('#b0894a', 0.5), caseInlay: stuff('#ead9ba', 0.6) },
+};
+const GRAIN = `
+  float gh(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+  float gn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(gh(i), gh(i + vec3(1, 0, 0)), f.x), mix(gh(i + vec3(0, 1, 0)), gh(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(gh(i + vec3(0, 0, 1)), gh(i + vec3(1, 0, 1)), f.x), mix(gh(i + vec3(0, 1, 1)), gh(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`;
+
+function make(spec, map, clip) {
+  const m = new THREE.MeshStandardMaterial({ color: spec.color, roughness: spec.rough, metalness: spec.metal, map: map ?? null, side: THREE.DoubleSide, transparent: !!spec.clear, opacity: spec.clear ?? 1, depthWrite: !spec.clear });
+  m.envMapIntensity = spec.metal ? 1 : 0.55; if (!spec.metal && spec.color !== '#f7f3e8') m.color.multiplyScalar(spec.pale ? 1 : 0.8);
+  m.userData = { clear: spec.clear ?? 1 };
+  if (clip) { m.clippingPlanes = [clip]; m.clipShadows = true; m.shadowSide = THREE.DoubleSide; }
+  if (spec.grain || clip) {
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGrain;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrain = (modelMatrix * vec4(position, 1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vGrain;${GRAIN}`)
+        .replace('#include <color_fragment>', `#include <color_fragment>\n${spec.grain ? 'float g1 = gn(vGrain * vec3(7., .55, 7.) + gn(vGrain * vec3(1.5, .3, 1.5)) * 3.), g2 = gn(vGrain * vec3(42., 1.6, 42.)); diffuseColor.rgb *= .74 + .34 * g1 + .16 * g2;' : ''}`)
+        // the inside of a sliced board is what a saw would show: flat end grain
+        .replace('#include <opaque_fragment>', clip ? 'if (!gl_FrontFacing) outgoingLight = diffuse * 1.15 + vec3(.05, .035, .02);\n#include <opaque_fragment>' : '#include <opaque_fragment>');
+    };
+    m.customProgramCacheKey = () => `${spec.grain ? 'grain' : ''}${clip ? 'cut' : ''}`;
+  }
+  return m;
+}
+
+// ---------- reading one clock
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), pictures = new THREE.TextureLoader();
+export async function read(id) {
+  const [file, data] = await Promise.all([loader.loadAsync(`live/${id}.glb`), fetch(`live/${id}.json`).then((r) => { if (!r.ok) throw new Error(`live/${id}.json: ${r.status}`); return r.json(); })]);
+  const root = new THREE.Group(), nodes = []; root.scale.setScalar(SCALE); root.add(file.scene);
+  file.scene.traverse((o) => { const m = /^n(\d+)$/.exec(o.name); if (m) nodes[+m[1]] = o; });
+  const clip = new THREE.Plane(new Vector3(0, 0, -1), 1e4), made = new Map(), art = {};
+  if (id === 'london') for (const k of ['dialFace', 'dialSilver', 'dateFace']) { art[k] = await pictures.loadAsync(`live/london-${k}.webp`); art[k].colorSpace = THREE.SRGBColorSpace; art[k].anisotropy = 8; }
+  const isCase = (layer) => /^(case|hood|door)$/.test(layer);
+
+  const hidden = new Set(data.hidden), bodies = [], boxes = new Map();
+  for (const i of data.hidden) nodes[i].visible = false;
+  // a piece keeps materials of its own group, so that a group can fade while the rest stays solid
+  const material = (kind, group, layer) => {
+    const key = `${kind}|${group}`; if (!made.has(key)) made.set(key, make((CASES[id] ?? {})[kind] ?? KIND[kind] ?? KIND.iron, art[kind], isCase(layer) ? clip : null));
+    return made.get(key);
+  };
+  const bodiesOf = (part) => data.bodies.filter((b) => b[1] === part).map((b) => nodes[b[0]]);
+  const kindOf = new Map(), owner = new Map(data.bodies.map(([i, part]) => [nodes[i], part]));
+  root.updateMatrixWorld(true);
+  for (const [i, layer] of Object.entries(data.layers)) {
+    const node = nodes[i]; let q = node; while (q && !owner.has(q)) q = q.parent; const part = q ? owner.get(q) : layer;
+    const group = groupOf(layer, part, data.parts[part]?.[0] ?? '');
+    for (const mesh of node.children) if (mesh.isMesh) {
+      if (mesh.material.name === 'blur') { mesh.visible = false; continue; }
+      kindOf.set(mesh, mesh.material.name); mesh.material = material(mesh.material.name, group, layer); mesh.castShadow = !mesh.material.transparent; mesh.receiveShadow = true; mesh.userData = { group, layer, part };
+    }
+  }
+  if (id === 'mora') clear(bodiesOf('dial-screws'), bodiesOf('dial')[0], made.get('paint|dial'));
+  for (const [i, part] of data.bodies) {
+    const node = nodes[i], box = new Box3().setFromObject(node); let group = '', layer = ''; node.traverse((o) => { if (o.isMesh && o.userData.group) ({ group, layer } = o.userData); });
+    if (box.isEmpty()) continue;
+    const [name, step] = data.parts[part] ?? [part, 0];
+    bodies.push({ node, part, name: name.replace(/\?$/, ''), step, group, layer, shown: node.visible, box, at: box.getCenter(new Vector3()), size: box.getSize(new Vector3()), spot: spot(node, box), home: node.position.clone(), away: new Vector3(), order: 0 });
+  }
+  // some of the drawn cases have no board behind the join of hood and trunk; from the front, sliced, that would be a hole
+  const shell = new Box3(), face = new Box3(); file.scene.traverse((o) => { if (o.isMesh && o.userData.group === 'case') shell.union(new Box3().setFromObject(o)); }); for (const b of bodies) if (b.group === 'dial') face.union(b.box);
+  if (!shell.isEmpty() && id !== 'london') {
+    const tall = shell.max.y - shell.min.y, board = new THREE.Mesh(new THREE.PlaneGeometry((face.max.x - face.min.x) * 0.86, tall * 0.6), material('caseDark', 'case', 'case'));
+    board.position.set((face.min.x + face.max.x) / 2, face.min.y - tall * 0.17, shell.min.z + 0.02).divideScalar(SCALE); board.scale.setScalar(1 / SCALE); board.userData = { group: 'case', layer: 'case', part: 'case' }; board.receiveShadow = true; root.add(board);
+  }
+  // Cut open, the solid parts of a case show a flat sawn face: a sheet in the cutting plane, drawn only where the plane
+  // is inside wood, which is where more backs than fronts lie behind it
+  const cap = new THREE.Group(), mark = (side, op) => new THREE.MeshBasicMaterial({ side, colorWrite: false, depthWrite: false, depthTest: false, clippingPlanes: [clip], stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilFail: op, stencilZFail: op, stencilZPass: op });
+  const marks = [mark(THREE.BackSide, THREE.IncrementWrapStencilOp), mark(THREE.FrontSide, THREE.DecrementWrapStencilOp)], solids = [];
+  file.scene.updateMatrixWorld(true); file.scene.traverse((o) => { if (o.isMesh && o.userData.group === 'case' && /^case(Wood|Dark|Head|Door)$/.test(kindOf.get(o)) && closed(o.geometry)) solids.push(o); });
+  for (const o of solids) for (const m of marks) { const x = new THREE.Mesh(o.geometry, m); x.matrixAutoUpdate = false; x.matrix.copy(o.matrixWorld); x.renderOrder = 3; cap.add(x); }
+  if (solids.length) {
+    const wood = made.get('caseWood|case') ?? solids[0].material, sheet = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: wood.color.clone().multiplyScalar(1.15).add(new THREE.Color(0.05, 0.035, 0.02)), stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 0, stencilFail: THREE.ZeroStencilOp, stencilZFail: THREE.ZeroStencilOp, stencilZPass: THREE.ZeroStencilOp }));
+    const wide = shell.getSize(new Vector3()), mid = shell.getCenter(new Vector3()); sheet.scale.set(wide.x * 1.1, wide.y * 1.1, 1); sheet.position.copy(mid); sheet.renderOrder = 4; cap.add(sheet); cap.userData.sheet = sheet;
+  }
+  cap.visible = false;
+  const ring = DATES[id] && calendar(bodiesOf(DATES[id].part)[0], DATES[id]);
+  const rest = nodes.map((o) => o && { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() });
+  const groups = {}; for (const [key, m] of made) (groups[key.split('|')[1]] ??= []).push(m);
+  const clock = { id, data, root, nodes, bodies, groups, clip, cap, marks, made, rest, ring, period: data.period };
+  spread(clock);
+  return clock;
+}
+// ---------- the date
+function calendar(node, { at: [x, y] }) {
+  const ring = new THREE.Group(); ring.matrixAutoUpdate = false; ring.add(...node.children); node.add(ring); node.updateWorldMatrix(true, false);
+  ring.userData = { mid: node.worldToLocal(new Vector3(x, y, 0)), ax: new Vector3(0, 0, 1).transformDirection(node.matrixWorld.clone().invert()) };
+  return ring;
+}
+export function dated(clock, day) {
+  const r = clock.ring; if (!r || r.userData.day === day) return false;
+  const { mid, ax } = r.userData; r.userData.day = day;
+  r.matrix.makeTranslation(mid.x, mid.y, mid.z).multiply(new THREE.Matrix4().makeRotationAxis(ax, dateTurn(clock.id, day))).multiply(new THREE.Matrix4().makeTranslation(-mid.x, -mid.y, -mid.z)); r.matrixWorldNeedsUpdate = true;
+  return true;
+}
+// The Mora dial's two screws are drawn from practice and landed on the VII and the V. The figures come from the
+// photograph, so the screws give way: up and in, clear of both, with the dial made good where they were.
+function clear(screws, dial, paint) {
+  for (const node of screws) {
+    const box = new Box3().setFromObject(node), c = box.getCenter(new Vector3()), step = new Vector3(-Math.sign(c.x) * 0.05, 0.16, 0);
+    const plug = new THREE.Mesh(new THREE.CircleGeometry(0.026, 24), paint); plug.userData = { group: 'dial', layer: 'dial', part: 'dial' }; plug.receiveShadow = true;
+    plug.position.set(c.x, c.y, -0.039); dial.attach(plug);
+    node.position.add(step.divideScalar(SCALE)); node.updateMatrixWorld(true);
+  }
+}
+// every edge met by two faces, once each way
+function closed(g) {
+  const ix = g.index?.array, p = g.attributes.position; if (!ix) return false;
+  const at = new Map(), id = []; for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`; if (!at.has(k)) at.set(k, at.size); id.push(at.get(k)); }
+  const n = at.size, sum = new Map(); for (let t = 0; t < ix.length; t += 3) for (let k = 0; k < 3; k++) { const a = id[ix[t + k]], b = id[ix[t + (k + 1) % 3]]; if (a === b) continue; const e = Math.min(a, b) * n + Math.max(a, b); sum.set(e, (sum.get(e) ?? 0) + (a < b ? 1 : -1)); }
+  return [...sum.values()].every((v) => v === 0);
+}
+// where a name can point: the piece's own surface nearest its middle, which in a ring or a fork is not the middle itself
+function spot(node, box) {
+  const mid = box.getCenter(new Vector3()), p = new Vector3(), best = mid.clone(); let near = Infinity;
+  node.traverse((o) => { if (!o.isMesh || !o.visible) return; const a = o.geometry.attributes.position, hop = Math.max(1, Math.floor(a.count / 500)); for (let i = 0; i < a.count; i += hop) { const d = p.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).distanceToSquared(mid); if (d < near) { near = d; best.copy(p); } } });
+  return best;
+}
+function groupOf(layer, part, name) {
+  if (/^(case|hood|door)$/.test(layer)) return 'case';
+  if (layer === 'weights') return /strike|striking/.test(part) ? 'strikeweight' : 'weights';
+  if (layer === 'pend') return 'pend';
+  if (layer === 'esc' || (layer === 'going' && /escape|crown wheel|pallet|verge/.test(name))) return 'esc';
+  if (layer === 'going') return 'going'; if (layer === 'motion') return 'motion'; if (layer === 'hands') return 'hands';
+  if (/^(strike|work|hammer|count|half|bells|above)$/.test(layer) || /^bell|hammer/.test(part)) return 'strike';
+  if (/^(dial|front|cal|alarm)$/.test(layer)) return 'dial';
+  if (/^(seat|board)$/.test(layer) || /seat|^board/.test(part)) return 'seat';
+  return /front/.test(part) || layer === 'plateF' ? 'front' : 'frame';
+}
+
+// ---------- taking it apart: every piece slides along the clock's own depth, outermost first, in the trade's order of steps
+function spread(clock) {
+  const works = clock.bodies.filter((b) => !['weights', 'strikeweight', 'pend', 'case'].includes(b.group)), box = new Box3(); works.forEach((b) => box.union(b.box));
+  const size = box.getSize(new Vector3()), frame = clock.bodies.filter((b) => ['frame', 'front'].includes(b.group) && !/seat|board/.test(b.part)), mid = new Box3(); (frame.length ? frame : works).forEach((b) => mid.union(b.box));
+  const centre = mid.getCenter(new Vector3()), steps = [...new Set(clock.bodies.map((b) => b.step))].sort((a, b) => a - b); clock.works = box; clock.middle = centre; clock.steps = steps;
+  for (const b of clock.bodies) b.on = clock.bodies.find((c) => c !== b && c.part === clock.data.rides[b.part]);
+  for (const b of clock.bodies) {
+    b.order = steps.indexOf(b.step); const d = b.at.z - centre.z;
+    b.away.set(0, 0, d * 2.1);
+    if (b.group === 'weights' || b.group === 'strikeweight' || b.group === 'pend') b.away.set(0, -size.y * 1.1, d * 2.1);
+    else if (/^bell/.test(b.part)) b.away.y = size.y * 0.32;
+    else if (/seat|^board/.test(b.part) || b.layer === 'board') b.away.set(0, -size.y * 0.3, 0);
+  }
+}
+
+// ---------- motion
+const turn = new Quaternion(), axis = new Vector3(), at = (a, x) => { const i = Math.min(a.length - 2, Math.floor(x)), f = x - i; return a[i] + (a[i + 1] - a[i]) * f; };
+const put = (clock, i, from, angle, ax, p, s) => {
+  const o = clock.nodes[i], r = from ?? clock.rest[i]; o.position.copy(r.p); o.quaternion.copy(r.q); o.scale.copy(r.s);
+  if (ax && angle) o.quaternion.premultiply(turn.setFromAxisAngle(axis.fromArray(ax), angle % TAU));
+  if (p) { o.position.x += p[0]; o.position.y += p[1]; o.position.z += p[2]; } if (s) { o.scale.x += s[0]; o.scale.y += s[1]; o.scale.z += s[2]; }
+};
+export function still(clock) { clock.nodes.forEach((o, i) => { const r = clock.rest[i]; o.position.copy(r.p); o.quaternion.copy(r.q); o.scale.copy(r.s); }); }
+
+// The time the hands stand at when the clock is at rest, in seconds after twelve, read off the hands themselves:
+// each points where its furthest reach from its own arbor is. A clock with one hand is read from that hand alone.
+export function shown(clock) {
+  const v = new Vector3(), pole = new Vector3(), read = { 1: null, 12: null }; clock.root.updateMatrixWorld(true);
+  for (const [i, m] of Object.entries(clock.data.go)) {
+    const node = clock.nodes[i], turns = m.h ?? m.r, hours = turns && Math.round(TAU / Math.abs(turns) * clock.period / 3600); if (!(hours in read) || Math.abs(m.ax?.[2] ?? 0) < 0.9) continue;
+    node.getWorldPosition(pole);
+    node.traverse((o) => { if (!o.isMesh || o.userData.group !== 'hands') return; const a = o.geometry.attributes.position; for (let k = 0; k < a.count; k++) { v.fromBufferAttribute(a, k).applyMatrix4(o.matrixWorld).sub(pole); const far = Math.hypot(v.x, v.y); if (far > (read[hours]?.far ?? 0)) read[hours] = { far, turn: ((Math.atan2(v.x, v.y) / TAU) + 1) % 1 }; } });
+  }
+  const hour = (read[12]?.turn ?? 0) * 12, minute = read[1]?.turn;
+  return { seconds: (minute == null ? hour : Math.round(hour - minute) + minute) * 3600, hour, minute };
+}
+
+// swings: pendulum periods gone by, for the pendulum. train: the same count for the wheels, which can be run ahead of it.
+// set: how much of train went into setting the hands, which lets no cord off the barrels
+export function going(clock, swings, train = swings, smooth = false, set = 0) {
+  const times = (v, k) => v && v.map((x) => x * k);
+  for (const [i, m] of Object.entries(clock.data.go)) {
+    const beats = m.a && Math.abs(m.a[m.a.length - 1]) < 1e-3, n = beats ? swings : train, run = beats ? n : n - set, whole = Math.floor(n), part = n - whole, on = m.h ?? m.r ?? m.a?.[m.a.length - 1] ?? 0;
+    const angle = m.a && !(smooth && !beats) ? whole * (beats ? 0 : on) + at(m.a, part * (m.a.length - 1)) : n * on;
+    put(clock, i, null, angle, m.ax, m.p?.length === 1 ? times(m.p[0], Math.min(run, 9e3)) : m.p?.[Math.round(part * (m.p.length - 1))], m.s?.length === 1 ? times(m.s[0], Math.min(run, 9e3)) : m.s?.[Math.round(part * (m.s.length - 1))]);
+  }
+}
+// three o'clock, from a second before the first blow until the fly stops; f runs 0 to 1
+export function striking(clock, f) {
+  const s = clock.data.strike, x = clamp(f) * s.n;
+  if (!clock.eve) { clock.eve = {}; for (const [i, v] of Object.entries(s.from)) clock.eve[i] = { p: new Vector3().fromArray(v), q: new Quaternion().fromArray(v, 3), s: new Vector3().fromArray(v, 7) }; }
+  for (const i of Object.keys(clock.eve)) if (!s.tracks[i]) put(clock, i, clock.eve[i]);
+  const mix = (t) => { if (!t) return undefined; if (t.length === 1) return t[0].map((v) => v * x / s.n); const i = Math.min(t.length - 2, Math.floor(x)), g = x - i; return t[i].map((v, k) => v + (t[i + 1][k] - v) * g); };
+  for (const [i, t] of Object.entries(s.tracks)) put(clock, i, clock.eve[i], t.a ? at(t.a, x) : (t.r ?? 0) * x / s.n, t.ax, mix(t.p), mix(t.s));
+}
+// how much of each piece's way out has been travelled, 0 to 1 over the whole order
+export function apart(clock, p) {
+  const n = clock.steps.length + 1, shift = new Vector3(), turnBack = new Quaternion();
+  const out = (b) => { const t = clamp((p * n - b.order) / 1.6); return t * t * (3 - 2 * t); };
+  for (const b of clock.bodies) {
+    const e = out(b), with_ = b.on ? Math.max(out(b.on), e) : 0; b.node.position.copy(b.home); b.node.visible = b.shown && !b.quiet && !(e > 0.96 && ['weights', 'strikeweight', 'pend'].includes(b.group)); if (!e && !with_) continue;
+    shift.copy(b.away).multiplyScalar(e); if (with_ > e) shift.addScaledVector(b.on.away, with_ - e);   // it rides on its carrier until its own turn comes
+    shift.divideScalar(SCALE); b.node.parent.getWorldQuaternion(turnBack).invert(); b.node.position.add(shift.applyQuaternion(turnBack));
+  }
+}
+export const stepAt = (clock, p) => { const n = clock.steps.length + 1, k = Math.min(clock.steps.length - 1, Math.max(0, Math.floor(p * n - 0.15))); return p < 0.02 ? 0 : clock.steps[k]; };

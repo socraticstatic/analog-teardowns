@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nine tall clocks, running · Grandfather clocks, taken apart</title>
+<meta name="description" content="Nine tall clocks from 1690 to 1835, running in brass, steel and oak. Slice the case open, follow the train, hold one swing of the pendulum, and hear three o’clock counted out.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%23f3ead9%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%238b1e2d%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M16%2010v6l4%203%22%20fill%3D%22none%22%20stroke%3D%22%2316213a%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#f3ead9">
+<script type="importmap">{ "imports": { "three": "../vendor/three-0.160/three.module.js" } }</script>
+<style>
+@font-face { font-family: 'Cormorant Garamond'; src: url('assets/cormorant-garamond-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Cormorant Garamond'; src: url('assets/cormorant-garamond-latin-wght-italic.woff2') format('woff2'); font-weight: 300 700; font-style: italic; font-display: swap; }
+:root { --paper: #f3ead9; --ink: #16213a; --red: #8b1e2d; --soft: #5a5449; --rule: rgba(22, 33, 58, 0.24); --edge: clamp(18px, 3.4vw, 54px); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--paper); color: var(--ink); font: 500 18px/1.42 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; overscroll-behavior: none; }
+body { position: fixed; inset: 0; overflow: hidden; -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+button, select { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; cursor: pointer; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#view:active { cursor: grabbing; }
+#marks { position: absolute; inset: 0; pointer-events: none; }
+#marks svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#marks line { stroke: var(--red); stroke-opacity: 0.6; } #marks circle { fill: var(--red); }
+.mark { position: absolute; left: 0; top: 0; will-change: transform, opacity; white-space: nowrap; font-size: 17px; font-style: italic; line-height: 1.15; padding: 0 4px; background: rgba(243, 234, 217, 0.82); }
+.mark.left { text-align: right; }
+header { position: absolute; left: var(--edge); right: var(--edge); top: calc(18px + env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; gap: 16px; pointer-events: none; }
+header > * { pointer-events: auto; background: var(--paper); } header > a { padding: 0 10px; margin-left: -10px; }
+header a { color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; min-height: 44px; display: inline-flex; align-items: center; } header a:hover { color: var(--red); }
+#pick { display: flex; align-items: center; } #pick button { width: 44px; height: 44px; font-size: 26px; line-height: 1; } #pick button:hover { color: var(--red); }
+#pick select { height: 44px; padding: 0 4px; font-size: 18px; font-weight: 600; text-align: center; text-align-last: center; appearance: none; -webkit-appearance: none; border-bottom: 1px solid var(--rule); }
+#pick option { color: #16213a; background: #f3ead9; }
+#panel { position: absolute; left: var(--edge); bottom: calc(92px + env(safe-area-inset-bottom)); width: min(372px, 31vw); }
+#panel h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red); }
+#panel h2 { margin-top: 4px; font-size: clamp(27px, 2.5vw, 38px); font-weight: 500; font-style: italic; line-height: 1.1; text-wrap: balance; }
+#panel p { margin-top: 12px; text-wrap: pretty; }
+#panel .basis { font-size: 16px; color: var(--soft); } #panel a { color: var(--red); text-underline-offset: 3px; }
+#scrub { margin-top: 18px; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+#scrub label { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; font-size: 17px; } #scrub output { font-style: italic; color: var(--red); text-align: right; }
+#go { min-width: 84px; min-height: 44px; color: var(--paper); background: var(--ink); font-weight: 600; } #go:hover { background: var(--red); }
+#go[hidden] + input { grid-column: 1 / -1; }
+input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; background: linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat; cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; background: var(--red); border: 0; border-radius: 50%; }
+input[type=range]::-moz-range-thumb { width: 22px; height: 22px; background: var(--red); border: 0; border-radius: 50%; }
+nav { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--edge) env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(6, auto); border-top: 1px solid var(--rule); background: var(--paper); }
+nav button { min-height: 60px; text-align: left; font-size: 18px; color: var(--soft); border-top: 2px solid transparent; margin-top: -1px; }
+nav button:hover { color: var(--ink); } nav button[aria-current] { color: var(--ink); font-weight: 600; border-top-color: var(--red); }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+#boot, #nogl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--paper); font-style: italic; font-size: 22px; z-index: 3; }
+#boot.part { inset: 72px 0 61px; background: none; pointer-events: none; }
+#nogl a { color: var(--red); }
+@media (max-width: 760px) {
+  body { font-size: 16.5px; line-height: 1.34; }
+  header { top: 0; left: 0; right: 0; padding: calc(6px + env(safe-area-inset-top)) 6px 4px 14px; background: var(--paper); } header a { font-size: 12.5px; letter-spacing: 0.08em; } header > a { padding: 0; margin: 0; }
+  #panel { left: 0; right: 0; width: auto; bottom: calc(52px + env(safe-area-inset-bottom)); padding: 26px var(--edge) 6px; background: linear-gradient(transparent, var(--paper) 26px); }
+  #panel h1 { font-size: 13px; } #panel h2 { font-size: 26px; margin-top: 1px; } #panel p { margin-top: 6px; } #panel .basis { font-size: 15px; }
+  #scrub { margin-top: 6px; } #scrub label { font-size: 16px; }
+  nav { padding-left: 4px; padding-right: 4px; } nav button { min-height: 52px; text-align: center; font-size: 15.5px; }
+  .mark { font-size: 15.5px; }
+}
+@media (max-height: 520px) and (min-width: 600px) {
+  body { font-size: 16px; line-height: 1.28; } header { top: 2px; }
+  #panel { left: var(--edge); right: auto; width: 42vw; bottom: 46px; background: none; padding: 0; } #panel h1 { font-size: 12.5px; } #panel h2 { font-size: 24px; margin-top: 0; } #panel p { margin-top: 4px; } #panel .basis { display: none; }
+  #scrub { margin-top: 2px; } nav button { min-height: 44px; } .mark { font-size: 15px; }
+}
+</style>
+<noscript><style>#nogl[hidden]{display:flex !important} #boot{display:none !important}</style></noscript>
+</head>
+<body>
+<canvas id="view" aria-label="A tall clock in three dimensions. Drag to turn it, pinch or scroll to come closer."></canvas>
+<div id="marks" aria-hidden="true"><svg></svg></div>
+<header>
+  <a href="./">All the clocks</a>
+  <div id="pick"><button type="button" id="before" aria-label="The clock before">‹</button><select id="which" aria-label="Which clock"></select><button type="button" id="after" aria-label="The next clock">›</button></div>
+</header>
+<main id="panel">
+  <div aria-live="polite"><h1 id="place"></h1><h2 id="title"></h2><p id="text"></p><p id="basis" class="basis"></p></div>
+  <div id="scrub"><label for="slide"><span id="what"></span><output id="value" for="slide"></output></label><button id="go" type="button">Play</button><input id="slide" type="range" min="0" max="1000" step="1"></div>
+</main>
+<nav id="chapters" aria-label="Ways to look at the clock"></nav>
+<div id="boot">Winding the clock</div>
+<div id="nogl" role="alert" hidden><p>This page needs WebGL and JavaScript, and one of them is off or missing here.<br><a href="./">All the clocks</a></p></div>
+<script type="module" src="live.js"></script>
+</body>
+</html>
