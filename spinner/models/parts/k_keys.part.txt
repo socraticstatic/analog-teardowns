@@ -1,0 +1,12 @@
+partdown 2
+part "Console keys" {
+  material "ABS"
+  color "#c8c4b8"
+  made by mold
+  // worked out: the cabin is seen in the film, but not this piece up close
+  sketch mat_plan on xy(556.5) { outline = rect(192, 200, center: [100, 0], corner: 6) }
+  mat = extrude(mat_plan, 2.5)
+  sketch keys_plan on xy(558) { outline = repeat(rect(22, 24, corner: 3), at: [[20, -84], [20, -50.4], [20, -16.8], [20, 16.8], [20, 50.4], [20, 84], [52, -84], [52, -50.4], [52, -16.8], [52, 16.8], [52, 50.4], [52, 84], [84, -84], [84, -50.4], [84, -16.8], [84, 16.8], [84, 50.4], [84, 84], [116, -84], [116, -50.4], [116, -16.8], [116, 16.8], [116, 50.4], [116, 84], [148, -84], [148, -50.4], [148, -16.8], [148, 16.8], [148, 50.4], [148, 84], [180, -84], [180, -50.4], [180, -16.8], [180, 16.8], [180, 50.4], [180, 84]]) }
+  keys = extrude(keys_plan, 12)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

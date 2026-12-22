@@ -1,0 +1,12 @@
+partdown 2
+part "Pedal" {
+  material "6061-T6"
+  color "#aeb6bd"
+  made by machine
+  // worked out: the cabin is seen in the film, but not this piece up close
+  sketch pad_plan on xz(-28) { outline = polygon([[752, 392], [762, 386], [806, 452], [796, 460]]) }
+  pad = extrude(pad_plan, 56)
+  sketch arm_plan on xz(-6) { outline = polygon([[780, 424], [790, 418], [880, 470], [880, 484]]) }
+  arm = extrude(arm_plan, 12)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

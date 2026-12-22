@@ -1,0 +1,16 @@
+partdown 2
+part "Seat shell" {
+  material "Carbon fibre" (density: 1600 kg/m3)
+  color "#2b2e33"
+  made by layup then machine
+  // worked out: the cabin is seen in the film, but not this piece up close
+  sketch plate_plan on xz(-213) { outline = polygon([[90, 448], [-323, 448], [-344.292, 520.34], [-496.292, 935.34], [-513.194, 929.13], [-361.194, 514.13], [-345, 420], [90, 420]]) }
+  plate = extrude(plate_plan, 426)
+  sketch side_l_plan on xz(-213) { outline = polygon([[95, 420], [95, 500], [55, 535], [-180, 548], [-250, 610], [-400, 985], [-440, 1006], [-513.194, 929.13], [-361.194, 514.13], [-345, 420]], corner: 16) }
+  side_l = extrude(side_l_plan, 39)
+  sketch side_r_plan on xz(174) { outline = polygon([[95, 420], [95, 500], [55, 535], [-180, 548], [-250, 610], [-400, 985], [-440, 1006], [-513.194, 929.13], [-361.194, 514.13], [-345, 420]], corner: 16) }
+  side_r = extrude(side_r_plan, 39)
+  sketch slots_plan on yz(-300) { outline = repeat(rect(90, 22, corner: 10), at: [[-70, 800], [70, 800]]) }
+  slots = cut(slots_plan, depth: 300)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,14 @@
+partdown 2
+part "Toggle switch" {
+  material "304 stainless"
+  color "#a7acb0"
+  made by turn
+  // worked out: the cabin is seen in the film, but not this piece up close
+  sketch nut_plan on xy(-5) { outline = circle(d: 15, center: [0, 0]) }
+  nut = extrude(nut_plan, 5)
+  sketch collar_plan on xy(-9) { outline = circle(d: 10, center: [0, 0]) }
+  collar = extrude(collar_plan, 4)
+  sketch lever_plan on xz { half = polygon([[0, -30], [3.4, -30], [4, -27], [2, -8], [0, -8]]) }
+  lever = revolve(lever_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,14 @@
+partdown 2
+part "Headrest" {
+  material "Polyurethane foam" (density: 60 kg/m3)
+  color "#3a3c40"
+  made by sew
+  // worked out: the cabin is seen in the film, but not this piece up close
+  sketch block_plan on xz(-112) { outline = polygon([[-452.564, 996.168], [-508.07, 1135.64], [-585.95, 1115.55], [-527.684, 968.568]], corner: 20) }
+  block = extrude(block_plan, 224)
+  sketch ear_l_plan on xz(-134) { outline = polygon([[-442.064, 1025.6], [-484.46, 1129.39], [-560.96, 1105.55], [-519.56, 992.868]], corner: 16) }
+  ear_l = extrude(ear_l_plan, 50)
+  sketch ear_r_plan on xz(84) { outline = polygon([[-442.064, 1025.6], [-484.46, 1129.39], [-560.96, 1105.55], [-519.56, 992.868]], corner: 16) }
+  ear_r = extrude(ear_r_plan, 50)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

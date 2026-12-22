@@ -1,0 +1,10 @@
+partdown 2
+part "Light bar under the cowl" {
+  material "ABS"
+  color "#c8c4b8"
+  made by machine
+  // worked out: the cabin is seen in the film, but not this piece up close
+  sketch bar_plan on xy(859) { outline = rect(8, 1280, center: [616, 0]) }
+  bar = extrude(bar_plan, 5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
