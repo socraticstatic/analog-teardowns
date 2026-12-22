@@ -1,0 +1,12 @@
+partdown 2
+part "Sleeve" {
+  material "Celluloid" (density: 0.00138 g/mm3)
+  color "#4f8f6b"
+  made by form then glue
+  or made by print(process: "SLA"), material "Resin" (density: 0.00118 g/mm3)
+  // The green celluloid leaves the barrel bare in front, and that is the ink window
+  param front: length = 53 in 46..60 "Where the ink window ends"
+  sketch profile on xz { wall = polygon([[front, 5.5], [97, 5.5], [97, 6], [front + 0.4, 6], [front, 5.7]]) }
+  tube_wall = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

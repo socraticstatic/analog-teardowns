@@ -29,3 +29,27 @@ test('og:url matches the canonical page', () => {
   const canon = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
   assert.match(html, new RegExp(`<meta property="og:url"\\s+content="${canon.replace(/[.]/g, '\\.')}" />`));
 });
+
+test('the piston filler\'s model holds every part the page draws from it, each one closed', () => {
+  const buf = readFileSync(new URL('../fountain-pen/models/piston-1929.bin', import.meta.url));
+  const n = buf.readUInt32LE(0), { scale, parts } = JSON.parse(buf.subarray(4, 4 + n).toString()), at = 4 + n;
+  const pen = js.slice(js.indexOf('  piston(b) {'), js.indexOf('  vacumatic(b) {'));
+  const drawn = [...pen.matchAll(/b\.solid\('(\w+)'/g)].map((m) => m[1]);
+  assert.equal(drawn.length, 10);
+  assert.deepEqual(drawn.slice().sort(), Object.keys(parts).sort());
+  assert.ok(scale > 0 && buf.length < 250000, 'under 250 KB');
+  for (const [id, [, nv, io, ni]] of Object.entries(parts)) {
+    // a cut face fills by counting back faces against front faces, which needs every edge shared by two triangles, once each way
+    const seen = new Set(), ix = (k) => buf.readUInt16LE(at + io + k * 2);
+    for (let t = 0; t < ni; t += 3) for (let k = 0; k < 3; k++) seen.add(ix(t + k) * 65536 + ix(t + (k + 1) % 3));
+    assert.equal(seen.size, ni, `${id}: no edge is used twice the same way`);
+    for (const e of seen) { const a = Math.floor(e / 65536), b = e % 65536; assert.ok(a < nv && b < nv && seen.has(b * 65536 + a), `${id} is closed`); }
+  }
+});
+
+test('the cork moves by the difference of the two threads', () => {
+  const num = (re) => +js.match(re)[1], src = (f) => readFileSync(new URL(`../fountain-pen/models/piston-1929/${f}.part.txt`, import.meta.url), 'utf8');
+  const turns = num(/TURNS = (\d+)/), steep = +src('rod').match(/param lead: length = ([\d.]+)/)[1], shallow = +src('guide').match(/param shallow: length = ([\d.]+)/)[1];
+  assert.ok(Math.abs(num(/const T = (\d+)/) - turns * (steep - shallow)) < 1e-9);
+  assert.ok(Math.abs(num(/BACK = (\d+)/) - turns * shallow) < 1e-9);
+});

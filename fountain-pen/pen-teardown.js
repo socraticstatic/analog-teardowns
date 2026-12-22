@@ -5,7 +5,9 @@
 // (years, names, notes, both languages) lives in the page's <ol id="pt-plates">;
 // this file holds only geometry and behaviour, keyed by each item's data-pen.
 // Units are millimetres. Proportions are typical for each type, not measured
-// from particular specimens, and the mechanisms are schematic.
+// from particular specimens, and the mechanisms are schematic. The piston filler
+// is the exception: its nine parts are solids from a CAD model (models/piston-1929.bin),
+// with walls, working threads and a true section. See models/README.md.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -35,6 +37,8 @@ const col = (v) => new THREE.Color().setRGB(v.x, v.y, v.z, THREE.SRGBColorSpace)
 /* ── materials ── */
 const plane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e4);
 const CLIP = [plane];
+const plane2 = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e4);   // the same cut, for a second row of parts laid out in front
+const CLIP2 = [plane2];
 const SH = { pitch: { value: 1.1 }, hull: { value: 0.26 }, L: { value: new THREE.Vector3(-0.45, 0.62, 0.64).normalize() } };
 
 const VERT = `
@@ -48,7 +52,7 @@ void main(){
 }`;
 const FRAG = `
 uniform vec3 uPaper, uInk, uWashCol, uL;
-uniform float uTone, uPitch, uStripe, uWash, uWashT, uR, uSheet;
+uniform float uTone, uPitch, uStripe, uWash, uWashT, uWashE, uR, uSheet, uEnds;
 varying float vT; varying vec3 vN; varying vec2 vP;
 #include <clipping_planes_pars_fragment>
 float hatch(float u, float w){
@@ -67,7 +71,7 @@ void main(){
   // graded wash under the line work: this is what gives the form its weight
   float wash = body * (0.34 * smoothstep(0.18, 0.95, sh) + 0.3 * rim) + (back ? 0.2 + 0.2 * sh : 0.0);
   vec3 base = mix(uPaper, uInk, clamp(wash, 0.0, 0.72));
-  base = mix(base, uWashCol, uWash * 0.5 * (1.0 - smoothstep(uWashT * 0.55, uWashT, vT)));
+  base = mix(base, uWashCol, uWash * 0.5 * (1.0 - smoothstep(uWashT * uWashE, uWashT, vT)));
   // a soft highlight where the surface faces between eye and light
   float spec = pow(max(dot(n, normalize(uL + vec3(0.0, 0.0, 1.0))), 0.0), 26.0);
   base = mix(base, vec3(1.0, 0.985, 0.95), spec * (0.25 + 0.45 * uTone) * (back ? 0.0 : 1.0));
@@ -76,6 +80,8 @@ void main(){
   float d = clamp((sh - (0.6 - 0.48 * uTone)) / 0.4, 0.0, 1.0);
   d = max(max(d, rim * 0.8 * body), uStripe * (0.3 + 0.25 * sh)) * on;
   float line = hatch(vT / uPitch, d * 0.62);
+  // on a face square to the axis the rings have no spacing, and would fill it with ink
+  line *= mix(1.0, smoothstep(0.015, 0.05, fwidth(vT / uPitch)), uEnds);
   float d2 = clamp((sh - (0.86 - 0.3 * uTone)) / 0.3, 0.0, 1.0) * step(0.5, uR) * on;
   line = max(line, hatch(atan(vP.y, -vP.x) * uR / (uPitch * 1.15), d2 * 0.5));
   line *= 1.0 - spec * 0.9;
@@ -102,20 +108,20 @@ function hatchMat(o = {}) {
     uniforms: {
       uPaper: { value: C.paper }, uInk: { value: o.hot ? C.ox : C.ink }, uWashCol: { value: C.sap }, uL: SH.L,
       uTone: { value: o.tone || 0 }, uPitch: SH.pitch, uStripe: { value: o.stripes || o.threads ? 1 : 0 },
-      uWash: { value: o.wash ? 1 : 0 }, uWashT: { value: o.washT || 1e6 }, uR: { value: o.R || 0 }, uSheet: { value: o.sheet ? 1 : 0 },
+      uWash: { value: o.wash ? 1 : 0 }, uWashT: { value: o.washT || 1e6 }, uWashE: { value: o.washE || 0.55 }, uR: { value: o.R || 0 }, uSheet: { value: o.sheet ? 1 : 0 }, uEnds: { value: o.ends ? 1 : 0 },
     },
     vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide,
-    clipping: true, clippingPlanes: o.noclip ? [] : CLIP,
+    clipping: true, clippingPlanes: o.noclip ? [] : o.clip || CLIP,
   });
 }
 function hullMat(o = {}) {
   return new THREE.ShaderMaterial({
     uniforms: { uInk: { value: o.hot ? C.ox : C.ink }, uW: SH.hull },
     vertexShader: HULL_VERT, fragmentShader: HULL_FRAG, side: THREE.BackSide,
-    clipping: true, clippingPlanes: o.noclip ? [] : CLIP,
+    clipping: true, clippingPlanes: o.noclip ? [] : o.clip || CLIP,
   });
 }
-const lineMat = (o = {}) => new THREE.LineBasicMaterial({ color: col(o.hot ? C.ox : C.ink), clippingPlanes: o.noclip ? [] : CLIP });
+const lineMat = (o = {}) => new THREE.LineBasicMaterial({ color: col(o.hot ? C.ox : C.ink), clippingPlanes: o.noclip ? [] : o.clip || CLIP });
 const inkMat = (op) => new THREE.MeshBasicMaterial({ color: col(C.sap), transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false });
 
 const shadowMat = new THREE.ShaderMaterial({
@@ -140,34 +146,90 @@ const shadowMesh = new THREE.Mesh(new THREE.BufferGeometry(), shadowMat);
 shadowMesh.renderOrder = -1; shadowMesh.frustumCulled = false;
 let shadowKey = '';
 function castShadow(b) {
-  const ps = b.parts.filter((p) => p.casts && p.g.visible);
-  const key = ps.map((p) => p.id + ':' + p.off.toFixed(2)).join('|');
+  const all = b.parts.filter((p) => p.casts && p.g.visible);
+  const key = all.map((p) => p.id + ':' + p.off.toFixed(2) + ':' + (p.z || 0).toFixed(2)).join('|');
   if (key === shadowKey) return;
   shadowKey = key;
   const pos = [], uv = [], idx = [], STEP = 0.5;
   const ends = (p) => [p.pf[0][0] + p.off, p.pf[p.pf.length - 1][0] + p.off];
-  let a = Infinity, z = -Infinity;
-  ps.forEach((p) => { const [u, v] = ends(p); a = Math.min(a, u); z = Math.max(z, v); });
-  const rs = [];
-  for (let t = a; t <= z + 1e-6; t += STEP) {
-    let r = 0;
-    ps.forEach((p) => { const [u, v] = ends(p); if (t >= u && t <= v) r = Math.max(r, rAt(p.pf, t - p.off)); });
-    rs.push([t, r]);
-  }
-  for (let i = 0; i < rs.length; i++) {
-    if (rs[i][1] <= 0) continue;
-    let j = i; while (j + 1 < rs.length && rs[j + 1][1] > 0) j++;
-    const t0 = rs[i][0], t1 = rs[j][0], base = pos.length / 3;
-    for (let k = i; k <= j; k++) {
-      const [t, r] = rs[k], zc = r * 0.9 + 0.6, hw = r * 1.45 + 0.9, x = t - b.L / 2 + r * 0.25, e = Math.min(t - t0, t1 - t);
-      pos.push(x, -b.G, zc - hw, x, -b.G, zc + hw); uv.push(e, -1, e, 1);
-      if (k < j) { const q = base + (k - i) * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+  // one strip for each row of parts that lies on the page
+  for (const row of new Set(all.map((p) => p.z || 0))) {
+    const ps = all.filter((p) => (p.z || 0) === row);
+    let a = Infinity, z = -Infinity;
+    ps.forEach((p) => { const [u, v] = ends(p); a = Math.min(a, u); z = Math.max(z, v); });
+    const rs = [];
+    for (let t = a; t <= z + 1e-6; t += STEP) {
+      let r = 0;
+      ps.forEach((p) => { const [u, v] = ends(p); if (t >= u && t <= v) r = Math.max(r, rAt(p.pf, t - p.off)); });
+      rs.push([t, r]);
     }
-    i = j;
+    for (let i = 0; i < rs.length; i++) {
+      if (rs[i][1] <= 0) continue;
+      let j = i; while (j + 1 < rs.length && rs[j + 1][1] > 0) j++;
+      const t0 = rs[i][0], t1 = rs[j][0], base = pos.length / 3;
+      for (let k = i; k <= j; k++) {
+        const [t, r] = rs[k], zc = row + r * 0.9 + 0.6, hw = r * 1.45 + 0.9, x = t - b.L / 2 + r * 0.25, e = Math.min(t - t0, t1 - t);
+        pos.push(x, -b.G, zc - hw, x, -b.G, zc + hw); uv.push(e, -1, e, 1);
+        if (k < j) { const q = base + (k - i) * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+      }
+      i = j;
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aUV', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   shadowMesh.geometry.dispose(); shadowMesh.geometry = g;
+}
+
+/* ── solids from the CAD model ── */
+// A cut face is where a closed solid meets the section plane. The solid's back faces, less its
+// front faces, mark it in the stencil buffer, and one sheet per part is then drawn there with the
+// draughtsman's slanted section lines, leaning the other way on the part next to it.
+const caps = new THREE.Group();
+const capMat = (o) => new THREE.ShaderMaterial({
+  uniforms: { uPaper: { value: C.paper }, uInk: { value: o.hot ? C.ox : C.ink }, uPitch: SH.pitch, uLean: { value: o.lean || 1 } },
+  vertexShader: 'varying vec2 vQ; void main(){ vQ = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform vec3 uPaper, uInk; uniform float uPitch, uLean; varying vec2 vQ;
+    void main(){
+      float u = (vQ.x + uLean * vQ.y) / (uPitch * 1.25), f = abs(fract(u) - 0.5) * 2.0, aa = fwidth(u) * 1.3;
+      gl_FragColor = vec4(mix(mix(uPaper, uInk, 0.1), uInk, (1.0 - smoothstep(0.24 - aa, 0.24 + aa, f)) * 0.85), 1.0);
+    }`,
+  side: THREE.DoubleSide, stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc,
+  stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp,
+});
+const markMat = (side, op, clip) => new THREE.MeshBasicMaterial({ side, colorWrite: false, depthWrite: false, depthTest: false, clippingPlanes: clip,
+  stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilFail: op, stencilZFail: op, stencilZPass: op });
+
+const MODEL = {};   // part id -> geometry, once the file is here; until then the pen is drawn from its profiles
+let modelAsked = null;
+function askModel() {
+  modelAsked = modelAsked || fetch(new URL('models/piston-1929.bin', import.meta.url)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((buf) => {
+    const n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), at = 4 + n, got = {};
+    for (const [id, [po, nv, io, ni]] of Object.entries(head.parts)) got[id] = solidGeo(new Int16Array(buf.slice(at + po, at + po + nv * 6)), new Uint16Array(buf.slice(at + io, at + io + ni * 2)), head.scale);
+    Object.assign(MODEL, got);
+  });
+  return modelAsked;
+}
+// The file holds welded corners, with x along the pen and z up through the nib. Here y runs along the
+// pen and the nib faces PHI. Faces that meet at under 38 degrees share a normal; the rest keep an edge.
+function solidGeo(q, ix, scale) {
+  const nv = q.length / 3, P = new Float32Array(q.length), c = Math.cos(PHI), n = Math.sin(PHI);
+  for (let i = 0; i < nv; i++) { const x = q[i * 3] / scale, y = q[i * 3 + 1] / scale, z = q[i * 3 + 2] / scale; P[i * 3] = -c * z - n * y; P[i * 3 + 1] = x; P[i * 3 + 2] = n * z - c * y; }
+  const nf = ix.length / 3, F = new Float32Array(nf * 3), A = new Float32Array(nf), of = Array.from({ length: nv }, () => []);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3();
+  for (let f = 0; f < nf; f++) {
+    a.fromArray(P, ix[f * 3] * 3); b.fromArray(P, ix[f * 3 + 1] * 3).sub(a); d.fromArray(P, ix[f * 3 + 2] * 3).sub(a); b.cross(d);
+    A[f] = b.length() || 1e-9; b.divideScalar(A[f]).toArray(F, f * 3); for (let k = 0; k < 3; k++) of[ix[f * 3 + k]].push(f);
+  }
+  const pos = new Float32Array(nf * 9), nor = new Float32Array(nf * 9), out = new Float32Array(nv * 3), CREASE = Math.cos(38 * PI / 180);
+  for (let f = 0; f < nf; f++) for (let k = 0; k < 3; k++) {
+    const v = ix[f * 3 + k], o = f * 9 + k * 3; a.set(0, 0, 0);
+    for (const g of of[v]) if (F[f * 3] * F[g * 3] + F[f * 3 + 1] * F[g * 3 + 1] + F[f * 3 + 2] * F[g * 3 + 2] > CREASE) a.addScaledVector(b.fromArray(F, g * 3), A[g]);
+    a.normalize().toArray(nor, o); pos[o] = P[v * 3]; pos[o + 1] = P[v * 3 + 1]; pos[o + 2] = P[v * 3 + 2];
+  }
+  for (let v = 0; v < nv; v++) { a.set(0, 0, 0); for (const g of of[v]) a.add(b.fromArray(F, g * 3)); a.normalize().toArray(out, v * 3); }
+  const face = new THREE.BufferGeometry(); face.setAttribute('position', new THREE.BufferAttribute(pos, 3)); face.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  const hull = new THREE.BufferGeometry(); hull.setAttribute('position', new THREE.BufferAttribute(P, 3)); hull.setAttribute('normal', new THREE.BufferAttribute(out, 3)); hull.setIndex(new THREE.BufferAttribute(ix, 1));
+  return { face, hull, edge: new THREE.EdgesGeometry(hull, 38) };
 }
 
 /* ── geometry helpers ── */
@@ -217,6 +279,25 @@ function Builder() {
       // its outline on the plate is the hull of its profile's rings, sixteen points a ring, in order
       // round the ring so footOf can find where the section plane cuts each one
       p.hp = [[g.children[0], pf.flatMap(([t, r]) => Array.from({ length: 16 }, (_, i) => new THREE.Vector3(Math.cos(i * PI / 8) * r, t, Math.sin(i * PI / 8) * r))), 16]];
+      return p;
+    },
+    // a closed solid from the CAD model. pf is its outline, for the shadow, the labels and the timeline,
+    // and stands in for the solid until the file has loaded
+    solid(id, pf, o = {}) {
+      const M = MODEL[id], g = new THREE.Group(), clip = o.row ? CLIP2 : CLIP; let R = 0; pf.forEach((q) => { R = Math.max(R, q[1]); });
+      const m = new THREE.Mesh(M ? M.face.clone() : latheGeo(pf), hatchMat(Object.assign({ R, clip, ends: true }, o)));
+      g.add(m, new THREE.Mesh(M ? M.hull.clone() : latheGeo(pf), hullMat(Object.assign({ clip }, o))));
+      if (M) g.add(new THREE.LineSegments(M.edge.clone(), lineMat(Object.assign({ clip }, o))));
+      const p = add(id, g, o, (pf[0][0] + pf[pf.length - 1][0]) / 2, R);
+      p.pf = pf; p.mat = m.material; p.casts = true; p.nest = !!o.interior; p.row = o.row || 0;
+      p.quiet = !!o.quiet; p.wall = o.wall;   // quiet: only a rim shows on the whole pen, so no label there. wall: where a leader meets its cut face
+      p.hp = [[m, pf.flatMap(([t, r]) => Array.from({ length: 16 }, (_, i) => new THREE.Vector3(Math.cos(i * PI / 8) * r, t, Math.sin(i * PI / 8) * r))), 16]];
+      if (M && !o.noclip) {
+        const k = 1 + parts.length * 0.01, marks = [[THREE.BackSide, THREE.IncrementWrapStencilOp], [THREE.FrontSide, THREE.DecrementWrapStencilOp]].map(([side, op]) => {
+          const x = new THREE.Mesh(M.hull.clone(), markMat(side, op, clip)); x.renderOrder = k; g.add(x); return x; });
+        const sheet = new THREE.Mesh(new THREE.PlaneGeometry(pf[pf.length - 1][0] - pf[0][0] + 1, 2 * R + 1), capMat(o)); sheet.renderOrder = k + 0.005; sheet.frustumCulled = false;
+        p.cap = { marks, sheet };
+      }
       return p;
     },
     // a curved sheet lying on the feed: the nib
@@ -362,17 +443,35 @@ const PENS = {
     b.act = (q, s) => { const k2 = press(q); bt.dt = -3.6 * k2; bar.dr = -3 * k2; squish(b, k2); if (q > 0.55) s.level = Math.max(s.level, sstep(0.6, 0.95, q)); };
   },
   piston(b) {
-    b.L = 105; const kn = b.lathe('knob', [[93.5, 5.7], [103, 5.7], [105, 4.6]], { hot: true, stripes: true });
-    b.lathe('spindle', [[90, 2.7], [94, 2.7]], { host: 'knob', label: null });
-    b.lathe('barrel', [[38, 6], [91, 6]], { tone: 0.45, open: 'both' });
-    b.lathe('window', [[28, 5.5], [38, 5.5]], { wash: true, open: 'both', rings: true });
-    b.lathe('section', [[18, 4.4], [19.5, 4.1], [28, 5.2]], { tone: 0.85 }); b.front();
-    const k = b.ink(27, 86, 5.0); k.host = 'barrel';
-    const pi = b.lathe('piston', [[0, 5.2], [2.6, 5.2]], { interior: true, hot: true, host: 'barrel', rings: true });
-    const rod = b.lathe('rod', [[2.6, 1.3], [9, 1.3]], { interior: true, host: 'barrel', label: null });
-    b.rest = () => { pi.dt = rod.dt = 27 + 59 * (b.q === undefined ? 1 : b.q); };
-    b.act = (q, s) => { b.q = 1 - press(q); kn.g.children[0].rotation.y = q * 9; kn.dt = 2.2 * press(q);
-      s.level = q < 0.45 ? Math.min(s.level, b.q) : Math.max(s.level, b.q * sstep(0.55, 0.62, q)); };
+    b.L = 111.5; b.dur = 9;
+    const T = 22, BACK = 4, TURNS = 5, INK = [35, 59];   // the cork's travel, how far the knob backs out, the ink chamber
+    const nb = b.solid('nib', [[0, 0.3], [5, 1.2], [13.5, 2.9], [26, 2.9]], { tone: 0.3, noclip: true, lift: 7, host: 'feed' });
+    nb.nibSpec = { t0: 0, len: 18, R: 3.1 }; nb.casts = false;
+    nb.mid = [nb.g.children[0].children[0], Array.from({ length: 21 }, (_, i) => { const t = i * 0.9, r = rAt([[0, 2.2], [5, 2.72], [10, 2.98], [14, 3.06]], t); return new THREE.Vector3(-Math.cos(PHI) * r, t, Math.sin(PHI) * r); })];
+    b.solid('feed', [[2.5, 1], [11.5, 2.76], [36.4, 2.76]], { tone: 0.8, noclip: true });
+    b.solid('socket', [[18, 3.68], [35, 3.68]], { tone: 0.6, lean: -1 });
+    b.solid('barrel', [[18, 4.7], [19, 5], [23, 4.55], [33, 5.1], [40.5, 5.1], [41, 5.5], [97, 5.5]], { tone: 0.3, label: 'gripbarrel' });
+    const win = b.lathe('window', [[41.2, 5.53], [53, 5.53]], { wash: true, washE: 0.985, open: 'both', nohull: true, host: 'barrel' }); win.casts = false;
+    b.solid('sleeve', [[53, 5.8], [53.4, 6], [97, 6]], { tone: 0.55, lean: -1 });
+    const rod = b.solid('rod', [[59, 4], [65, 4.2], [66, 3.25], [102, 3.25]], { tone: 0.35, hot: true, interior: true, row: 1, lean: -1 });
+    b.solid('seal', [[60, 4.5], [64, 4.5]], { tone: 0.15, hot: true, interior: true, row: 1, host: 'rod' });
+    b.solid('guide', [[76, 4.4], [87.5, 4.4], [88, 5.05], [97, 5.05], [97, 6], [98.5, 6], [98.6, 4.4], [104.4, 4.2]], { tone: 0.4, hot: true, row: 1, quiet: true, wall: [78, 95, 3.9] });
+    const kn = b.solid('knob', [[98.7, 5.8], [99, 6], [102, 6], [108.5, 5.75], [111.5, 3.2]], { tone: 0.55, hot: true, row: 1, lean: -1 });
+    const sp = b.solid('spindle', [[71, 1.7], [71.6, 2.3], [105, 2.3]], { tone: 0.25, hot: true, interior: true, noclip: true, row: 1, host: 'knob' });
+    const k = b.ink(INK[0], INK[1], 4.44); k.host = 'barrel'; k.whole = true;
+    // Apart, the pen lies in two rows: what the hand holds, and in front of it the mechanism that was
+    // new. Each entry is how far the part slides along the pen.
+    b.layout = { nib: -45, feed: -45, socket: -21, barrel: 2, window: 2, ink: 2, sleeve: 51, rod: -49, seal: -49, guide: -15, knob: 26, spindle: 26 }; b.rowGap = 30;
+    b.rank = ['feed', 'socket', 'barrel', 'sleeve', 'guide', 'rod', 'knob'];
+    // One turn of the knob: the steep thread sends the rod 5.2 mm forward while the shallow one backs the
+    // knob, and the spindle with it, 0.8 mm out. The cork moves the difference, 4.4 mm.
+    b.rest = (s) => {
+      const out = 1 - (b.q === undefined ? 1 : b.q);
+      rod.dt = -T * out; kn.dt = BACK * out; kn.g.children[0].rotation.y = sp.g.children[0].rotation.y = TURNS * 2 * PI * out;
+      b.front = (INK[1] - T * out - INK[0]) / (INK[1] - INK[0]);
+      win.mat.uniforms.uWashT.value = INK[0] + (INK[1] - INK[0]) * s.level; win.mat.uniforms.uWash.value = 1 - sstep(0.1, 0.5, s.ex);
+    };
+    b.act = (q, s) => { b.q = 1 - press(q); b.rest(s); s.level = q < 0.45 ? Math.min(s.level, b.front) : Math.max(s.level, b.front); };
   },
   vacumatic(b) {
     b.L = 122; const pl = b.lathe('plunger', [[112, 1.6], [122, 1.6]], { hot: true });
@@ -427,6 +526,8 @@ const LABELS = {
   bar: ['pressure bar', '押さえ板'], lever: ['lever', 'レバー'], crescent: ['crescent', 'クレセント'], lockring: ['lock ring', 'ロックリング'],
   button: ['button', 'ボタン'], knob: ['piston knob', '尾栓'], window: ['ink window', 'インク窓'], piston: ['piston', 'ピストン'],
   plunger: ['plunger', 'プランジャー'], diaphragm: ['diaphragm', 'ダイヤフラム'], hood: ['hood', 'フード'], collector: ['collector', 'コレクター'],
+  gripbarrel: ['grip and barrel', '首軸と胴軸'], sleeve: ['sleeve', '外筒'], socket: ['nib socket', 'ペン先ソケット'],
+  rod: ['piston rod', 'ピストンロッド'], seal: ['cork seal', 'コルク栓'], guide: ['piston guide', 'ピストンガイド'], spindle: ['spindle', 'スピンドル'],
   tube: ['snorkel tube', 'スノーケル管'], cartridge: ['cartridge', 'カートリッジ'], clip: ['clip', 'クリップ'], slit: ['slit', '切り割り'],
   vane: ['vane', '羽弁'], shaft: ['shaft', '羽軸'], reed: ['reed', '葦'], ferrule: ['ferrule', '口金'], holder: ['holder', 'ペン軸'],
   steelnib: ['steel nib', '鋼のペン先'], ink: ['ink', 'インク'],
@@ -434,7 +535,7 @@ const LABELS = {
 
 /* ── scene ── */
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true }); }
 catch (e) { stage.classList.add('pt-nogl'); $('#pt-list').open = true; throw e; }
 // the list stands open in the page, so that it is read without JavaScript or when three.js cannot load; the plate is here, so fold it
 $('#pt-list').open = false;
@@ -445,7 +546,7 @@ const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -2000, 2000);
 const lay = new THREE.Group(); lay.rotation.z = -PI / 2;         // the pen's axis becomes world X, nib toward -X
 const turn = new THREE.Group(); lay.add(turn); scene.add(lay);
 
-const shadows = new THREE.Group(); scene.add(shadows);
+const shadows = new THREE.Group(); scene.add(shadows, caps);
 
 const S = { i: 0, pen: null, asm: 1, ex: 0, exT: 0, sec: 0, secT: 0, act: -1, level: 0.22, charge: 0,
   az: -0.35, el: 0.56, zoom: 1, focus: 0, vAz: -0.35, vEl: 0.56, vZoom: 1, vFocus: 0, roll: 0.25, px: 4, w: 1, h: 1, idleAt: 0, play: false, playAt: 0, t0: performance.now() };
@@ -453,12 +554,15 @@ const items = [...document.querySelectorAll('#pt-plates li')];
 const OWN_TEXT = ['#pt-cap', '#pt-scale', '#pt-key', '.pt-view .pt-hint'].map((q) => $(q)).filter(Boolean);
 const labelBox = $('#pt-labels'), leads = $('#pt-leads'), scaleSvg = $('#pt-scale svg'), scaleTxt = $('#pt-scale span');
 
-function build(i) {
+function build(i, keep) {
+  const was = keep && { asm: S.asm, act: S.act, level: S.level };
   if (S.pen) { turn.remove(S.pen.root); S.pen.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
   const b = Builder(); PENS[items[i].dataset.pen](b);
   b.root.position.y = -b.L / 2; turn.add(b.root);
   let G = 0; b.parts.forEach((p) => { if (p.casts) G = Math.max(G, p.r); }); b.G = G + 0.5;
   shadows.clear(); shadows.add(shadowMesh); shadowKey = '';
+  caps.children.slice().forEach((o) => { caps.remove(o); o.geometry.dispose(); o.material.dispose(); });
+  b.parts.forEach((p) => { if (p.cap) caps.add(p.cap.sheet); });
   const ext = b.parts.filter((p) => !p.host && !p.interior).sort((x, y) => x.tc - y.tc);
   const order = b.rank || ext.map((p) => p.id);
   order.forEach((id, k) => { b.by[id].rank = k - (order.length - 1) / 2; b.by[id].seq = k; });
@@ -483,11 +587,11 @@ function build(i) {
       p.hp.push([o, pts]);
     });
   });
-  S.pen = b; S.i = i; S.asm = REDUCED ? 1 : 0; S.act = -1; S.level = 0.22; S.charge = 0;
+  S.pen = b; S.i = i; S.asm = REDUCED ? 1 : 0; S.act = -1; S.level = 0.22; S.charge = 0; Object.assign(S, was);
 }
 
 /* ── frame ── */
-const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
+const v3 = new THREE.Vector3(), v3b = new THREE.Vector3(), capX = new THREE.Vector3(1, 0, 0);   // the pen's axis on the page
 const toScreen = (v) => { v.project(cam); return [(v.x * 0.5 + 0.5) * S.w, (-v.y * 0.5 + 0.5) * S.h]; };
 // A part's footprint on the plate: the convex hull (monotone chain) of its drawing, projected.
 // Cut open, the section plane takes away the near half of a clipped part, so points on the cut
@@ -532,7 +636,7 @@ function frame(now) {
 
   // the mechanism
   b.parts.forEach((p) => { p.dt = 0; p.dr = 0; });
-  if (S.act >= 0) { S.act = Math.min(1, S.act + dt / 4.2); b.act(S.act, S); if (S.act >= 1) { S.act = -1; setActing(false); if (b.by.sac) squish(b, 0); } }
+  if (S.act >= 0) { S.act = Math.min(1, S.act + dt / (b.dur || 4.2)); b.act(S.act, S); if (S.act >= 1) { S.act = -1; setActing(false); if (b.by.sac) squish(b, 0); } }
   if (b.rest) b.rest(S);
   if (b.by.ink) b.by.ink.lv.scale.y = Math.max(0.001, S.level);
 
@@ -548,10 +652,13 @@ function frame(now) {
     const h = p.host ? b.by[p.host] : p;
     const prog = clamp(S.asm * 1.7 - (h.seq || 0) * 0.7 / b.n, 0, 1);
     const e = Math.max(S.ex, (1 - ease(prog)) * 2.4);
-    p.g.visible = prog > 0 && (!p.interior || S.sec > 0.02);
-    p.off = (h.rank || 0) * gap * e + (p.host ? h.dt : 0) + p.dt;
+    p.g.visible = prog > 0 && (!p.interior || S.sec > 0.02 || (p.nest && S.ex > 0.02)) && !(p.whole && S.ex > 0.3);
+    const lay = b.layout && Math.min(1, e);
+    p.off = (b.layout ? b.layout[p.id] * lay : (h.rank || 0) * gap * e) + (p.host ? h.dt : 0) + p.dt;
     p.lifted = p.lift * Math.max(S.ex, (1 - ease(clamp(prog * 1.5 - 0.5, 0, 1))) * 2) + p.dr;
-    p.g.position.set(-Math.cos(PHI) * p.lifted, p.off, Math.sin(PHI) * p.lifted);
+    // a second row stays where it lies on the page, however the pen turns above it
+    p.z = p.row && S.ex > 0 ? b.rowGap * S.ex : 0;
+    p.g.position.set(-Math.cos(PHI) * p.lifted - Math.sin(turn.rotation.y) * p.z, p.off, Math.sin(PHI) * p.lifted + Math.cos(turn.rotation.y) * p.z);
   };
   b.parts.forEach(posOf);
   castShadow(b);
@@ -560,7 +667,7 @@ function frame(now) {
   const ce = Math.cos(S.el), dir = v3.set(Math.sin(S.az) * ce, Math.sin(S.el), Math.cos(S.az) * ce);
   const fx = -b.L / 2 * S.focus;
   cam.position.set(fx, 0, 0).addScaledVector(dir, 600); cam.up.set(0, 1, 0); cam.lookAt(fx, 0, 0); cam.rotateZ(-S.roll * (1 - 0.6 * S.focus));
-  cam.translateX(-S.cx * (1 - S.focus)); cam.translateY(S.cy * (1 - S.focus));
+  cam.translateX(-S.cx * (1 - S.focus)); cam.translateY(S.cy * (1 - S.focus) - (b.rowGap ? b.rowGap * 0.5 * S.ex * Math.sin(S.el) : 0));
   cam.zoom = S.zoom; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const pxmm = S.px * S.zoom;
   // the engraving keeps its own fineness at any zoom: hatch and outline are set in screen px, and
@@ -571,6 +678,17 @@ function frame(now) {
   scene.updateMatrixWorld();
   const m = v3b.set(Math.sin(ALPHA), 0, Math.cos(ALPHA)).transformDirection(turn.matrixWorld);
   plane.normal.copy(m).negate(); plane.constant = S.sec > 0.995 ? 0 : (1 - ease(S.sec)) * 9 + (S.sec < 0.01 ? 1e4 : 0);
+
+  if (b.rowGap) { plane2.normal.copy(plane.normal); plane2.constant = plane.constant - plane.normal.z * b.rowGap * S.ex; }
+  const cut = S.sec > 0.02;
+  b.parts.forEach((p) => {
+    if (!p.cap) return;
+    const on = cut && p.g.visible, o = p.cap.sheet; o.visible = on; p.cap.marks.forEach((x) => { x.visible = on; });
+    if (!on) return;
+    // the sheet lies in the section plane, as long as its part and centred on it
+    const pl = p.row ? plane2 : plane; o.position.set(0, (p.pf[0][0] + p.pf[p.pf.length - 1][0]) / 2, 0).applyMatrix4(p.g.matrixWorld);
+    pl.projectPoint(o.position, o.position); o.matrix.makeBasis(capX, v3c.crossVectors(m, capX), m); o.quaternion.setFromRotationMatrix(o.matrix); o.updateMatrixWorld();
+  });
 
   renderer.render(scene, cam);
 
@@ -630,7 +748,7 @@ function frame(now) {
   const SLOTS = [];
   for (const far of [0, 1]) for (let k = 0; k < 6; k++) for (const t of [0, 1, -1, 2, -2]) SLOTS.push({ far, k, t, cost: k + Math.abs(t) * 0.6 + far * 1.5 });
   SLOTS.sort((a, z) => a.cost - z.cost);
-  const shows = (p) => p.el && p.g.visible && S.asm > 0.9 && (p.hot && !p.interior || S.ex > 0.3 || (p.interior && S.sec > 0.5));
+  const shows = (p) => p.el && p.g.visible && S.asm > 0.9 && (p.hot && !p.interior && !p.quiet || (p.quiet && S.sec > 0.5) || S.ex > 0.3 || (p.interior && S.sec > 0.5));
   const labelled = b.parts.some(shows);
   const centre = (p) => { if (p.foot && p.foot.length > 2) { let x = 0, y = 0; p.foot.forEach((v) => { x += v[0]; y += v[1]; }); p.fc = [x / p.foot.length, y / p.foot.length]; } else p.foot = null; };
   b.parts.forEach((p) => { p.foot = labelled && p.g.visible ? footOf(p) : null; centre(p); });
@@ -645,7 +763,8 @@ function frame(now) {
   });
   whole.forEach((p, i) => {
     p.foot = hullOf(shown[i]); centre(p);
-    p.midS = p.mid && p.mid[1].map((q) => toScreen(v3c.copy(q).applyMatrix4(p.mid[0].matrixWorld)));
+    p.midS = p.wall && p.cap && open ? Array.from({ length: 12 }, (_, k) => toScreen(p.cap.sheet.localToWorld(v3c.set(p.wall[0] + (p.wall[1] - p.wall[0]) * k / 11 - (p.pf[0][0] + p.pf[p.pf.length - 1][0]) / 2, p.wall[2], 0.05)).clone()))
+      : p.mid && p.mid[1].map((q) => toScreen(v3c.copy(q).applyMatrix4(p.mid[0].matrixWorld)));
   });
   const feet = b.parts.filter((p) => p.foot);
   let n = 0;
@@ -686,7 +805,8 @@ function frame(now) {
       if (bare) second = second || t;
       else if (!others.some((o) => onInk(g.q, o))) third = third || t;
     }
-    slot = slot || second || third;
+    // with this many parts on a phone, a label that would cross another is left off too
+    if (!(b.layout && S.w < 600)) slot = slot || second || third;
     if (!slot) return hide();
     p.el.style.opacity = 1; p.ln.style.opacity = 1;
     p.slot = slot; const o = place(slot);
@@ -735,7 +855,7 @@ function thumb(i) {
   let d = '';
   const path = (pts, hot) => { d += `<path${hot ? ' class="hot"' : ''} d="M${pts.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')}Z"/>`; };
   if (b.vaneOut) path(b.vaneOut.map((o) => [o[1], -o[0]]));
-  b.parts.filter((p) => p.casts).sort((x, y) => y.tc - x.tc).forEach((p) => path(p.pf.map((q) => [q[0], -q[1]]).concat(p.pf.slice().reverse().map((q) => [q[0], q[1]])), p.hot));
+  b.parts.filter((p) => p.casts && !p.nest).sort((x, y) => y.tc - x.tc).forEach((p) => path(p.pf.map((q) => [q[0], -q[1]]).concat(p.pf.slice().reverse().map((q) => [q[0], q[1]])), p.hot));
   b.parts.filter((p) => p.nibSpec && !p.interior).forEach((p) => { const o = p.nibSpec, w = o.R * 0.8; path([[o.t0, 0], [o.t0 + o.len * 0.5, -w], [o.t0 + o.len, -w * 0.8], [o.t0 + o.len, w * 0.8], [o.t0 + o.len * 0.5, w]], o.hot); });
   b.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   // ancestors get cells half as wide again, so one scale holds across the strip
@@ -753,6 +873,8 @@ function setSection(on) { S.secT = on ? 1 : 0; secBtn.setAttribute('aria-pressed
 function select(i, fromPlay) {
   if (!fromPlay) stopPlay();
   build(i);
+  // the solids arrive after the plate is up; if this pen is still on it, they take the place of the profiles
+  if (items[i].dataset.pen === 'piston' && !MODEL.barrel) askModel().then(() => { if (S.i === i) build(i, true); }).catch(() => { modelAsked = null; });
   items.forEach((li, k) => { li.tick.setAttribute('aria-current', k === i); li.classList.toggle('on', k === i); });
   cap.innerHTML = items[i].innerHTML; $('#pt-note').innerHTML = items[i].querySelector('.nt').innerHTML;
   const a = ACT[items[i].dataset.act]; actBtn.children[0].textContent = a[0]; actBtn.children[1].textContent = a[1]; setActing(false);

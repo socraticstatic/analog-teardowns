@@ -1,0 +1,10 @@
+partdown 2
+part "Cork seal" {
+  material "Cork" (density: 0.0002 g/mm3)
+  color "#c89b66"
+  made by turn
+  or made by mold, material "Nitrile rubber" (density: 0.00115 g/mm3)
+  sketch profile on xz { ring = polygon([[60, 2.2], [60, 4.3], [60.4, 4.5], [63.6, 4.5], [64, 4.3], [64, 2.2]]) }
+  ring_body = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

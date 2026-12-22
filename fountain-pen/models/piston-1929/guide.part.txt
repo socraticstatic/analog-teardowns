@@ -1,0 +1,21 @@
+partdown 2
+part "Piston guide" {
+  material "Ebonite" (density: 0.0012 g/mm3)
+  color "#8a2f33"
+  made by turn then thread
+  or made by print(process: "SLA"), material "Resin" (density: 0.00118 g/mm3)
+  param shallow: length = 0.8 in 0.6..1 "Shallow thread, mm per turn"
+  // Screws into the barrel in front, and carries the knob behind
+  sketch profile on xz { wall = polygon([[76, 3.35], [76, 4.4], [87.4, 4.4], [87.6, 4.65], [88, 5.05], [96.1, 5.05], [96.3, 4.6], [97, 4.6], [97, 6], [98.5, 6], [98.5, 3.95], [99.8, 3.95], [100, 4.4], [104, 4.4], [104.4, 4.1], [104.4, 3.35]]) }
+  body = revolve(profile, axis: x)
+  // Left-handed, so that turning the knob to fill never loosens it
+  sketch barrel_groove on xz { vee = polygon([[86.650, 5.06], [86.940, 4.63], [87.060, 4.63], [87.350, 5.06]]) }
+  barrel_thread = cut(barrel_groove, along: helix(pitch: 0.8, turns: 12, about: x, hand: left))
+  // The shallow thread that the knob runs on
+  sketch knob_groove on xz { vee = polygon([[99.150, 4.41], [99.440, 3.98], [99.560, 3.98], [99.850, 4.41]]) }
+  knob_thread = cut(knob_groove, along: helix(pitch: shallow, turns: 7, about: x))
+  // A small lug that stops the rod from turning
+  sketch lug_plan on xy(-2.95) { lug = rect(3, 1, center: [77.6, 0]) }
+  lug = extrude(lug_plan, 0.8, down: true)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

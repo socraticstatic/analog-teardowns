@@ -1,0 +1,19 @@
+partdown 2
+part "Knob and spindle" {
+  use guide = part("guide.part")
+  use rod = part("rod.part")
+  material "Ebonite" (density: 0.0012 g/mm3)
+  color "#a13a3e"
+  made by turn then thread
+  or made by print(process: "SLA"), material "Resin" (density: 0.00118 g/mm3)
+  // The knob and its spindle turn as one
+  sketch profile on xz { half = path([71, 0], line([71, 1.7]), line([71.6, 2.3]), line([105, 2.3]), line([105, 4.46]), line([104, 4.46]), line([104, 3.98]), line([98.7, 3.98]), line([98.7, 5.7]), line([99, 6]), line([100.4, 6]), line([100.6, 5.75]), line([100.8, 6]), line([101.4, 6]), line([101.6, 5.75]), line([101.8, 6]), line([108.5, 5.75]), arc([111.5, 3.2], radius: 3.2, way: cw), line([111.5, 0])) }
+  body = revolve(profile, axis: x)
+  // The shallow thread backs the knob out a little with each turn
+  sketch shallow_groove on xz { vee = polygon([[97.915, 3.95], [98.230, 4.44], [98.370, 4.44], [98.685, 3.95]]) }
+  shallow_thread = cut(shallow_groove, along: helix(pitch: guide.shallow, turns: 8, about: x))
+  // The steep thread drives the rod the other way, much faster
+  sketch groove_plan on xz { groove = polygon([[66.4 - 0.95, 2.4], [66.4 - 0.4, 1.68], [66.4 + 0.4, 1.68], [66.4 + 0.95, 2.4]]) }
+  steep_thread = cut(groove_plan, along: helix(pitch: rod.lead, turns: 7.2, about: x))
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}
