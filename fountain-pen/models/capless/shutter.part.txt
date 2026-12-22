@@ -1,0 +1,16 @@
+partdown 2
+part "Shutter" {
+  material "Spring steel" (density: 0.00785 g/mm3)
+  color "#b84a3a"
+  made by stamp then form
+  // A springy strip. It slides along the barrel and bends across the mouth
+  sketch strip on xz { wall = polygon([[25.5, 4.75], [47.2, 4.75], [47.2, 5.05], [25.5, 5.05]]) }
+  ring_form = revolve(strip, axis: x)
+  sketch plan on xy(8) { tongue = rect(21.2, 4.2, center: [36.6, 0], corner: [0.4, 0.4, 1.6, 1.6]) }
+  trimmed = cut(plan, depth: 16, outside: true)
+  sketch lower on xy(0) { all = rect(200, 20) }
+  upper_half = cut(lower, depth: 10)
+  sketch pin_plan on xy(4.85) { pin = circle(d: 1.4, center: [46, 0]) }
+  pin = extrude(pin_plan, 0.72)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

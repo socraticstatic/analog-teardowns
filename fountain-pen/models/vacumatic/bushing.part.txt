@@ -1,0 +1,12 @@
+partdown 2
+part "Threaded bushing" {
+  material "Aluminum" (density: 0.0027 g/mm3)
+  color "#a9adb1"
+  made by turn then thread
+  // Screws into the barrel and holds the pump in
+  sketch profile on xz { wall = path([92.45, 2.95], line([92.45, 3.72]), line([93.5, 3.72]), line([93.8, 4.15]), line([99, 4.15]), line([99.3, 3.72]), line([100.5, 3.72]), line([100.5, 2.95])) }
+  body = revolve(profile, axis: x)
+  sketch bushing_groove on xz { vee = polygon([[92.55, 4.16], [92.84, 3.73], [92.96, 3.73], [93.25, 4.16]]) }
+  bushing_thread = cut(bushing_groove, along: helix(pitch: 0.8, turns: 8.38, about: x))
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

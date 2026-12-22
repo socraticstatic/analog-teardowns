@@ -1,0 +1,9 @@
+partdown 2
+part "Clip" {
+  material "Spring steel" (density: 0.00785 g/mm3)
+  color "#b9a04a"
+  made by stamp then bend
+  sketch side_view on xz { strip = stroke([[13.2, 5.0], [14.2, 6.1], [17, 7.4], [22, 7.9], [40, 7.6], [44, 6.75]], width: 0.6) }
+  clip = extrude(side_view, 3, both: true)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

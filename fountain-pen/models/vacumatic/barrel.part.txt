@@ -1,0 +1,16 @@
+partdown 2
+part "Barrel" {
+  material "Pyroxylin" (density: 0.00138 g/mm3)
+  color "#6b6f5a"
+  made by form then turn then thread
+  // Laminated celluloid, half of it clear, so the ink shows between the rings
+  sketch profile on xz { wall = path([34, 4.5], line([34, 5.4]), line([38, 5.75]), spline([[46, 6], [54, 6.1], [62, 6.1]]), line([84, 6.1]), spline([[90, 6.02], [96, 5.75]]), line([96, 4.67]), line([97, 4.67]), line([97.3, 5.1]), line([101.5, 5.1]), line([101.8, 4.67]), line([102.8, 4.67]), line([102.8, 3.8]), line([93, 3.8]), line([92.6, 4.24]), line([91.6, 4.24]), line([91.6, 3.75]), line([90.5, 3.75]), line([88.2, 3.05]), line([86, 3.05]), line([83.5, 4.9]), line([83, 5]), line([44, 5]), line([43, 4.94]), line([41.8, 4.94]), line([41.8, 4.5])) }
+  body = revolve(profile, axis: x)
+  sketch joint_groove on xz { vee = polygon([[33.315, 4.47], [33.63, 4.92], [33.77, 4.92], [34.085, 4.47]]) }
+  joint_thread = cut(joint_groove, along: helix(pitch: 0.8, turns: 10.87, about: x))
+  sketch cap_groove on xz { vee = polygon([[95.75, 5.11], [96.04, 4.68], [96.16, 4.68], [96.45, 5.11]]) }
+  cap_thread = cut(cap_groove, along: helix(pitch: 0.8, turns: 7.5, about: x))
+  sketch bushing_groove on xz { vee = polygon([[92.115, 3.77], [92.43, 4.22], [92.57, 4.22], [92.885, 3.77]]) }
+  bushing_thread = cut(bushing_groove, along: helix(pitch: 0.8, turns: 9.88, about: x))
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Section" {
+  material "Pyroxylin" (density: 0.00138 g/mm3)
+  color "#3f423c"
+  made by turn then thread
+  sketch profile on xz { wall = path([18, 3.08], line([18, 4.2]), line([18.5, 4.5]), line([19.3, 4.5]), spline([[21, 4.25], [25, 4.6], [30, 5.05], [34, 5.35]]), line([34, 4.42]), line([35, 4.42]), line([35.3, 4.85]), line([41, 4.85]), line([41.3, 4.42]), line([42.5, 4.42]), line([42.5, 3.4]), line([40, 2.8]), line([26.6, 2.8]), line([26.6, 3.08])) }
+  body = revolve(profile, axis: x)
+  sketch joint_groove on xz { vee = polygon([[33.75, 4.86], [34.04, 4.43], [34.16, 4.43], [34.45, 4.86]]) }
+  joint_thread = cut(joint_groove, along: helix(pitch: 0.8, turns: 9.38, about: x))
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

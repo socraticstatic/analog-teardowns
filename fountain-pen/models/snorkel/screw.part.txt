@@ -1,0 +1,9 @@
+partdown 2
+part "Plunger screw" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#b9a04a"
+  made by turn
+  sketch profile on xz { wall = path([99.6, 0], line([99.6, 2.2]), line([100.55, 2.2]), line([100.55, 1.05]), line([110, 1.05]), line([110, 0])) }
+  body = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

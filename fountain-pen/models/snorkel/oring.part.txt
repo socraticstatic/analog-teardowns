@@ -1,0 +1,9 @@
+partdown 2
+part "O-ring" {
+  material "Rubber" (density: 0.0011 g/mm3)
+  color "#7a4a3a"
+  made by mold
+  sketch section_plan on xz { ring = circle(d: 0.86, center: [97.2, 4.46]) }
+  ring = revolve(section_plan, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

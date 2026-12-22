@@ -1,0 +1,10 @@
+partdown 2
+part "Ink sac" {
+  material "Rubber" (density: 0.0011 g/mm3)
+  color "#7a4a3a"
+  made by mold
+  // A straight latex tube, closed at the back
+  sketch profile on xz { wall = path([43.2, 2.6], line([43.2, 3]), line([102.5, 3]), spline([[103.64, 2.79], [104.9, 1.8], [105.5, 0]]), line([105.1, 0]), spline([[104.58, 1.52], [103.46, 2.41], [102.5, 2.6]])) }
+  body = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

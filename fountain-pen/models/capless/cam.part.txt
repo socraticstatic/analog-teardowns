@@ -1,0 +1,18 @@
+partdown 2
+part "Cam cylinder" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#b84a3a"
+  made by turn then mill
+  sketch profile on xz { wall = path([26, 5.1], line([26, 5.6]), line([90, 5.6]), line([90, 5.1])) }
+  body = revolve(profile, axis: x)
+  // Two cams on one tube: the front one draws the shutter, the rear one drives the nib.
+  // The shutter has gone by the time the nib comes
+  sketch cams on xz {
+    front_cam = stroke([[46, 7.896], [46, 14.661], [28, 23.164], [28, 24.357]], width: 1.5)
+    rear_cam = stroke([[51, -9.696], [51, -8.503], [68, 0], [68, 6.764]], width: 1.5)
+  }
+  cam_slots = cut(cams, depth: 0.8, wrap: body.near([60, 0, 5.6]))
+  sketch key_plan on xz { key_slot = rect(4.2, 1.6, center: [84, 0]) }
+  key_slot = cut(key_plan)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

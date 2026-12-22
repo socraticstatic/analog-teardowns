@@ -1,0 +1,15 @@
+partdown 2
+part "Hood" {
+  material "Acrylic" (density: 0.00118 g/mm3)
+  color "#7a2f35"
+  made by turn then mill then thread
+  // Covers the nib and leaves only its point in the air
+  sketch profile on xz { wall = path([2.2, 1.95], line([2.2, 2.35]), spline([[8, 3.05], [16, 3.95], [25, 4.75], [38, 5.55], [44, 5.78]]), line([44, 5.03]), line([43.2, 5.03]), line([43.2, 4.85]), line([38, 4.85]), line([37.4, 4.94]), line([36.6, 4.94]), line([36.6, 4.15]), line([25, 4.02]), line([21.5, 3.98]), line([9.6, 2.62]), line([8.6, 1.95])) }
+  body = revolve(profile, axis: x)
+  sketch joint_groove on xz { vee = polygon([[36.515, 4.82], [36.83, 5.27], [36.97, 5.27], [37.285, 4.82]]) }
+  joint_thread = cut(joint_groove, along: helix(pitch: 0.8, turns: 8.87, about: x))
+  // Cut back underneath, so that it clears the paper
+  sketch under on xz { slope = polygon([[1, 1.0], [4.5, 0.3], [9, -2.6], [10.5, -6], [1, -6]]) }
+  under_cut = cut(under)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

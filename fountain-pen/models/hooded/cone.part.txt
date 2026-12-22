@@ -1,0 +1,10 @@
+partdown 2
+part "Wedge ring" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#b9a04a"
+  made by turn
+  // Wedges the lip of the diaphragm against the barrel
+  sketch profile on xz { wall = path([92.6, 1.75], line([92.6, 2.5]), line([94.5, 3.08]), line([94.5, 3.7]), line([96.4, 3.7]), line([96.4, 1.75])) }
+  body = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

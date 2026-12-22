@@ -1,0 +1,10 @@
+partdown 2
+part "Pressure bar" {
+  material "Spring steel" (density: 0.00785 g/mm3)
+  color "#8d949b"
+  made by stamp then bend
+  // Pushed from the button, the strip can only bow, and it bows against the sac
+  sketch strip on xz { side = stroke([[43.3, 3.95], [102, 3.95], [108.2, 0.9], [111.4, 0.9], [117.6, 0.9]], width: 0.5) }
+  spring_strip = extrude(strip, 3.2, both: true)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

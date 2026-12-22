@@ -1,0 +1,10 @@
+partdown 2
+part "Section" {
+  material "Hard rubber" (density: 0.0012 g/mm3)
+  color "#3a3634"
+  made by turn
+  // The sac slips over the nipple at the back, and the shoulder pushes into the barrel
+  sketch profile on xz { wall = path([18, 3.08], line([18, 4.05]), line([18.5, 4.3]), line([19.3, 4.3]), spline([[21, 4.05], [25, 4.1], [30, 4.55], [35, 5]]), line([35, 5]), line([35, 4.18]), line([35.3, 4.33]), line([43, 4.33]), line([43, 2.6]), line([49.1, 2.6]), line([49.5, 2.35]), line([49.5, 1.7]), line([37, 1.7]), line([37, 2.8]), line([26.6, 2.8]), line([26.6, 3.08])) }
+  body = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

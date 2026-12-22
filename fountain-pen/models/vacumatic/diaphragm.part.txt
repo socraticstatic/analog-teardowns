@@ -1,0 +1,10 @@
+partdown 2
+part "Diaphragm" {
+  material "Rubber" (density: 0.0011 g/mm3)
+  color "#7a4a3a"
+  made by mold
+  // A rubber cup. The knob inside its nose is pinched in the plunger, and its lip is wedged in the barrel
+  sketch profile on xz { wall = path([77.6, 0], line([77.6, 1.1]), spline([[78.1, 2.1], [79.2, 2.75], [80.6, 2.9]]), line([88, 2.9]), line([90, 3.62]), line([90.5, 3.62]), line([90.5, 3.12]), line([88.2, 2.45]), line([80.8, 2.45]), spline([[79.6, 2.3], [78.8, 1.7], [78.5, 0.75]]), line([80.2, 0.75]), line([80.8, 1]), line([81.6, 1]), line([82.2, 0.5]), line([82.2, 0])) }
+  body = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

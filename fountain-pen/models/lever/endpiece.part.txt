@@ -1,0 +1,14 @@
+partdown 2
+part "End piece" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#b9a04a"
+  made by cast then drill
+  // Anchored in the end of the barrel. The bar slides on its two pins
+  sketch disc_plan on yz(114) { disc = circle(d: 8.76) }
+  disc = extrude(disc_plan, 3)
+  sketch foot_plan on xy(-3.4) { foot = rect(5.6, 3.6, center: [111.9, 0]) }
+  foot = extrude(foot_plan, 0.8)
+  sketch pins_plan on xy(-3) { pins = repeat(circle(d: 0.8), at: [[110.5, -1.05], [110.5, 1.05]]) }
+  pins = extrude(pins_plan, 7.1)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

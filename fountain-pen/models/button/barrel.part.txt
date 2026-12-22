@@ -1,0 +1,11 @@
+partdown 2
+part "Barrel" {
+  material "Hard rubber" (density: 0.0012 g/mm3)
+  color "#3a3634"
+  made by turn then thread
+  sketch profile on xz { wall = path([35, 4.9], line([35, 5.62]), line([38, 5.65]), spline([[46, 5.95], [56, 6.12], [64, 6.15]]), line([108, 6.15]), line([108, 4.72]), line([109, 4.72]), line([109.3, 5.15]), line([114, 5.15]), line([114.3, 4.72]), line([115.3, 4.72]), line([115.3, 2.7]), line([112.6, 2.7]), line([112.6, 3.7]), line([106, 3.7]), line([103, 4.9])) }
+  body = revolve(profile, axis: x)
+  sketch cap_groove on xz { vee = polygon([[107.75, 5.16], [108.04, 4.73], [108.16, 4.73], [108.45, 5.16]]) }
+  cap_thread = cut(cap_groove, along: helix(pitch: 0.8, turns: 8.12, about: x))
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

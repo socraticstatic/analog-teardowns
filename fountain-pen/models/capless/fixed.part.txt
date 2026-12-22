@@ -1,0 +1,12 @@
+partdown 2
+part "Fixed cylinder" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#b9a04a"
+  made by turn then mill
+  sketch profile on xz { wall = path([26, 4.2], line([26, 4.7]), line([47.6, 4.7]), line([47.6, 5.05]), line([78, 5.05]), line([78, 4.2])) }
+  body = revolve(profile, axis: x)
+  // Lets the pin slide and not turn
+  sketch slot_plan on xy(-2) { straight_slot = slot(from: [51, 0], to: [68, 0], width: 1.5) }
+  straight_slot = cut(slot_plan, depth: 4)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

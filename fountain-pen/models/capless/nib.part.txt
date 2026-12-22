@@ -1,0 +1,24 @@
+partdown 2
+part "Nib" {
+  material "14 ct gold" (density: 0.0135 g/mm3)
+  color "#d9b04a"
+  made by stamp then form then grind
+  // A thin curved sheet: a cone at the point, a cylinder where the section grips it
+  sketch sheet on xz { wall = path([0, 1.178], line([0, 1.364]), spline([[3.1, 1.686], [6.2, 1.848], [8.68, 1.897]], smooth: end), line([18, 1.897]), line([18, 1.724]), line([8.68, 1.724]), spline([[6.2, 1.674], [3.1, 1.513], [0, 1.178]], smooth: start)) }
+  shell_form = revolve(sheet, axis: x)
+  // The planform: shoulders, then a narrower tail
+  sketch plan on xy(6) {
+    leaf = path([-0.124, 0.198], spline([[1.86, 0.465], [4.34, 1.054], [6.82, 1.674], [8.37, 1.829]]), line([9.92, 1.736]), line([18.5, 1.612]), line([18.5, -1.612]), line([9.92, -1.736]), line([8.37, -1.829]), spline([[6.82, -1.674], [4.34, -1.054], [1.86, -0.465], [-0.124, -0.198]]))
+  }
+  trimmed = cut(plan, depth: 12, outside: true)
+  sketch lower on xy(0.2) { all = rect(80, 20) }
+  upper_half = cut(lower, depth: 10)
+  // The slit carries the ink to the point, and the vent ends it
+  sketch vent on xy(6) {
+    slit = rect(7.068, 0.12, center: [3.286, 0])
+    hole_shape = circle(d: 0.93, center: [7.068, 0])
+    opening = slit + hole_shape
+  }
+  slit_and_vent = cut(vent, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

@@ -1,0 +1,16 @@
+partdown 2
+part "Nib" {
+  material "14 ct gold" (density: 0.0135 g/mm3)
+  color "#d9b04a"
+  made by stamp then form then grind
+  // A tube, not a leaf: the hood grips nothing and the collector holds it
+  sketch sheet on xz { wall = path([0, 0.95], line([0, 1.2]), spline([[2, 1.55], [5, 1.78], [7, 1.8]], smooth: end), line([17.2, 1.8]), line([17.2, 1.6]), line([7, 1.6]), spline([[5, 1.56], [2, 1.32], [0, 0.95]], smooth: start)) }
+  tube_form = revolve(sheet, axis: x)
+  sketch side_cut on xz { below = path([-1, 0.75], line([0, 0.78]), spline([[3, 0.5], [7, -0.6], [10, -2.2]]), line([10, -4]), line([-1, -4])) }
+  open_point = cut(side_cut)
+  sketch plan on xy(6) { leaf = path([-0.2, 0.3], spline([[2, 0.8], [5, 1.6], [7, 2.2]]), line([18, 2.2]), line([18, -2.2]), line([7, -2.2]), spline([[5, -1.6], [2, -0.8], [-0.2, -0.3]])) }
+  trimmed = cut(plan, depth: 12, outside: true)
+  sketch vent on xy(6) { opening = rect(6.6, 0.12, center: [2.8, 0]) + circle(d: 0.9, center: [6.4, 0]) }
+  slit_and_vent = cut(vent, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

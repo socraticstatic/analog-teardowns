@@ -1,0 +1,11 @@
+partdown 2
+part "Blind cap" {
+  material "Celluloid" (density: 0.00138 g/mm3)
+  color "#4f8f6b"
+  made by turn then thread
+  sketch profile on xz { wall = path([96.05, 4.75], line([96.05, 5.72]), spline([[104, 5.5], [112, 4.85], [117, 4]]), spline([[119, 3.2], [120, 2]]), line([120, 0]), line([117, 0]), line([116, 2.8]), line([103.2, 3.6]), line([103.2, 5.16]), line([102.3, 5.16]), line([102.3, 4.75])) }
+  body = revolve(profile, axis: x)
+  sketch cap_groove on xz { vee = polygon([[95.315, 4.72], [95.63, 5.17], [95.77, 5.17], [96.085, 4.72]]) }
+  cap_thread = cut(cap_groove, along: helix(pitch: 0.8, turns: 9, about: x))
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

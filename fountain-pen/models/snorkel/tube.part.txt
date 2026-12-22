@@ -1,0 +1,12 @@
+partdown 2
+part "Snorkel tube" {
+  material "Stainless steel" (density: 0.0079 g/mm3)
+  color "#b84a3a"
+  made by form then grind
+  sketch ring on yz(3.4) { wall = circle(d: 1.7, center: [0, -0.35]) - circle(d: 1.1, center: [0, -0.35]) }
+  tube_wall = extrude(ring, 46.1)
+  // Its slanted end lies flush with the feed when it is drawn in
+  sketch slant on xz { corner = polygon([[2, 1], [3.4, 1], [6.4, -1.5], [2, -1.5]]) }
+  slanted_end = cut(slant)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}
