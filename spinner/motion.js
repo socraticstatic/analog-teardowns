@@ -36,3 +36,7 @@ export function cylinder({ side, pin }, turn) {
   return { out, high, piston: out + Math.sqrt(ROD * ROD - high * high), tilt: Math.asin(high / ROD) };
 }
 export const displacement = 4 * Math.PI / 4 * BORE ** 2 * CRANK * 2;
+
+// ---------- the flight from the driver's seat: straight up off the pad, then along the avenue and up between the towers
+export const FLIGHT = { up: 96, along: 430, clear: 17 };   // metres; clear is half the width kept free of towers
+export const flight = (v) => ({ y: 9 * smooth(0.04, 0.26, v) + (FLIGHT.up - 9) * smooth(0.2, 1, v), x: FLIGHT.along * smooth(0.14, 1.06, v) , lift: smooth(0, 0.2, v) });

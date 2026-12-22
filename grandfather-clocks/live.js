@@ -1,6 +1,7 @@
 // The page: six ways to look at any of nine clocks, one camera, and one slider that means what the view needs.
 import * as THREE from 'three';
 import { columns, labels } from '../shared/labels.js';
+import { CLOCKS, light, toll } from './room.js';
 import { apart, dated, going, read, shown, stepAt, still, striking } from './clock.js';
 
 const $ = (id) => document.getElementById(id), { Box3, Vector3 } = THREE, RAD = Math.PI / 180;
@@ -15,21 +16,12 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 
 // ---------- the room the brass mirrors, a window's light, and the paper the shadow falls on
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, 0.1, 200);
-{
-  const room = new THREE.Scene(), pane = (w, h, color, power, at) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide })); m.position.set(...at); m.lookAt(0, 0, 0); room.add(m); };
-  room.background = new THREE.Color('#8d8272');
-  pane(7, 9, '#fff6e6', 6, [-7, 5, 6]); pane(4, 8, '#ffffff', 4, [8, 3, 5]); pane(12, 4, '#fff3dc', 3, [0, 9, 0]); pane(3, 9, '#1c1a1a', 1, [4.5, -1, 9]); pane(7, 5, '#fff4e2', 1.6, [-1, -3, 10]); pane(6, 10, '#2a2623', 1, [-9, -1, -4]); pane(8, 3, '#5b4a38', 1, [0, -8, 3]); pane(5, 7, '#fff1da', 3, [6, 3, -8]);
-  const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(room, 0.015).texture; pmrem.dispose();
-}
+scene.environment = light(renderer);
 const key = new THREE.DirectionalLight('#fff3df', 2.4), fill = new THREE.HemisphereLight('#fffaf0', '#8a7357', 0.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.012; key.shadow.radius = 6;
 scene.add(key, key.target, fill);
 const paper = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ color: '#4a3416', opacity: 0.2 })); paper.receiveShadow = true; scene.add(paper);
 
 // ---------- the nine, oldest first
-const CLOCKS = {
-  amsterdam: ['Amsterdam, c. 1690', 'dutch', 'count'], london: ['London, c. 1705', 'clock', 'count'], harborough: ['Market Harborough, c. 1730', 'thirty', 'count'], bornholm: ['Bornholm, 1745', 'bornholm', 'count'], comtoise: ['Franche-Comté, c. 1790', 'comtoise', 'rack'],
-  bergisch: ['Bergisches Land, c. 1795', 'german', 'rack'], roxbury: ['Roxbury, c. 1795', 'willard', 'rack'], connecticut: ['Connecticut, c. 1810', 'wooden', 'count'], mora: ['Mora, 1835', 'mora', 'rack'],
-};
 const IDS = Object.keys(CLOCKS), percent = (v) => `${Math.round(v * 100)}%`, pace = (v) => (v < 0.02 ? 1 : 600 ** v);
 const first = (text) => /^.*?[.](?=\s|$)(?!\s[a-z\d])/.exec(text.replace(/\n/g, ' '))?.[0] ?? text;
 const oneHand = () => /harborough|bornholm/.test(S.clock.id);
@@ -77,13 +69,9 @@ const navs = VIEWS.map((v, i) => { const b = document.createElement('button'); b
 $('slide').oninput = () => { S.playing = false; S.values[V().id] = $('slide').value / 1000; sync(); };
 $('go').onclick = () => { S.playing = !S.playing; if (V().play === 'strike' && S.playing) { sound ??= window.AudioContext ? new AudioContext() : null; sound?.resume(); } if (S.playing && S.values[V().id] >= 1) S.values[V().id] = 0; sync(); };
 // a small bell, made of a few ringing tones; it only sounds after a press of Strike
-let sound = null; const BELL = { amsterdam: 740, london: 880, harborough: 820, bornholm: 800, comtoise: 1040, bergisch: 1180, roxbury: 700, connecticut: 660, mora: 760 };
+let sound = null;
 function ring(which) {
-  if (!sound) return; const at = sound.currentTime, base = BELL[S.clock.id] * (which ? 1.26 : 1);
-  [[1, 0.5, 2.6], [2.02, 0.32, 1.7], [2.74, 0.26, 1.2], [4.1, 0.12, 0.6], [5.43, 0.08, 0.35]].forEach(([k, loud, long]) => {
-    const tone = sound.createOscillator(), level = sound.createGain(); tone.frequency.value = base * k; level.gain.setValueAtTime(0, at); level.gain.linearRampToValueAtTime(loud * 0.22, at + 0.004); level.gain.exponentialRampToValueAtTime(0.0001, at + long);
-    tone.connect(level).connect(sound.destination); tone.start(at); tone.stop(at + long + 0.05);
-  });
+  if (!sound) return; toll(sound, S.clock.id, which);
 }
 const words = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 function sync() {

@@ -88,3 +88,14 @@ test('each chapter says what is published and what is not', () => {
   assert.equal(basis.length, 7);
   for (const b of basis) assert.match(b, /published/);
 });
+test('a drawing goes through a link and comes back the same, and a broken link gives nothing', async () => {
+  const { pack, unpack, clean, LONG } = await import('../reunion-tower/sent.js'), n = 64 * 32;
+  const heart = Array.from({ length: n }, (_, i) => (Math.hypot(i % 64 - 32, (i >> 6) - 16) < 10 ? 0 : 5)), noise = Array.from({ length: n }, (_, i) => (i * 7919 >> 3) % 6);
+  for (const cells of [heart, noise, Array(n).fill(2)]) { const s = pack(cells); assert.match(s, /^[\w-]+$/); assert.deepEqual(unpack(s, n), cells); }
+  assert.ok(pack(heart).length < 300); for (const bad of ['', '!!', 'AAAA', pack(heart).slice(4), pack(Array(n + 1).fill(1)), btoa('\x07'.repeat(n))]) assert.equal(unpack(bad, n), null);
+  assert.equal([...clean('x'.repeat(99))].length, LONG); assert.equal(clean('a\u202e\n b\u0000'), 'a b');
+});
+test('words from a link are only ever drawn, and the page says nothing is stored', () => {
+  const own = readFileSync(new URL('../reunion-tower/own.js', import.meta.url), 'utf8'), live = readFileSync(new URL('../reunion-tower/live.js', import.meta.url), 'utf8');
+  assert.equal(own.match(/innerHTML/g).length, 1); assert.doesNotMatch(own, /fetch\(|localStorage|sessionStorage|XMLHttp/); assert.match(live, /nothing is stored/);
+});

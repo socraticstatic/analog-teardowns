@@ -1,4 +1,6 @@
-// The reader's own show: a flat picture, drawn by finger or as a few letters, that the ball's lights sample like any other.
+// The reader's own show: a flat picture, drawn by finger or typed, that the ball's lights sample like any other.
+// One or two letters stand still. More than that run round the ball.
+import { FEW, LONG, clean, pack, unpack } from './sent.js';
 const WIDE = 256, HIGH = 128, FRONT = 1 / 6;   // the middle of the pad is the side of the ball the page looks at
 const INK = ['#ff2bd6', '#00c2ff', '#ffffff', '#ffb000', '#19d36b', '#0a0a3a'], NAMES = ['Magenta', 'Cyan', 'White', 'Amber', 'Green', 'Night'];
 const flat = Object.assign(document.createElement('canvas'), { width: WIDE, height: HIGH }), pen = flat.getContext('2d', { willReadFrequently: true });
@@ -20,13 +22,21 @@ export const own = { name: 'Your own', at(lon, lat) {
   return [picture[i], picture[i + 1], picture[i + 2]];
 } };
 
+// the ink nearest to each spot of the picture on a coarse grid, which is what a link carries
+const RGB = INK.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))), ACROSS = 64, DOWN = 32;
+function coarse() {
+  const px = pen.getImageData(0, 0, WIDE, HIGH).data, out = [];
+  for (let y = 0; y < DOWN; y++) for (let x = 0; x < ACROSS; x++) { const i = 4 * (((y + 0.5) * HIGH / DOWN | 0) * WIDE + ((x + 0.5) * WIDE / ACROSS | 0)), far = RGB.map((c) => c.reduce((s, v, k) => s + (v - px[i + k]) ** 2, 0)); out.push(far.indexOf(Math.min(...far))); }
+  return out;
+}
+
 // box: where the pad goes. spots: each light's [longitude, height]. changed: called whenever the picture is
 export function pad(box, spots, changed) {
-  box.innerHTML = `<canvas id="paper" aria-label="A flat picture that wraps around the ball. Draw on it with a finger or the mouse, or type letters below."></canvas>
+  box.innerHTML = `<canvas id="paper" aria-label="A flat picture that wraps around the ball. Draw on it with a finger or the mouse, or type a line below."></canvas>
     <div class="inks" role="group" aria-label="Color">${INK.map((c, i) => `<button type="button" aria-label="${NAMES[i]}" style="--ink:${c}"></button>`).join('')}</div>
-    <div class="own"><label>Letters <input id="letters" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" size="4"></label><button type="button" id="clear">Clear</button></div>`;
-  const paper = box.querySelector('canvas'), ctx = paper.getContext('2d'), inks = [...box.querySelectorAll('.inks button')], letters = box.querySelector('#letters');
-  let ink = 0, last = null;
+    <div class="own"><label>Words <input id="letters" maxlength="${LONG}" autocomplete="off" autocapitalize="characters" spellcheck="false" size="8" enterkeyhint="done"></label><button type="button" id="clear">Clear</button><button type="button" id="send">Copy link</button></div><p id="sent" role="status"></p>`;
+  const paper = box.querySelector('canvas'), ctx = paper.getContext('2d'), inks = [...box.querySelectorAll('.inks button')], letters = box.querySelector('#letters'), tell = box.querySelector('#sent');
+  let ink = 0, last = null, band = null, at = 0, begun = null;   // band: a line too long to stand still, drawn once and moved past
   const show = () => {
     const w = paper.clientWidth, h = paper.clientHeight, r = Math.min(devicePixelRatio, 2); if (!w) return;
     if (paper.width !== Math.round(w * r)) { paper.width = Math.round(w * r); paper.height = Math.round(h * r); }
@@ -46,17 +56,44 @@ export function pad(box, spots, changed) {
     for (const off of [-WIDE, 0, WIDE]) { pen.beginPath(); pen.moveTo(a[0] + off, a[1]); pen.lineTo(b[0] + off + 0.01, b[1]); pen.stroke(); }
     done();
   };
-  paper.onpointerdown = (e) => { paper.setPointerCapture(e.pointerId); letters.value = ''; last = spot(e); stroke(last, last); };
+  paper.onpointerdown = (e) => { paper.setPointerCapture(e.pointerId); letters.value = ''; band = null; last = spot(e); stroke(last, last); };
   paper.onpointermove = (e) => { if (!last) return; const p = spot(e); stroke(last, p); last = p; };
   paper.onpointerup = paper.onpointercancel = () => { last = null; };
   function write() {
-    const word = letters.value.toUpperCase(); night(); pen.fillStyle = INK[ink]; pen.textAlign = 'center'; pen.textBaseline = 'middle';
+    const word = clean(letters.value).toUpperCase(); if ([...word].length > FEW) { run(word); return; } band = null; night(); pen.fillStyle = INK[ink]; pen.textAlign = 'center'; pen.textBaseline = 'middle';
     // tall and fat, since the lights are about fourteen feet apart
     pen.font = '700 100px "JetBrains Mono", monospace'; const wide = Math.max(1, pen.measureText(word).width);
     pen.save(); pen.translate(WIDE / 2, HIGH / 2 + 5); pen.scale(Math.min(1, 118 / wide), 1); pen.lineWidth = 5; pen.strokeStyle = INK[ink]; pen.fillText(word, 0, 0); pen.strokeText(word, 0, 0); pen.restore(); done();
   }
-  letters.oninput = () => { if (ink === 5) pick(0); if (letters.value.trim()) write(); };
-  box.querySelector('#clear').onclick = () => { letters.value = ''; night(); done(); };
+  function run(word) {
+    // nearly the full height of the ball: the lights are few, so a bigger letter is a clearer one
+    const font = '700 124px "JetBrains Mono", monospace'; pen.font = font;
+    // room between the letters, except in scripts whose letters join
+    const parts = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{N}\p{P}\s]+$/u.test(word) ? [...word] : [word], step = parts.map((p) => pen.measureText(p).width * 0.92 + 20), long = Math.ceil(step.reduce((a, b) => a + b, 0));
+    const c = Object.assign(document.createElement('canvas'), { width: long + 20, height: HIGH }), b = c.getContext('2d'); b.font = font; b.textBaseline = 'middle'; b.fillStyle = INK[ink]; b.translate(10, HIGH / 2 + 6); b.scale(0.92, 1); let x = 0; parts.forEach((p, i) => { b.fillText(p, x / 0.92, 0); x += step[i]; });
+    band = c; at = 0; begun = null; move();
+  }
+  function move() {   // the first letters start on the side the page looks at; the line leaves on the left and comes back on the right
+    const round = band.width + 170; night(); for (let x = WIDE / 2 - 44 - at % round; x < WIDE; x += round) if (x > -band.width) pen.drawImage(band, x, 0); done();
+  }
+  letters.oninput = () => { if (ink === 5) pick(0); if (letters.value.trim()) write(); else { band = null; night(); done(); } };
+  box.querySelector('#clear').onclick = () => { letters.value = ''; band = null; night(); done(); };
+  const code = () => (letters.value.trim() ? `w${ink}${encodeURIComponent(clean(letters.value))}` : `p${pack(coarse())}`);
+  box.querySelector('#send').onclick = async () => {
+    const link = `${location.href.split('#')[0]}#draw/${code()}`; history.replaceState(null, '', link);
+    try { await navigator.clipboard.writeText(link); tell.textContent = 'Copied. The link holds the picture.'; } catch { tell.textContent = 'The link is in the address bar.'; }
+    const go = box.querySelector('#send'); go.textContent = tell.textContent.startsWith('Copied') ? 'Copied' : 'In the bar';
+    clearTimeout(tell.timer); tell.timer = setTimeout(() => { tell.textContent = ''; go.textContent = 'Copy link'; }, 5000);
+  };
+  // a picture that came with the link
+  function receive(sent) {
+    if (sent[0] === 'w') {
+      let words = ''; try { words = clean(decodeURIComponent(sent.slice(2))); } catch { return; } if (!words.trim()) return;
+      pick(Math.min(4, Math.max(0, +sent[1] || 0))); letters.value = words; write(); document.fonts.load('700 100px "JetBrains Mono"').then(() => { if (letters.value === words) write(); }); return;
+    }
+    const cells = sent[0] === 'p' && unpack(sent.slice(1), ACROSS * DOWN); if (!cells) return;
+    letters.value = ''; band = null; cells.forEach((c, i) => { pen.fillStyle = INK[c]; pen.fillRect(i % ACROSS * WIDE / ACROSS, (i / ACROSS | 0) * HIGH / DOWN, WIDE / ACROSS, HIGH / DOWN); }); done();
+  }
   new ResizeObserver(show).observe(paper);
-  return show;
+  return { show, receive, runs: () => !!band, tick(t) { if (!band) return; begun ??= t; at = (t - begun) * 52; move(); } };
 }

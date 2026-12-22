@@ -68,8 +68,8 @@ const CHAPTERS = [
     slide: ['Built', stage, 0.34], play: 26, view: { target: [0, 74, 0], w: 66, h: 214, az: 48, el: 8 }, bloom: 0.5, made: true,
     marks: [['64 piers', '60 ft long', [9, -14, 9], 1], ['Pad', '90 ft across, 10 ft deep', [12, -2, 6.5], 1]] },
   { id: 'draw', nav: 'Draw', title: 'Put your own picture on it',
-    text: 'Draw on the flat picture and it wraps around the ball. Each dot is a light, and it only knows the spot it sits on, so a thin line slips between them.',
-    basis: 'The count of 259 is published. Where each one sits is worked out.', draws: true,
+    text: 'Draw on the flat picture, or type a line and it runs round the ball. With 259 lights a letter is rough: watch the middle, one letter at a time.',
+    basis: 'The count of 259 is published. Where each one sits is worked out. A link holds the picture; nothing is stored.', draws: true,
     view: { target: [0, 150, 0], w: 44, h: 44, az: 60, el: 4 }, bloom: 0.42, marks: [] },
 ];
 // the spot on a ring around the light's axis that shows furthest from the point it is measured against, wherever the reader has turned to
@@ -92,7 +92,7 @@ const button = (parent, label, act) => { const b = document.createElement('butto
 const navs = CHAPTERS.map((c, i) => button('chapters', c.nav, () => open(i)));
 const shows = Object.entries(SHOWS).map(([k, s]) => [k, button('shows', s.name, () => { S.show = k; sync(); })]);
 const eras = [1978, 2011, 2026].map((e) => [e, button('eras', String(e), () => { S.era = e; sync(); })]);
-const redraw = pad($('pad'), tower.spots, () => { dirty = true; });
+const mine = pad($('pad'), tower.spots, () => { dirty = true; if (S.n >= 0 && C().draws) $('still').hidden = !mine.runs(); });
 $('still').onclick = () => { S.still = !S.still; sync(); };
 $('slide').oninput = () => { S.playing = false; S.values[C().id] = $('slide').value / 1000; sync(); };
 $('go').onclick = () => { S.playing = !S.playing; if (S.playing && S.values[C().id] >= 1) S.values[C().id] = 0; sync(); };
@@ -102,7 +102,7 @@ function sync() {
   const c = C(), v = S.values[c.id];
   put('title', c.title); put('text', typeof c.text === 'string' ? c.text : c.text[S.era]); put('basis', c.basis);
   navs.forEach((b, i) => (i === S.n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
-  $('shows').hidden = !c.shows; $('eras').hidden = !c.eras; $('pad').hidden = !c.draws; $('still').hidden = !!c.draws; if (c.draws) redraw(); $('scrub').hidden = !c.slide; $('go').hidden = !c.play;
+  $('shows').hidden = !c.shows; $('eras').hidden = !c.eras; $('pad').hidden = !c.draws; $('still').hidden = !!c.draws && !mine.runs(); if (c.draws) mine.show(); $('scrub').hidden = !c.slide; $('go').hidden = !c.play;
   shows.forEach(([k, b]) => b.setAttribute('aria-pressed', k === S.show)); eras.forEach(([k, b]) => b.setAttribute('aria-pressed', k === S.era));
   put('still', `${S.still ? 'Run' : 'Pause'}${W < 480 ? '' : ' lights'}`); $('still').setAttribute('aria-label', S.still ? 'Run the lights' : 'Pause the lights'); put('go', S.playing ? 'Pause' : 'Play');
   slider(); dirty = true;
@@ -120,7 +120,7 @@ function open(n, instantly = false) {
   const c = C(); S.playing = !!c.play && !calm.matches;
   if (c.draws) { before = S.show; S.show = 'own'; S.era = 2026; } else if (before) { S.show = before; before = null; }
   if (c.play && !calm.matches) S.values[c.id] = 0;
-  history.replaceState(null, '', `#${c.id}`);
+  if (!(instantly && location.hash.startsWith(`#${c.id}/`))) history.replaceState(null, '', `#${c.id}`);
   sync(); measure();
 }
 
@@ -213,12 +213,14 @@ function resize() {
 }
 function draw(dt = 0) {
   const c = C(), v = S.values, r = ride((c.id === 'lift' ? v.lift : 0.32) * RIDE.seconds);
+  if (c.draws) mine.tick(S.time);
   tower.eraFace(S.era);
   tower.pose({ near: !!c.close, wedge: c.id === 'inside' ? v.inside * 120 * RAD * clamp(travel * 1.4) : 0, apart: c.id === 'light' ? ease(v.light) * clamp(travel * 1.6 - 0.6) : 0, era: S.era, height: r.height, open: v.lift <= 0 || v.lift >= 1 ? 1 : 0, made: c.made ? v.built : null });
   const on = c.made ? clamp((v.built - 0.93) / 0.05) : 1;
   tower.lights({ show: S.show, era: S.era, t: S.time, level: on * (c.lamps ?? 1) });
-  tower.warm.forEach((p) => { p.intensity = p.userData.full * on * (c.draws ? 0.2 : 1); });
-  tower.floods.forEach((f) => { f.intensity = tower.FLOOD * (c.follow ? 0.35 : 0.55 + 0.45 * on); });
+  tower.warm.forEach((p) => { p.intensity = p.userData.full * on * (c.draws ? 0.04 : 1); });
+  tower.floods.forEach((f) => { f.intensity = tower.FLOOD * (c.draws ? 0.25 : c.follow ? 0.35 : 0.55 + 0.45 * on); });
+  tower.hush(c.draws ? clamp(travel * 1.5 - 0.5) : 0);
   aim();
   tower.light(now.target, now.dist, camera, c.close); tower.sky.position.copy(camera.position); tower.sky.visible = !c.close; renderer.shadowMap.needsUpdate = true;
   tower.halo.material.uniforms.scale.value = H * ratio / (2 * Math.tan(camera.fov * RAD / 2));
@@ -240,7 +242,9 @@ function loop(ms) {
 }
 addEventListener('resize', resize);
 new ResizeObserver(() => { measure(); dirty = true; }).observe($('panel'));
-addEventListener('hashchange', () => { const n = CHAPTERS.findIndex((c) => `#${c.id}` === location.hash); if (n >= 0) open(n); });
+// #chapter, or #draw/ and a picture that somebody sent
+const asked = () => { const [id, sent] = location.hash.slice(1).split('/'); if (sent && id === 'draw') mine.receive(sent); return CHAPTERS.findIndex((c) => c.id === id); };
+addEventListener('hashchange', () => { const n = asked(); if (n >= 0) open(n); });
 tower.warm.forEach((p) => { p.userData.full = p.intensity; });
-open(Math.max(0, CHAPTERS.findIndex((c) => `#${c.id}` === location.hash)), true); resize();
+open(Math.max(0, asked()), true); resize();
 requestAnimationFrame(loop);

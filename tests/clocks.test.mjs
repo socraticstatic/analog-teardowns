@@ -2,13 +2,13 @@
 // They are built pages: the kit that builds them is not in this repository, so these tests pin
 // the hand changes a rebuild would have to carry. The short names in a bundle are the minifier's and change with any
 // rebuild, so they are matched as any name, never by their letters.
-// live.html is written by hand, not built: clocks-live.test.mjs covers it.
+// live.html and nine.html are written by hand, not built: clocks-live.test.mjs covers them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const dir = new URL('../grandfather-clocks/', import.meta.url);
-const pages = readdirSync(dir).filter((f) => f.endsWith('.html') && f !== 'live.html').map((f) => [f, readFileSync(new URL(f, dir), 'utf8')]);
+const pages = readdirSync(dir).filter((f) => f.endsWith('.html') && !/^(live|nine)\.html$/.test(f)).map((f) => [f, readFileSync(new URL(f, dir), 'utf8')]);
 const front = readFileSync(new URL('index.html', dir), 'utf8');
 
 test('fifteen built pages', () => assert.equal(pages.length, 15));

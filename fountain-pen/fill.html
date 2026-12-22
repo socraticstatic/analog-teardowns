@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eight ways to fill a pen · The Fountain Pen</title>
+<meta name="description" content="Eight fountain pen fillers from 1884 to 1953, cut open at one scale and worked together by one slider.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Eight ways to fill a pen">
+<meta property="og:description" content="Eight fountain pen fillers from 1884 to 1953, cut open at one scale and worked together by one slider.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { font-family: var(--font-display); }
+  header { padding: 30px 0 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 32px; align-items: end; }
+  h1 { font-weight: 600; font-size: clamp(31px, 4vw, 54px); line-height: 1; letter-spacing: -.02em; }
+  h1 em { color: var(--oxblood); font-weight: 500; }
+  header p { font-size: 19px; line-height: 1.4; color: var(--ink-2); max-width: 56ch; margin-top: 8px; }
+  header a { color: var(--oxblood); text-underline-offset: 3px; font-size: 18px; }
+  #sheet { position: relative; }
+  #ink { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+  #fillers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 56px; }
+  #fillers li { border-top: 1px solid var(--hairline-strong); padding-top: 9px; }
+  .cap { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; line-height: 1.2; }
+  .cap b { font-size: 15px; font-weight: 700; letter-spacing: .1em; color: var(--oxblood); }
+  .cap i { font-size: 22px; font-weight: 600; }
+  .cap span { font-size: 18px; color: var(--ink-2); }
+  .cap a { color: inherit; text-decoration: none; } .cap a:hover, .cap a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  .pen { height: clamp(112px, calc((100vh - 430px) / 4), 128px); }
+  .off .pen::after { content: "This one did not load."; color: var(--ink-mute); font-style: italic; }
+  #work { position: sticky; bottom: 0; z-index: 2; background: #eae2d2; border-top: 1px solid var(--ink); padding: 12px 0 calc(14px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 24px; align-items: center; }
+  #go { font: 600 18px var(--font-display); color: var(--cream); background: var(--oxblood); border: 0; padding: 0 20px; min-height: 44px; min-width: 148px; cursor: pointer; }
+  #stroke { width: 100%; height: 44px; accent-color: var(--oxblood); margin: 0; }
+  .rule { font-size: 14px; letter-spacing: .08em; color: var(--ink-mute); text-align: right; } #scale { border-bottom: 1px solid var(--ink); border-inline: 1px solid var(--ink); height: 5px; margin-bottom: 3px; }
+  .basis { padding: 16px 0 34px; font-size: 17px; line-height: 1.45; color: var(--ink-2); max-width: 74ch; } .basis a { color: var(--oxblood); }
+  .plain #ink, .plain #work, .plain .pen { display: none; } .plain #fillers li { padding-bottom: 12px; }
+  @media (max-width: 760px) {
+    header { grid-template-columns: minmax(0, 1fr); padding: 18px 0 10px; } header p { font-size: 17.5px; }
+    #fillers { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+    #fillers li { padding-top: 6px; } .cap i { font-size: 19px; } .cap span { font-size: 16.5px; } .cap b { font-size: 13.5px; }
+    .pen { height: 70px; }
+    #work { grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding-top: 8px; } #go { min-width: 128px; padding: 0 12px; font-size: 17px; } .rule { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Eight ways to <em>fill</em> a pen</h1>
+      <p>One slider works all eight, cut open and drawn at one scale. Watch what each asks of the hand, and where the ink goes.</p>
+    </div>
+    <a href="./">All thirteen pens</a>
+  </header>
+  <main>
+    <div id="sheet">
+      <canvas id="ink" aria-hidden="true"></canvas>
+      <ol id="fillers">
+        <li data-pen="eyedropper"><div class="cap"><b>1884</b><i><a href="./#eyedropper">Eyedropper</a></i><span>Take the barrel off and drip it in.</span></div><div class="pen"></div></li>
+        <li data-pen="crescent"><div class="cap"><b>1901</b><i><a href="./#crescent">Crescent</a></i><span>Turn the ring, press the crescent.</span></div><div class="pen"></div></li>
+        <li data-pen="lever"><div class="cap"><b>1912</b><i><a href="./#lever">Lever</a></i><span>Lift the lever and let it down.</span></div><div class="pen"></div></li>
+        <li data-pen="button"><div class="cap"><b>c. 1913</b><i><a href="./#button">Button</a></i><span>Unscrew the cap, press the button.</span></div><div class="pen"></div></li>
+        <li data-pen="piston"><div class="cap"><b>1929</b><i><a href="./#piston">Piston</a></i><span>Turn the knob out, turn it back.</span></div><div class="pen"></div></li>
+        <li data-pen="vacumatic"><div class="cap"><b>1933</b><i><a href="./#vacumatic">Vacumatic</a></i><span>Pump six times.</span></div><div class="pen"></div></li>
+        <li data-pen="snorkel"><div class="cap"><b>1952</b><i><a href="./#snorkel">Snorkel</a></i><span>Draw the plunger out, push it home.</span></div><div class="pen"></div></li>
+        <li data-pen="cartridge"><div class="cap"><b>1953</b><i><a href="./#cartridge">Cartridge</a></i><span>Push a full one on.</span></div><div class="pen"></div></li>
+      </ol>
+    </div>
+    <div id="work">
+      <button type="button" id="go" aria-pressed="false"><span>Fill all eight</span></button>
+      <input type="range" id="stroke" min="0" max="1000" value="0" aria-label="The filling, from start to finish">
+      <div class="rule" aria-hidden="true"><div id="scale"></div>50 mm</div>
+    </div>
+    <p class="basis">All eight start and finish together so that they can be compared; by hand some take longer than others. Two pens of the thirteen are not here: the Parker 51 of 1941 fills with the Vacumatic’s pump, and what was new in the Capless of 1963 was its nib. The three before them are dipped.</p>
+  </main>
+</div>
+<script type="module" src="fill.js" onerror="document.documentElement.classList.add('plain')"></script>
+</body>
+</html>
