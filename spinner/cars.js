@@ -20,12 +20,12 @@ export async function build() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [P, ...bodies] = await Promise.all([load('models/parts.bin', 0.001), ...CARS.map((c) => loader.loadAsync(`bodies/${c}.glb`))]);
   const metal = (color, roughness, metalness, more) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: 0.9, ...more });
-  // Everything in this file was worked out to fit, not copied, so it stands bare, in plaster. The engine keeps two metals
-  // that are on record for a Volkswagen of the time: a magnesium case and cast iron cylinders. ../sources.html#spinner lists it all.
+  // Everything in this file was worked out to fit, not copied, so it stands bare, in plaster. ../sources.html#spinner lists it all.
+  const strip = (m) => { m.map = m.normalMap = m.emissiveMap = m.metalnessMap = m.roughnessMap = m.aoMap = null; m.vertexColors = false; m.color.set(PLASTER); m.emissive.set('#000'); m.roughness = 0.95; m.metalness = 0; m.envMapIntensity = 0.45; };
   const PLASTER = '#cfc4ae', bare = () => metal(PLASTER, 0.95, 0, { envMapIntensity: 0.45 });
   const M = {
     frame: bare(), steel: bare(), alu: bare(), cast: bare(), copper: bare(), carbon: bare(), rubber: bare(), shroud: bare(), ss: bare(), shell: bare(), pad: bare(), hide: bare(), web: bare(), cream: bare(), glow: bare(), amber: bare(), iron: bare(),
-    mag: metal('#a39c8c', 0.66, 0.45), barrel: metal('#4c4f54', 0.6, 0.7),
+    mag: bare(), barrel: bare(),
     live: metal('#e040fb', 0.4, 0.4, { emissive: '#e040fb', emissiveIntensity: 0.12 }),   // magenta marks the part that moves
   };
   const mesh = (name, material, parent, { at, mirror, scale } = {}) => {
@@ -36,7 +36,7 @@ export async function build() {
   };
   const twin = (m) => m;   // three.js flips the winding itself for a mirrored mesh
   const group = (parent, at) => { const g = new Group(); if (at) g.position.set(...at); parent.add(g); return g; };
-  const skins = [], cars = {};
+  const skins = [], cars = {}, KS = [0.92, 0.88, 0.53];
 
   CARS.forEach((id, n) => {
     const root = new Group(), G = {}, body = new Group(), gear = new Group(), seen = new Map();
@@ -52,16 +52,19 @@ export async function build() {
           if (id === '1982' && !m.transparent && (m.map || m.color.b > 0.3)) m.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= mix(vec3(1.), vec3(.8, .82, .37), smoothstep(.08, .2, diffuseColor.b - diffuseColor.g));'); };
           // The third car's shades come from photographs that could not be opened again, and nothing records the cabin of
           // the second: both stand bare. Glass, lamps and the redrawn screens keep theirs.
-          if (id === '2099' ? !/glass|lamp|lens|screens|keypad|tablet|line/.test(m.name) : /^k_(cockpit|interior|stick|tub)/.test(c.name) && /^(material|Palette)/.test(m.name)) { m.map = m.normalMap = m.emissiveMap = m.metalnessMap = m.roughnessMap = m.aoMap = null; m.vertexColors = false; m.color.set(PLASTER); m.emissive.set('#000'); m.roughness = 0.95; m.metalness = 0; m.envMapIntensity = 0.45; }
+          if (id === '2099' ? !/glass|lamp|lens|screens|keypad|tablet|line/.test(m.name) : /^k_(cockpit|interior|stick|tub)/.test(c.name) && /^(material|Palette)/.test(m.name)) strip(m);
+          // K's car wears the shade of the one in the Petersen museum, sampled from a photograph: door #4f4d3d, arm #63614c.
+          else if (id === 'k' && /^material/.test(m.name) && !m.transparent) m.color.setRGB(...KS);
           m.userData = { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite, side: m.side };
           if (m.transparent) o.castShadow = false;
         }
       });
     }
     // what is inside the cabin has materials of its own, so that it can stay solid while the body fades
+    // nothing opened in this check gives a color for the first car's cabin: only its glass, screens and lit buttons keep theirs
     const fittings = [], own = new Map();
     for (const k of Object.keys(G)) if (/^(cabin|interior|k_(cockpit|stick).*)$/.test(k) && !(id === '2099' && k === 'cabin')) G[k].traverse((o) => {
-      if (!o.isMesh) return; const m = o.material; if (!own.has(m)) { const c = m.clone(); c.userData = { ...m.userData }; own.set(m, c); fittings.push(c); } o.material = own.get(m);
+      if (!o.isMesh) return; const m = o.material; if (!own.has(m)) { const c = m.clone(); c.userData = { ...m.userData }; own.set(m, c); fittings.push(c); if (id === '1982' && c.emissive && !c.transparent && !(c.map?.image.width >= 1024) && c.emissive.r + c.emissive.g + c.emissive.b === 0) strip(c); } o.material = own.get(m);
     });
     cars[id] = { id, root, body, gear, G, materials: [...seen.keys()], fittings, pieces: [], apart: APART[id], home: new Map() };
     skins.push(...seen.keys());

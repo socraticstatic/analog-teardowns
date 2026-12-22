@@ -1,34 +1,38 @@
 // What each clock's colors and pieces rest on. A surface is colored only where a source gives it:
 //   seen   the shade is taken from a photograph that was opened and sampled
-//   named  a source names the material; its shade is not measured
+//   named  a source names the material and nothing gives its shade: it is listed, and drawn bare
+//   who    which reference gives the clock's maker and date, and what it says
 // Anything not listed here, and every piece whose shape was set out from the trade's practice, is drawn bare.
 const DELANEY = 'https://delaneyantiqueclocks.com/', ATR = 'https://www.etudesheraultaises.fr/wp-content/uploads/atr-2006-horloges5-art06-comtoise-revolution.pdf';
 export const BARE = '#d8ccb4';
 
 export const SOURCES = {
   amsterdam: {
+    who: ['met', 'Ahasuerus Fromanteel II, c. 1690–94'],
     refs: { met: ['The Metropolitan Museum of Art, 46.107a–h', 'https://www.metmuseum.org/art/collection/search/199759'] },
     colors: {
-      caseWood: ['named', 'met', 'Case', 'walnut veneer on oak'], caseHead: ['named', 'met', 'Hood', 'walnut veneer on oak; the crest is limewood'], caseDark: ['named', 'met', 'Moldings', 'walnut'], caseDoor: ['named', 'met', 'Door', 'rosewood veneer', '#5b2c20'],
+      caseWood: ['named', 'met', 'Case', 'walnut veneer on oak'], caseHead: ['named', 'met', 'Hood', 'walnut veneer on oak; the crest is limewood'], caseDark: ['named', 'met', 'Moldings', 'walnut'], caseDoor: ['named', 'met', 'Door', 'rosewood veneer'],
       gilt: ['named', 'met', 'Eagles, oval window, corners of the dial', 'gilded limewood; gilded brass'], dialBrass: ['named', 'met', 'Dial', 'gilded brass'], brassCast: ['named', 'met', 'Dial', 'gilded brass'], silver: ['named', 'met', 'Rings of the dial', 'silvered brass'],
       brass: ['named', 'met', 'Movement', 'brass'], ironBright: ['named', 'met', 'Movement', 'steel'],
     },
     out: ['The museum does not say what the bells, hands, weights and lines are made of.'],
   },
   london: {
+    who: ['bm', 'John Draper, London, about 1705'],
     refs: { bm: ['The British Museum, 1959,0202.1', 'https://www.britishmuseum.org/collection/object/H_1959-0202-1'] },
     colors: { walnut: ['named', 'bm', 'Case', 'walnut'], walnutFigured: ['named', 'bm', 'Door', 'walnut'], silver: ['named', 'bm', 'Rings of the dial', 'silvered'], dialSilver: ['named', 'bm', 'Chapter ring', 'silvered'], dateFace: ['named', 'bm', 'Date ring', 'silvered'] },
     out: ['The case is inlaid with scrolls, leaves and birds in darker woods. That inlay is not drawn yet.', 'The record names no metal in the movement. Its wheel counts are printed, and the wheels here turn at the rates they give.'],
   },
   harborough: {
+    who: ['bm', 'James Jordan, Market Harborough, 1725–35'],
     refs: { bm: ['The British Museum, 2010,8029.56', 'https://www.britishmuseum.org/collection/object/H_2010-8029-56'] },
     colors: { brass: ['named', 'bm', 'Plates, pillars and wheels', 'brass'], dialBrass: ['named', 'bm', 'Dial', 'brass'], brassCast: ['named', 'bm', 'Dial', 'brass'], gilt: ['named', 'bm', 'Corners of the dial', 'gilt brass'], silver: ['named', 'bm', 'Chapter ring', 'silvered'], ironBright: ['named', 'bm', 'Pinions and striking work', 'steel'], sheet: ['named', 'bm', 'Hand', 'steel'], lead: ['named', 'bm', 'Pendulum bob', 'lead'] },
     leave: true, out: ['The museum has the movement and dial. The oak case that stood here was taken from no real clock, so it is gone.', 'The driving weight and the date ring are missing from the clock.'],
   },
   bornholm: {
     refs: { ur: ['Urmagerne.dk, history of the Bornholm clock', 'https://www.urmagerne.dk/historie/bornholm.shtml'] },
-    colors: { brass: ['named', 'ur', 'Movement', 'brass, as Bornholm clocks of the time have'], dialDark: ['named', 'ur', 'Dial', 'iron, as above', '#4a4b4e'], pewter: ['named', 'ur', 'Chapter ring', 'tin, as above'] },
-    out: ['These cases were always painted. The colors of this one have to be checked against the museum’s photograph again, so it stands bare.'],
+    colors: { brass: ['named', 'ur', 'Movement', 'brass, as Bornholm clocks of the time have'], dialDark: ['named', 'ur', 'Dial', 'iron, as above'], pewter: ['named', 'ur', 'Chapter ring', 'tin, as above'] },
+    out: ['Peter Arboe’s birth in 1726 is confirmed. The clock’s date, 1745, and its standing as the oldest that survives come from Bornholms Museum’s record, which could not be opened again.', 'These cases were always painted. The colors of this one have to be checked against the museum’s photograph again, so it stands bare.'],
   },
   comtoise: {
     refs: { atr: ['L. Josien, Comtoise “Révolution”, Arts et Traditions Rurales, dossier 5, pp. 76–82', ATR] },
@@ -38,8 +42,9 @@ export const SOURCES = {
     },
     leave: true, out: ['No picture shows this clock’s case. The one that stood here came from another clock, so it is gone.', 'The hour hand is the restorer’s own, filed to match the minute hand.'],
   },
-  bergisch: { refs: {}, colors: {}, out: ['Drawn from Ian Fowler’s photographs of two clocks. They could not be opened again for this check, so nothing here is colored yet.'] },
+  bergisch: { refs: {}, colors: {}, out: ['Its date, 1790–1800, could not be checked again either.', 'Drawn from Ian Fowler’s photographs of two clocks. They could not be opened again for this check, so nothing here is colored yet.'] },
   roxbury: {
+    who: ['zz', 'Simon Willard, about 1795'],
     refs: { zz: ['Delaney Antique Clocks, ZZ-59', `${DELANEY}clocks/clock/simon-willard-labeled-joseph-russell-label-tall-case-clock-made-roxbury-massachusetts-zz-59`] },
     colors: {
       caseWood: ['seen', 'zz', 'Case', 'mahogany', '#8a3718'], caseDark: ['seen', 'zz', 'Moldings', 'mahogany', '#742a12'], caseHead: ['seen', 'zz', 'Hood', 'mahogany', '#82320f'], caseDoor: ['seen', 'zz', 'Door', 'mahogany', '#98421d'], caseInlay: ['seen', 'zz', 'Inlay', 'light lines, shaded petals', '#d08a4a'],
@@ -49,15 +54,17 @@ export const SOURCES = {
     out: ['The weights and the pendulum are not in the photographs.'],
   },
   connecticut: {
+    who: ['et', 'The case and dial: Eli Terry, Plymouth, 1800 to 1805'],
     refs: { et: ['Delaney Antique Clocks, 221002, Eli Terry', `${DELANEY}node/6975`], cw: ['Colonial Williamsburg, Luman Watson clock', 'https://emuseum.colonialwilliamsburg.org/objects/103528/tall-case-clock'] },
     colors: {
       caseWood: ['seen', 'et', 'Case', 'pine, stained to look like mahogany', '#6a3226'], caseDark: ['seen', 'et', 'Finials, door edge', 'the same, darker', '#4c2820'], caseHead: ['seen', 'et', 'Hood', 'the same', '#5a2c22'], caseDoor: ['seen', 'et', 'Door', 'the same', '#683025'],
       paint: ['seen', 'et', 'Dial', 'printed paper, now brown', '#ca7f50'], pine: ['seen', 'et', 'Dial board, seat board', 'bare wood', '#a5683c'], ink: ['seen', 'et', 'Figures', 'black', '#2a201c'], pewter: ['seen', 'et', 'Hands', 'pewter, gone dark', '#3f4043'],
       oak: ['seen', 'et', 'Plates', 'dark wood', '#5c2f20'], wood: ['seen', 'et', 'Wheels, drums', 'dark wood', '#4d3225'], gut: ['seen', 'et', 'Cords', 'straw', '#b9a67c'], castIron: ['named', 'et', 'Bell', 'cast iron'], brass: ['named', 'cw', 'Escape wheel', 'brass'], ironBright: ['named', 'cw', 'Pendulum rod', 'steel'],
     },
-    out: ['The clock has two finials and no winding holes. The third finial and the two holes that were here are gone.'],
+    out: ['Three clocks are drawn as one. The case and dial are Eli Terry’s; the movement follows a photograph of one by Seth Thomas of about 1812; its sizes are Colonial Williamsburg’s, from one by Luman Watson. So the page dates it c. 1800–15.', 'The clock has two finials and no winding holes. The third finial and the two holes that were here are gone.'],
   },
   mora: {
+    who: ['fb', 'Dated 1835 on its case'],
     refs: { fb: ['Mora clock dated 1835, photographed by FBQ, CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Moraklocka.jpg'], gn: ['Mora movement, front, photographed by G N Frykman', 'https://commons.wikimedia.org/wiki/File:Mora_clock_engine_front_view.jpg'] },
     colors: {
       caseWood: ['seen', 'fb', 'Case', 'painted red', '#a66a5b'], caseHead: ['seen', 'fb', 'Hood', 'painted red', '#916555'], caseDoor: ['seen', 'fb', 'Door', 'painted red', '#a56655'], caseRing: ['seen', 'fb', 'Ring round the dial', 'grey paint, worn', '#b3a588'], caseInlay: ['seen', 'fb', 'Scallops', 'pale combing in the paint', '#b67365'],
@@ -74,8 +81,8 @@ export function rests(id, kind, part, how) {
   const k = OTHER[id]?.[part] && kind !== 'ink' ? OTHER[id][part] : kind, row = SOURCES[id].colors[k];
   if (kind === 'glass') return { kind, grade: 'glass' };
   if (kind === 'ink') return { kind, grade: row?.[0] ?? 'figures', hex: row?.[4] };   // figures and hands stay dark, so that the time can be read
-  if (/^(hour-|minute-|seconds-)?hand$/.test(part) && !row) return { kind: 'ink', grade: 'figures' };
-  return how === 'practice' || !row ? { kind: k, grade: 'bare' } : { kind: k, grade: row[0], hex: row[4] };
+  if (/^(hour-|minute-|seconds-)?hand$/.test(part) && row?.[0] !== 'seen') return { kind: 'ink', grade: 'figures' };
+  return how === 'practice' || row?.[0] !== 'seen' ? { kind: k, grade: 'bare' } : { kind: k, grade: row[0], hex: row[4] };
 }
 
 // what the page says of a clock where the drawn page's own words no longer hold: the cover, and what the case rests on

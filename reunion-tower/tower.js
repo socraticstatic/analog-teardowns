@@ -1,6 +1,7 @@
 // Puts the tower together from the models: the building, three lifts, the ball's frame, 259 lights and one light in pieces.
 import * as THREE from 'three';
 import { INSET, LIFT, fixture } from './fixture.js';
+import { bridges, railings, shaft, webs } from './shafts.js';
 import { RoomEnvironment } from '../vendor/three-0.160/environments/RoomEnvironment.js';
 import { load } from './models.js';
 import { CENTRE, FLOOR_RADIUS, HEIGHT, LEVEL, RADIUS, RING, RISE, STEPS, lattice } from './lattice.js';
@@ -50,9 +51,10 @@ export async function build(renderer) {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt; uniform float glow; uniform vec3 cutColour; ${lit ? 'varying vec3 vNear;' : ''}
         float speck(vec2 p) { return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); }`)
         .replace('#include <color_fragment>', form ? `#include <color_fragment>
-          // the slip form rose four feet at a time; each lift dried a little differently
+          // the slip form rose four feet at a time. In the photograph about every third lift is pale: #dfd4be over #bcaf96
           float lift = vAt.y / 1.2192, seam = min(fract(lift), 1. - fract(lift)) * 1.2192, soft = fwidth(vAt.y) + .012;
-          diffuseColor.rgb *= mix(1., (.86 + .2 * speck(vec2(lift, 3.))) * mix(.62, 1., smoothstep(0., soft + .02, seam)), clamp(.22 / soft, 0., 1.));` : '#include <color_fragment>')
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.7379, .6584, .5149), 1. - smoothstep(.5 - fwidth(lift), .5 + fwidth(lift), abs(mod(lift, 3.) - .5)));
+          diffuseColor.rgb *= mix(1., mix(.86, 1., smoothstep(0., soft + .02, seam)), clamp(.1 / soft, 0., 1.));` : '#include <color_fragment>')
         .replace('#include <emissivemap_fragment>', lit ? '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vNear * glow;' : '#include <emissivemap_fragment>')
         .replace('#include <opaque_fragment>', clip ? '#include <opaque_fragment>\nif (!gl_FrontFacing) gl_FragColor.rgb = cutColour * .34;' : '#include <opaque_fragment>');
     };
@@ -63,15 +65,15 @@ export async function build(renderer) {
     color, opacity, transparent: true, depthWrite: false, roughness: 0.08, metalness: 0, envMapIntensity: env, emissive: '#ffb46a', emissiveIntensity: glowing,
     ...(clip ? { clippingPlanes: planes, clipIntersection: true } : {}),
   });
-  // Colour is kept for what a source names: concrete shafts, aluminium struts and discs, glass walls, stainless housings.
+  // Colour is kept for what a photograph shows: the concrete shafts, the struts and discs, the light's steel and glass.
   // Every piece that was worked out to fit stands bare, in plaster. ../sources.html#tower has the list.
   const PLASTER = '#cfc4ae', bare = (o) => solid(PLASTER, 0.95, 0, { env: 0.3, ...o });
   const M = {
-    ss: solid('#b9bdc0', 0.42, 0.8, { cut: '#7fa4b2' }), concrete: solid('#8d877e', 0.92, 0, { form: true }), slab: bare(), steel: bare(),
-    alu: solid('#aab2ba', 0.42, 0.8, { cut: '#7fa4b2' }), frame: solid('#7f8a96', 0.46, 0.7, { lit: true, cut: '#7fa4b2' }), roof: bare(),
-    ground: solid('#b0a48f', 0.95, 0, { clip: false }), window: glass('#8fb7c4', 0.13, { glowing: 0.1 }), wood: bare(),
+    ss: solid('#a0a193', 0.42, 0.8, { cut: '#7fa4b2' }), concrete: solid('#bcaf96', 0.92, 0, { form: true }), slab: bare(), steel: bare(),
+    alu: bare(), rail: solid('#dfe2ea', 0.6, 0.2), frame: solid('#dfe2ea', 0.46, 0.7, { lit: true, cut: '#7fa4b2' }), roof: bare(),
+    ground: bare({ clip: false }), window: glass('#d5dad9', 0.13, { glowing: 0.1 }), wood: bare(),
     car: bare({ clip: false }), inside: bare({ clip: false }), rope: bare({ clip: false }),
-    weight: bare({ clip: false }), carGlass: glass('#bfe6f2', 0.16, { clip: false }),
+    weight: bare({ clip: false }), carGlass: glass('#d5dad9', 0.16, { clip: false }),
   };
   const add = (parent, geometry, material, at, shadow = true) => {
     const mesh = Array.isArray(at) ? new THREE.InstancedMesh(geometry, material, at.length) : new THREE.Mesh(geometry, material);
@@ -90,10 +92,12 @@ export async function build(renderer) {
   const pad = add(below, T.pad, M.ground), pier = add(below, T.pier, M.ground, piers);
 
   // ---------- shafts and stair
-  const shafts = [add(building, T.core, M.concrete), ...third.map((a) => add(building, T.shaft, M.concrete, round(0, 0, a)))];
-  const storeys = many(52, (k) => third.map((a) => round(0, 1 + k * 3, a))).flat();
+  const side = shaft();
+  const shafts = [add(building, T.core, M.concrete), ...third.map((a) => add(building, side, M.concrete, round(0, 0, a)))];
+  const storeys = many(52, (k) => third.map((a) => round(0, 1 + k * 3, a, 1, 1, 1.13))).flat();
   const glazing = add(building, T.glazing, M.alu, storeys, false), panes = add(building, T.shaft_glass, M.window, storeys, false);
-  const ties = add(building, T.tie, M.slab, many(5, (k) => third.map((a) => round(0, 24 + k * 23, a))).flat());
+  const turns = third.map((a) => round(0, 0, a)), ties = new THREE.Group(); building.add(ties);
+  add(ties, webs(), M.concrete, turns); add(ties, bridges(), M.concrete, turns); add(ties, railings(), M.rail, turns, false);
   const treads = add(building, T.tread, M.steel, many(STEPS, (i) => round(0, LEVEL.lobby + (i + 1) * RISE / STEPS, i * TAU / 20)), false);
   const rails = [[665, 143, -Math.PI / 2], [665, -93.7, Math.PI / 2], [585, -118, 0], [745, -118, Math.PI]];
   const rail = add(building, T.rail, M.steel, many(31, (k) => third.flatMap((a) => rails.map(([x, y, t]) => round(0, 1 + k * 5, a).multiply(place(x / 100, 0, -y / 100, t))))).flat(), false);
@@ -127,7 +131,7 @@ export async function build(renderer) {
   const form = new THREE.Group(); building.add(form);
   const steel = new THREE.MeshStandardMaterial({ color: '#e040fb', roughness: 0.6, metalness: 0.2, emissive: '#e040fb', emissiveIntensity: 0.25 });
   add(form, new THREE.CylinderGeometry(3.4, 3.4, 1.22, 40, 1, true), steel);
-  third.forEach((a) => add(form, new THREE.BoxGeometry(2.8, 1.22, 3.9), steel, round(6.6, 0, a)));
+  third.forEach((a) => add(form, new THREE.CylinderGeometry(2.42, 2.42, 1.22, 40, 1, true), steel, round(6.9, 0, a)));
 
   // ---------- lifts
   const lifts = third.map((a, n) => {
@@ -210,7 +214,7 @@ export async function build(renderer) {
   const home = facing(focus, at[neighbours[focus][0][0]].clone().sub(at[focus]));
   const close = new THREE.Group(); close.applyMatrix4(home); ball.add(close);
   const plain = (c, r, m, env = 0.55) => solid(c, r, m, { clip: false, env });
-  const N = { ss: plain('#b9bdc0', 0.34, 0.9), alu: plain('#a7b0b8', 0.42, 0.85), bare: plain(PLASTER, 0.95, 0, 0.3) };
+  const N = { ss: plain('#a0a193', 0.34, 0.9), alu: plain('#dfe2ea', 0.42, 0.85), bare: plain(PLASTER, 0.95, 0, 0.3) };
   const lensGlow = () => new THREE.MeshStandardMaterial({ color: '#dfe8ec', roughness: 0.25, metalness: 0, emissive: '#fff', emissiveIntensity: 1, transparent: true, opacity: 0.86 });
   const parts = {}, piece = (name, geometry, material, list) => { const m = add(close, geometry, material, list); parts[name] = m; return m; };
   piece('housing', F.body, N.ss); piece('gland', L.gland, N.bare); piece('driver', inside(L.driver), N.bare); piece('carrier', inside(L.carrier), N.bare); piece('heat_sink', inside(L.heat_sink), N.bare);
@@ -305,7 +309,7 @@ export async function build(renderer) {
     if (made !== null) planes.forEach((q) => q.set(new Vector3(0, -1, 0), p >= 0.56 ? 400 : poured));
     below.visible = p > 0; pier.count = Math.round(piers.length * clamp(p / 0.05)); pad.visible = p > 0.055;
     plinth.visible = lobbyGlass.visible = p > 0.56;
-    shafts.forEach((s) => { s.visible = p > 0.09; }); ties.visible = p > 0.1; ties.count = many(5, (k) => k).filter((k) => 24 + k * 23 < poured - 1).length * 3;
+    shafts.forEach((s) => { s.visible = p > 0.09; }); ties.visible = p > 0.1;
     form.visible = made !== null && p > 0.1 && p < 0.56; form.position.y = poured - 0.2;
     treads.count = Math.round(STEPS * smooth(0.12, 0.6, p)); rail.count = 12 * Math.round(31 * smooth(0.5, 0.62, p));
     glazing.count = panes.count = Math.round(storeys.length * smooth(0.56, 0.66, p));

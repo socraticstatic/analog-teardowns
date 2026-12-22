@@ -3,8 +3,8 @@ import * as THREE from 'three';
 
 // place and year, the drawn page's name; oldest first
 export const CLOCKS = {
-  amsterdam: ['Amsterdam, c. 1690', 'dutch'], london: ['London, c. 1705', 'clock'], harborough: ['Market Harborough, c. 1730', 'thirty'], bornholm: ['Bornholm, 1745', 'bornholm'], comtoise: ['Franche-Comté, c. 1790', 'comtoise'],
-  bergisch: ['Bergisches Land, c. 1795', 'german'], roxbury: ['Roxbury, c. 1795', 'willard'], connecticut: ['Connecticut, c. 1810', 'wooden'], mora: ['Mora, 1835', 'mora'],
+  amsterdam: ['Amsterdam, c. 1690–94', 'dutch'], london: ['London, c. 1705', 'clock'], harborough: ['Market Harborough, 1725–35', 'thirty'], bornholm: ['Bornholm, 1745', 'bornholm'], comtoise: ['Franche-Comté, 1789–95', 'comtoise'],
+  bergisch: ['Bergisches Land, 1790–1800', 'german'], roxbury: ['Roxbury, c. 1795', 'willard'], connecticut: ['Connecticut, c. 1800–15', 'wooden'], mora: ['Mora, 1835', 'mora'],
 };
 
 export function light(renderer) {

@@ -37,14 +37,14 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStar
 const CHAPTERS = [
   { id: 'tower', nav: 'Tower', title: '561 feet, and one picture wrapped around the top',
     text: 'Every show is a picture laid over the ball. Each of the 259 lights takes the colour at the spot where it sits.',
-    basis: 'The height and the count are published. The four shows are illustrations.', shows: true, eras: true,
+    basis: 'The height and the count are published. The shafts, their banding and the walls between them follow a daylight photograph, which stops 45 m up. The four shows are illustrations.', shows: true, eras: true,
     view: { target: [0, 87, 0], w: 62, h: 186, az: 60, el: 5 }, bloom: 0.55,
     marks: [['561 ft', 'top of the ball', [0, HEIGHT, 0]], ['118 ft across', '259 lights', [0, 159, 17], 1], ['470 ft', 'GeO-Deck', [0, LEVEL.deck, 12]], ['837 steps', 'in the middle shaft', [-3, 60, 0], 1], ['Three lifts', 'glass on the outer wall', [7.9, 80, 0]]] },
   { id: 'inside', nav: 'Inside', title: 'Three floors in a cage they never touch',
     text: 'The floors hang off four concrete shafts. The ball is a separate frame around them, open at the foot where the shafts come in.',
     basis: 'The floor heights of the deck and restaurant are published. The middle floor, the beams and the walls are worked out.',
     slide: ['Cut open', (v) => `${Math.round(v * 120)} degrees`, 1], view: { target: [0, 150.5, 0], w: 41, h: 45, az: 62, el: 12 }, bloom: 0.3, reach: 90, hug: true,
-    marks: [['Restaurant', '502 ft 11 in', [-9, LEVEL.restaurant + 1, -11.5], 1], ['Middle floor', 'about 486 ft', [-9, LEVEL.middle + 1, -10.5]], ['GeO-Deck', '470 ft', [11.2, LEVEL.deck + 1, 1.4], 1], ['Lift machine', 'above the roof slab', [6.6, 160, 0]], ['Stair', 'ends at the deck', [0.6, 141, 0.6]], ['Ball', 'aluminium struts, 18 m radius', [13.4, 164.9, 0.5]]] },
+    marks: [['Restaurant', '502 ft 11 in', [-9, LEVEL.restaurant + 1, -11.5], 1], ['Middle floor', 'worked out', [-9, LEVEL.middle + 1, -10.5]], ['GeO-Deck', '470 ft', [11.2, LEVEL.deck + 1, 1.4], 1], ['Lift machine', 'worked out', [6.6, 160, 0]], ['Stair', 'worked out', [0.6, 141, 0.6]], ['Ball', 'aluminium struts, 18 m radius', [13.4, 164.9, 0.5]]] },
   { id: 'lift', nav: 'Lift', title: 'A minute, facing out',
     text: 'The car climbs with its glass to the city while a counterweight comes down beside it. The motor only lifts the difference.',
     basis: '20 people a car is published. The ride is given as 60 seconds in one place and 68 in another. The car, the ropes and the motor are worked out, so they stand bare.',
@@ -54,14 +54,14 @@ const CHAPTERS = [
     text: 'Each strut end is flattened and bolted between two plates. The light stands on the outer plate, and its cable comes up through both.',
     basis: 'The steel and the 16 inches are published. The light’s shape is drawn from two photographs of a real one. The joint behind it is worked out.', shows: true, eras: true,
     view: { target: lampAt.clone().addScaledVector(lampOut, 0.02).toArray(), w: 1.15, h: 1.1, az: lampAz + 26, el: lampEl + 16 }, bloom: 0.28, close: true,
-    marks: [['Strut', 'aluminium tube', () => point(0.36, 0, 0.02), 1], ['Housing', 'about 16 in', () => point(-0.1, -0.13, 0.12), 1], ['Glass', '3/4 in thick', () => point(-0.05, 0.07, 0.3)], ['Joint plates', 'clamp the strut ends', () => outermost(0.216, -0.03, 0.12)]] },
+    marks: [['Strut', 'aluminium tube', () => point(0.36, 0, 0.02), 1], ['Housing', 'about 16 in', () => point(-0.1, -0.13, 0.12), 1], ['Glass', '3/4 in thick', () => point(-0.05, 0.07, 0.3)], ['Joint plates', 'worked out', () => outermost(0.216, -0.03, 0.12)]] },
   { id: 'light', nav: 'Light', title: 'One light, three generations',
     text: { 1978: 'A 130 watt bulb. On or off, in one colour.', 2011: 'One light in red, green and blue, on less than a fifth of the power. White had to be mixed from all three.', 2026: 'A brighter centre with its own white, and 32 smaller lights in a ring around it.' },
     basis: 'The 130 watts, the saving and the count of 32 are published. The housing and dome are drawn from photographs of one light. The glass is frosted; it is drawn clear to show what is behind it, which is worked out and stands bare.', shows: true, eras: true,
     slide: ['Taken apart', (v) => `${Math.round(v * 100)}%`, 1], view: { target: lampAt.clone().addScaledVector(lampOut, 0.36).toArray(), w: 1.22, h: 0.95, tall: [0.8, 1.32], az: lampAz + 66, el: lampEl + 16 }, bloom: 0.22, close: true, rows: true,
-    marks: [['Housing', '', () => part('housing', -0.12, -0.11, 0.11), 1], ['Driver', '', () => part('driver', 0.03, 0.02, 0.11, [2011, 2026])], ['Carrier plate', '', () => part('carrier', 0.1, 0.07, 0.133, [2011, 2026])], ['Heat sink', '', () => part('heat_sink', 0.05, -0.04, 0.12, [2026])],
+    marks: [['Housing', '', () => part('housing', -0.12, -0.11, 0.11), 1], ['Driver', 'worked out', () => part('driver', 0.03, 0.02, 0.11, [2011, 2026])], ['Carrier plate', 'worked out', () => part('carrier', 0.1, 0.07, 0.133, [2011, 2026])], ['Heat sink', 'worked out', () => part('heat_sink', 0.05, -0.04, 0.12, [2026])],
       ['32 lights', '', () => (S.era === 2026 ? outermost(0.109, 0.155 + APART.pixels * S.values.light, 0.155 + APART.pixels * S.values.light) : null), 1], ['Centre light', 'with white', () => part('optic', 0.02, -0.05, 0.16, [2026]), 1], ['Light', 'red, green and blue', () => part('light_2011', 0.06, 0.05, 0.16, [2011]), 1],
-      ['Lamp holder', '', () => part('socket_1978', 0.03, 0, 0.082, [1978])], ['Bulb', '130 W', () => part('bulb_1978', 0.02, 0.02, 0.15, [1978]), 1], ['Gasket', '', () => part('gasket', 0.1, -0.1, 0.143)], ['Glass', '3/4 in', () => part('glass', 0.05, 0.07, 0.3), 1], ['Flange', 'twelve bolts', () => part('clamp', 0.13, -0.13, 0.16)]] },
+      ['Lamp holder', 'worked out', () => part('socket_1978', 0.03, 0, 0.082, [1978])], ['Bulb', '130 W', () => part('bulb_1978', 0.02, 0.02, 0.15, [1978]), 1], ['Gasket', 'worked out', () => part('gasket', 0.1, -0.1, 0.143)], ['Glass', '3/4 in', () => part('glass', 0.05, 0.07, 0.3), 1], ['Flange', 'twelve bolts', () => part('clamp', 0.13, -0.13, 0.16)]] },
   { id: 'built', nav: 'Built', title: 'Poured a foot an hour',
     text: 'The shafts rose in 68 days inside a form four feet tall that never stopped climbing. The ball closed around them afterwards.',
     basis: 'The pad, 64 piers and the pour are published. How the piers are laid out, and the order after the pour, are worked out.',
@@ -201,7 +201,7 @@ function names(dt) {
 }
 function riding() {
   const l = tower.lifts[0], y = l.car.position.y, w = l.weight.position.y;
-  return [['Car', '20 people', [7.4, y + 1.9, -0.9], 1], ['Glass wall', 'the city side', [7.6, y - 1.2, 1.2]], ...(Math.abs(w - y) < 4 ? [['Counterweight', 'going the other way', [7, w + 1.4, 1.2], 1]] : [])];
+  return [['Car', '20 people', [7.4, y + 1.9, -0.9], 1], ['Glass wall', 'the city side', [7.6, y - 1.2, 1.2]], ...(Math.abs(w - y) < 4 ? [['Counterweight', 'worked out', [7, w + 1.4, 1.2], 1]] : [])];
 }
 
 // ---------- drawing

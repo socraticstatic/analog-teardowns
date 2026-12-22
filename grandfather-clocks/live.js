@@ -44,7 +44,7 @@ const VIEWS = [
   { id: 'apart', nav: 'Apart', title: () => 'Taken apart, in order', text: (d) => d.text.note.replace(/\s+/g, ' '), basis: () => `The order is the one on the ink page, where each step is explained: <a href="${CLOCKS[S.clock.id][1]}-teardown.html">see it drawn</a>.`,
     slide: ['Step', (v) => { const n = stepAt(S.clock, v), all = S.clock.data.steps; return v < 0.02 ? 'whole' : all[n]; }, 1], az: 52, el: 13, gone: ['case'], spread: true, frame: ['dial', 'going', 'strike', 'frame', 'front', 'esc', 'motion', 'hands', 'seat'], room: 1.04, name: /dial plate|^dial$|back plate|^bell$|hour bell|escape wheel|minute hand|countwheel|count wheel|great wheel|cage|front bar|rear bar|pallets/i },
   { id: 'sources', nav: 'Sources', title: () => 'What the color rests on', list: true,
-    text: () => 'A piece has color only where a source gives it. The rest stays bare, in plaster.', basis: (d) => { const all = Object.values(d.parts), n = all.filter((p) => p[2] === 'practice').length; return `${all.length - n} of ${all.length} kinds of piece are drawn from a photograph, a drawing or a record. The other ${n} are set out from the trade’s practice, and are always bare.`; },
+    text: () => 'A piece has color only where its shade was taken from a photograph. Everything else stays bare, in plaster.', basis: (d) => { const all = Object.values(d.parts), n = all.filter((p) => p[2] === 'practice').length; return `${all.length - n} of ${all.length} kinds of piece are drawn from a photograph, a drawing or a record. The other ${n} are set out from the trade’s practice, and are always bare.`; },
     slide: ['', () => '', 0], az: 24, el: 7, room: 1.08, name: /^$/ },
 ];
 const S = { n: -1, clock: null, playing: false, swings: 0, train: 0, set: 0, still: calm.matches, values: Object.fromEntries(VIEWS.map((v) => [v.id, v.slide[2]])) };
@@ -87,7 +87,7 @@ function open(n, instantly = false) {
 }
 // every color on the clock: the shade, what wears it, what it is made of, and who says so
 function ledger(id) {
-  const { refs, colors, out } = SOURCES[id], how = { seen: 'Shade from the photograph', named: 'Material named, shade not measured' }, box = $('list'), rows = Object.entries(colors).map(([kind, [grade, ref, covers, material, hex]]) => `<li><i style="background:${hex ?? KIND[kind].color}"></i><span><b>${covers}</b>: ${material}. <a href="${refs[ref][1]}" target="_blank" rel="noopener">${how[grade]}</a></span></li>`);
+  const { refs, colors, out } = SOURCES[id], how = { seen: 'Shade from the photograph', named: 'Material named, shade not known, so left bare' }, box = $('list'), rows = Object.entries(colors).map(([kind, [grade, ref, covers, material, hex]]) => `<li><i style="background:${grade === 'seen' ? hex : BARE}"></i><span><b>${covers}</b>: ${material}. <a href="${refs[ref][1]}" target="_blank" rel="noopener">${how[grade]}</a></span></li>`);
   box.innerHTML = `<ul>${rows.join('')}<li><i style="background:${BARE}"></i><span><b>Bare plaster</b>: ${rows.length ? 'no source gives a color' : 'the whole clock, for now'}</span></li></ul>${out.map((t) => `<p>${t}</p>`).join('')}${Object.values(refs).map(([t, url]) => `<p><a href="${url}" target="_blank" rel="noopener">${t}</a></p>`).join('')}`;
   box.dataset.of = id; box.scrollTop = 0;
 }
@@ -178,14 +178,14 @@ function names(dt) {
     if (!v.name.test(b.name) || /washer|pin$|screw|spring|collet|stud|gathering/i.test(b.name) || seen.has(b.name) || fade[b.group] || (v.frame && !v.frame.includes(b.group)) || list.length >= (small ? 4 : 8)) continue;
     p.copy(b.spot); if (v.spread) p.addScaledVector(b.away, 1); p.project(camera); if (p.z > 1) continue;
     const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H, s = marks.slack(key(b)); if (sx < frame.left - s || sx > W + s || sy < frame.top - s || sy > H - frame.bottom + s) continue;
-    seen.add(b.name); list.push({ key: key(b), name: b.name[0].toUpperCase() + b.name.slice(1), note: '', x: sx, y: sy });
+    seen.add(b.name); list.push({ key: key(b), name: b.name[0].toUpperCase() + b.name.slice(1), note: S.clock.data.parts[b.part]?.[2] === 'practice' ? 'worked out' : '', x: sx, y: sy });
   }
   // names stand clear of the clock where there is room for them
   let wall = [W, 0]; if (list.length && !small) for (const b of S.clock.bodies) if (!fade[b.group] && b.node.visible && (!v.frame || v.frame.includes(b.group))) for (let i = 0; i < 8; i++) {
     p.set(i & 1 ? b.box.max.x : b.box.min.x, i & 2 ? b.box.max.y : b.box.min.y, i & 4 ? b.box.max.z : b.box.min.z); if (v.spread) p.add(b.away); p.project(camera); const sx = (p.x + 1) / 2 * W; wall = [Math.min(wall[0], sx), Math.max(wall[1], sx)];
   }
   const out = small ? 26 : 70, reach = (side, col) => (side < 0 ? Math.min(wall[0] - 14, Math.min(...col.map((m) => m.x)) - out) : Math.max(wall[1] > 0 ? wall[1] + 14 : 0, Math.max(...col.map((m) => m.x)) + out));
-  const lay = (ms) => columns(ms, { left: frame.left - 10, right: W, foot: H - frame.bottom - 18, reach, line: () => (small ? 23 : 28), wide: (m) => m.name.length * (small ? 6.6 : 7.4) + 14 });
+  const lay = (ms) => columns(ms, { left: frame.left - 10, right: W, foot: H - frame.bottom - 18, reach, line: (m) => (small ? 23 : 28) + (m.note ? 15 : 0), wide: (m) => Math.max(m.name.length, m.note.length) * (small ? 6.6 : 7.4) + 14 });
   alive = marks.step(dt, list, { mid: frame.left + (W - frame.left) / 2, width: W - frame.left, lay, now: calm.matches, ratio });
 }
 

@@ -32,7 +32,7 @@ const GRAIN = `
 
 function make(spec, map, clip) {
   const m = new THREE.MeshStandardMaterial({ color: spec.color, roughness: spec.rough, metalness: spec.metal, map: map ?? null, side: THREE.DoubleSide, transparent: !!spec.clear, opacity: spec.clear ?? 1, depthWrite: !spec.clear });
-  m.envMapIntensity = spec.metal ? 1 : 0.55; if (!spec.metal && spec.color !== '#f7f3e8') m.color.multiplyScalar(spec.pale || spec.seen ? 1 : 0.8);
+  m.envMapIntensity = spec.metal ? 1 : spec.pale ? 0.36 : 0.55; if (!spec.metal && spec.color !== '#f7f3e8') m.color.multiplyScalar(spec.pale || spec.seen ? 1 : 0.8);
   m.userData = { clear: spec.clear ?? 1 }; if (spec.seen) { m.toneMapped = false; if (!spec.metal) m.envMapIntensity = 0.3; }   // a sampled shade is shown as sampled
   if (clip) { m.clippingPlanes = [clip]; m.clipShadows = true; m.shadowSide = THREE.DoubleSide; }
   if (spec.grain || clip) {
@@ -64,8 +64,8 @@ export async function read(id) {
   for (const i of data.hidden) nodes[i].visible = false;
   // a piece keeps materials of its own group, so that a group can fade while the rest stays solid
   const material = (named, group, layer, part = '') => {
-    const r = rests(id, named, part, data.parts[part]?.[2]), bare = r.grade === 'bare', key = `${bare ? 'bare' : r.kind}|${group}`;
-    if (!made.has(key)) { const spec = KIND[r.kind] ?? KIND.iron; made.set(key, make(bare ? PLASTER : r.hex ? { ...spec, color: drawn?.on === named ? '#ffffff' : r.hex, seen: 1 } : spec, bare ? null : art[named], isCase(layer) ? clip : null)); }
+    const r = rests(id, named, part, data.parts[part]?.[2]), bare = r.grade === 'bare', key = `${bare ? (art[named] ? `bare ${named}` : 'bare') : r.kind}|${group}`;
+    if (!made.has(key)) { const spec = KIND[r.kind] ?? KIND.iron; made.set(key, make(bare ? PLASTER : r.hex ? { ...spec, color: drawn?.on === named ? '#ffffff' : r.hex, seen: 1 } : spec, art[named] ?? null, isCase(layer) ? clip : null)); }
     return made.get(key);
   };
   const bodiesOf = (part) => data.bodies.filter((b) => b[1] === part).map((b) => nodes[b[0]]);
@@ -117,8 +117,8 @@ export async function read(id) {
   if (drawn) {
     const was = shown({ root, nodes, data, period: data.period });
     for (const [which, turn] of [['hour', was.hour / 12], ['minute', was.minute]]) {
-      const node = bodiesOf(`${which}-hand`)[0], z = new Box3().setFromObject(node).min.z, r = rests(id, id === 'connecticut' ? 'pewter' : id === 'comtoise' ? 'brass' : 'sheet', '', 'photo');
-      const { made: h, material: m } = hand(id, which, { ...KIND[r.kind], color: r.hex }, turn, z); node.traverse((o) => { if (o.isMesh) { o.visible = false; o.userData.old = true; } }); made.set(`${which}|hands`, m); root.add(h); h.scale.setScalar(1 / SCALE); h.position.divideScalar(SCALE); root.updateMatrixWorld(true); node.attach(h);
+      const node = bodiesOf(`${which}-hand`)[0], z = new Box3().setFromObject(node).min.z, r = rests(id, id === 'connecticut' ? 'pewter' : id === 'comtoise' ? 'brass' : 'sheet', `${which}-hand`, 'photo');
+      const { made: h, material: m } = hand(id, which, { ...KIND[r.kind], color: r.hex ?? KIND[r.kind].color }, turn, z); let turns = node; node.traverse((o) => { if (o.isMesh) { o.visible = false; o.userData.old = true; turns = o.parent; } }); made.set(`${which}|hands`, m); root.add(h); h.scale.setScalar(1 / SCALE); h.position.divideScalar(SCALE); root.updateMatrixWorld(true); turns.attach(h);
     }
   }
   const rest = nodes.map((o) => o && { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() });
