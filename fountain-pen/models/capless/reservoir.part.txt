@@ -1,0 +1,9 @@
+partdown 2
+part "Ink reservoir" {
+  material "Polyethylene" (density: 0.00093 g/mm3)
+  color "#a9c4dc"
+  made by mold
+  sketch profile on xz { wall = path([49.6, 2.85], line([49.6, 3.32]), line([56.1, 3.32]), line([56.1, 4]), line([103, 4]), line([104, 3.4]), line([104, 0]), line([103.3, 0]), line([103.3, 3.3]), line([102.8, 3.5]), line([57, 3.5]), line([56.4, 2.85])) }
+  body = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

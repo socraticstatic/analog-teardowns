@@ -1,0 +1,9 @@
+partdown 2
+part "Plunger knob" {
+  material "Polystyrene" (density: 0.00105 g/mm3)
+  color "#7a2f35"
+  made by mold
+  sketch profile on xz { wall = path([100.2, 4.05], line([100.2, 5.12]), spline([[108, 4.75], [116, 3.95], [121, 3.2]]), spline([[123.2, 2.5], [124, 1.4]]), line([124, 0]), line([110.4, 0]), line([110.4, 1.08]), line([104.55, 1.08]), line([104.55, 4.05])) }
+  body = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

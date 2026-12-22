@@ -1,0 +1,9 @@
+partdown 2
+part "Spring" {
+  material "Spring steel" (density: 0.00785 g/mm3)
+  color "#8d949b"
+  made by bend
+  sketch wire on xz { round_wire = circle(d: 0.55, center: [104.6, 3.0]) }
+  coil = sweep(wire, along: helix(pitch: 2.75, turns: 10, about: x))
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

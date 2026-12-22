@@ -1,0 +1,10 @@
+partdown 2
+part "Clutch ring" {
+  material "Stainless steel" (density: 0.0079 g/mm3)
+  color "#9aa0a6"
+  made by turn
+  // The cap clips over this
+  sketch profile on xz { wall = path([44.05, 5.02], line([44.05, 5.85]), line([44.4, 6.05]), line([45.4, 6.05]), line([45.75, 5.9]), line([45.75, 5.02])) }
+  body = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

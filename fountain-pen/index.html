@@ -43,7 +43,10 @@
   .pt-lab { position: absolute; left: 0; top: 0; white-space: nowrap; font-family: var(--font-display); }
   .pt-lab { font-style: italic; font-size: 18px; line-height: 1.1; padding: 2px 5px; color: var(--ink); opacity: 0; transition: opacity .25s; }
   /* a paper halo, as a map sets names over hatching: unseen on bare paper, it keeps a label legible where it falls on a shadow */
-  .pt-lab { text-shadow: 0 0 1px var(--paper), 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper); }
+  .pt-lab { text-shadow: 0 0 1px #eae2d2, 0 0 2px #eae2d2, 0 0 3px #eae2d2; }
+  /* a patch of clean paper under each name, soft at the edge, where it falls on the hatched shadow.
+     The colour is --paper with the page's grain over it, averaged */
+  .pt-lab::before { content: ''; position: absolute; inset: 3px 2px; z-index: -1; background: #eae2d2; filter: blur(3px); }
   .pt-lab.hot { color: var(--oxblood); font-weight: 600; }
   #pt-scale { position: absolute; right: 0; bottom: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; pointer-events: none; font-family: var(--font-display); font-size: 13.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-mute); font-variant-numeric: lining-nums; }
   #pt-scale svg { display: block; max-width: none; overflow: visible; }
@@ -280,8 +283,8 @@
     <div>
       <h2 class="only-en">What is drawn and what is not</h2>
       <h2 class="only-ja" lang="ja">描いたもの、描いていないもの</h2>
-      <p class="only-en">All thirteen share one scale, and the rule beneath each pen is 100 mm. Proportions are typical for each type, not measured from particular specimens. The mechanisms are schematic: walls are drawn without thickness, and a sac or a diaphragm is shown as the idea of the part. The piston filler of 1929 is the exception. Its nine parts are solid models with walls and working threads, set out from the published sizes of the first Pelikan and its patent. Bore, walls and thread sizes are worked out from those, not measured. The hatching follows the turned surface the way an engraver would cut it, and it follows the light as the pen turns.</p>
-      <p class="only-ja" lang="ja">十三本はすべて同じ縮尺で、各ペンの下の定規は100ミリである。プロポーションは各形式の典型であり、特定の個体を実測したものではない。機構は模式図で、壁には厚みを描かず、サックもダイヤフラムも、部品の考え方として示している。例外は1929年のピストン式である。九つの部品は、壁の厚みと噛み合うねじを備えた立体モデルで、最初のペリカンの公表寸法と特許をもとに起こした。内径、肉厚、ねじの寸法はそこから割り出したもので、実測ではない。ハッチングは彫版師が刻むように旋削面に沿い、ペンを回せば光に従う。</p>
+      <p class="only-en">All thirteen share one scale, and the rule beneath each pen is 100 mm. The ten reservoir pens are solid models, part by part, with walls, threads and mechanisms that move as the originals did. They are set out from published sizes, patents and the makers’ repair manuals. What those do not give, such as bores, walls, threads and springs, is worked out to fit, not measured. The three ancestors are typical shapes, not particular specimens. The hatching follows the turned surface the way an engraver would cut it, and it follows the light as the pen turns.</p>
+      <p class="only-ja" lang="ja">十三本はすべて同じ縮尺で、各ペンの下の定規は100ミリである。インクを蓄える十本は、部品ごとに起こした立体モデルで、壁の厚みとねじを備え、機構は実物と同じように動く。寸法は、公表された値、特許、メーカーの修理マニュアルによる。そこにない内径、肉厚、ねじ、ばねなどは、噛み合うように割り出したもので、実測ではない。先祖にあたる三本は典型的な形であり、特定の個体ではない。ハッチングは彫版師が刻むように旋削面に沿い、ペンを回せば光に従う。</p>
     </div>
   </div>
 

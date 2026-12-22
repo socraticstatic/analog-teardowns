@@ -1,0 +1,16 @@
+partdown 2
+part "Triumph nib" {
+  material "14 ct gold" (density: 0.0135 g/mm3)
+  color "#d9b04a"
+  made by stamp then form then grind
+  // Wrapped right round into a cone. The point turns up a little
+  sketch sheet on xz { wall = path([-0.5, 0.95], line([-0.5, 1.25]), spline([[4, 2.25], [9, 3.2], [15, 3.95]]), line([15, 3.6]), spline([[9, 2.88], [4, 1.93], [-0.5, 0.95]])) }
+  cone_form = revolve(sheet, axis: x)
+  sketch side_cut on xz { below = path([-2, 1.0], line([0, 0.98]), spline([[4, 0.4], [8, -1.4], [11, -4.6]]), line([11, -7]), line([-2, -7])) }
+  open_point = cut(side_cut)
+  sketch plan on xy(6) { leaf = path([0, 0.3], spline([[3, 1.0], [7, 2.6], [10, 4.4]]), line([16, 4.4]), line([16, -4.4]), line([10, -4.4]), spline([[7, -2.6], [3, -1.0], [0, -0.3]])) }
+  trimmed = cut(plan, depth: 14, outside: true)
+  sketch vent on xy(6) { opening = rect(9, 0.12, center: [4.4, 0]) + circle(d: 1.2, center: [9, 0]) }
+  slit_and_vent = cut(vent, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

@@ -1,0 +1,13 @@
+partdown 2
+part "Plunger tube" {
+  material "Stainless steel" (density: 0.0079 g/mm3)
+  color "#b84a3a"
+  made by form then drill
+  // Pulled out and pushed home, it is a pump for air
+  sketch profile on xz { wall = path([50, 3.62], line([50, 4]), line([104.5, 4]), line([104.5, 1.1]), line([100.6, 1.1]), line([100.6, 3.62])) }
+  body = revolve(profile, axis: x)
+  // At the end of the stroke this hole passes the O-ring and lets the pressure go
+  sketch port_plan on xy(6) { port = circle(d: 1.1, center: [94.6, 0]) }
+  port = cut(port_plan, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

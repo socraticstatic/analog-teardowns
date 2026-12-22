@@ -1,0 +1,9 @@
+partdown 2
+part "Breather tube" {
+  material "Celluloid" (density: 0.00138 g/mm3)
+  color "#c9c2a8"
+  made by form
+  sketch profile on xz { wall = path([26, 0.55], line([26, 0.83]), line([76.4, 0.83]), line([76.4, 0.55])) }
+  body = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Barrel" {
+  material "Hard rubber" (density: 0.0012 g/mm3)
+  color "#3a3634"
+  made by turn then mill
+  sketch profile on xz { wall = path([35, 4.35], line([35, 5.05]), line([45, 5.3]), line([108, 5.3]), spline([[115, 4.8], [121, 3.7], [124, 2.4]]), line([124, 0]), line([118, 0]), line([110, 3.4]), line([109, 4.35])) }
+  body = revolve(profile, axis: x)
+  // The crescent stands through this slot
+  sketch slot_plan on xy(8) { opening = slot(from: [59.6, 0], to: [86.4, 0], width: 1.9) }
+  crescent_slot = cut(slot_plan, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

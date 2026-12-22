@@ -4,10 +4,10 @@
 // an engraver's ring hatching that follows the light as the pen turns. The copy
 // (years, names, notes, both languages) lives in the page's <ol id="pt-plates">;
 // this file holds only geometry and behaviour, keyed by each item's data-pen.
-// Units are millimetres. Proportions are typical for each type, not measured
-// from particular specimens, and the mechanisms are schematic. The piston filler
-// is the exception: its nine parts are solids from a CAD model (models/piston-1929.bin),
-// with walls, working threads and a true section. See models/README.md.
+// Units are millimetres. The three dip pens are drawn here, from typical proportions.
+// The ten that fill are solids from CAD models (models/*.bin, one a pen, loaded when
+// the pen is opened), with walls, working threads and true sections. What was
+// published and what was worked out is in models/README.md.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -37,8 +37,7 @@ const col = (v) => new THREE.Color().setRGB(v.x, v.y, v.z, THREE.SRGBColorSpace)
 /* ── materials ── */
 const plane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e4);
 const CLIP = [plane];
-const plane2 = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e4);   // the same cut, for a second row of parts laid out in front
-const CLIP2 = [plane2];
+const CLIPS = [CLIP, ...[1, 2].map(() => [new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e4)])];   // the same cut, for the rows of parts laid out in front
 const SH = { pitch: { value: 1.1 }, hull: { value: 0.26 }, L: { value: new THREE.Vector3(-0.45, 0.62, 0.64).normalize() } };
 
 const VERT = `
@@ -146,7 +145,7 @@ const shadowMesh = new THREE.Mesh(new THREE.BufferGeometry(), shadowMat);
 shadowMesh.renderOrder = -1; shadowMesh.frustumCulled = false;
 let shadowKey = '';
 function castShadow(b) {
-  const all = b.parts.filter((p) => p.casts && p.g.visible);
+  const all = b.parts.filter((p) => p.casts && p.g.visible && (!p.flat || S.ex > 0.3));
   const key = all.map((p) => p.id + ':' + p.off.toFixed(2) + ':' + (p.z || 0).toFixed(2)).join('|');
   if (key === shadowKey) return;
   shadowKey = key;
@@ -160,7 +159,7 @@ function castShadow(b) {
     const rs = [];
     for (let t = a; t <= z + 1e-6; t += STEP) {
       let r = 0;
-      ps.forEach((p) => { const [u, v] = ends(p); if (t >= u && t <= v) r = Math.max(r, rAt(p.pf, t - p.off)); });
+      ps.forEach((p) => { const [u, v] = ends(p); if (t >= u && t <= v) r = Math.max(r, rAt(p.pf, t - p.off) * (p.flat || 1)); });
       rs.push([t, r]);
     }
     for (let i = 0; i < rs.length; i++) {
@@ -199,37 +198,60 @@ const capMat = (o) => new THREE.ShaderMaterial({
 const markMat = (side, op, clip) => new THREE.MeshBasicMaterial({ side, colorWrite: false, depthWrite: false, depthTest: false, clippingPlanes: clip,
   stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilFail: op, stencilZFail: op, stencilZPass: op });
 
-const MODEL = {};   // part id -> geometry, once the file is here; until then the pen is drawn from its profiles
-let modelAsked = null;
-function askModel() {
-  modelAsked = modelAsked || fetch(new URL('models/piston-1929.bin', import.meta.url)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((buf) => {
+const MODEL = {};   // pen -> part id -> geometry, once its file is here; until then the pen is drawn from its outlines
+const FILES = { eyedropper: 'eyedropper', crescent: 'crescent', lever: 'lever', button: 'button', piston: 'piston-1929', vacumatic: 'vacumatic', hooded: 'hooded', snorkel: 'snorkel', cartridge: 'cartridge', capless: 'capless' };
+const asked = {};
+function askModel(pen) {
+  asked[pen] = asked[pen] || fetch(new URL(`models/${FILES[pen]}.bin`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((buf) => {
     const n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), at = 4 + n, got = {};
     for (const [id, [po, nv, io, ni]] of Object.entries(head.parts)) got[id] = solidGeo(new Int16Array(buf.slice(at + po, at + po + nv * 6)), new Uint16Array(buf.slice(at + io, at + io + ni * 2)), head.scale);
-    Object.assign(MODEL, got);
+    MODEL[pen] = got;
   });
-  return modelAsked;
+  return asked[pen];
 }
 // The file holds welded corners, with x along the pen and z up through the nib. Here y runs along the
 // pen and the nib faces PHI. Faces that meet at under 38 degrees share a normal; the rest keep an edge.
 function solidGeo(q, ix, scale) {
   const nv = q.length / 3, P = new Float32Array(q.length), c = Math.cos(PHI), n = Math.sin(PHI);
   for (let i = 0; i < nv; i++) { const x = q[i * 3] / scale, y = q[i * 3 + 1] / scale, z = q[i * 3 + 2] / scale; P[i * 3] = -c * z - n * y; P[i * 3 + 1] = x; P[i * 3 + 2] = n * z - c * y; }
-  const nf = ix.length / 3, F = new Float32Array(nf * 3), A = new Float32Array(nf), of = Array.from({ length: nv }, () => []);
+  const nf = ix.length / 3, F = new Float32Array(nf * 3), A = new Float32Array(nf), thin = new Uint8Array(nf), of = Array.from({ length: nv }, () => []);
   const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3();
   for (let f = 0; f < nf; f++) {
-    a.fromArray(P, ix[f * 3] * 3); b.fromArray(P, ix[f * 3 + 1] * 3).sub(a); d.fromArray(P, ix[f * 3 + 2] * 3).sub(a); b.cross(d);
-    A[f] = b.length() || 1e-9; b.divideScalar(A[f]).toArray(F, f * 3); for (let k = 0; k < 3; k++) of[ix[f * 3 + k]].push(f);
+    a.fromArray(P, ix[f * 3] * 3); b.fromArray(P, ix[f * 3 + 1] * 3).sub(a); d.fromArray(P, ix[f * 3 + 2] * 3).sub(a); const side = Math.max(b.length(), d.length(), b.distanceTo(d)); b.cross(d);
+    // a needle's own normal is noise, so it borrows its neighbours'
+    A[f] = b.length() || 1e-9; thin[f] = A[f] < 0.03 * side ? 1 : 0; b.divideScalar(A[f]).toArray(F, f * 3); for (let k = 0; k < 3; k++) of[ix[f * 3 + k]].push(f);
   }
   const pos = new Float32Array(nf * 9), nor = new Float32Array(nf * 9), out = new Float32Array(nv * 3), CREASE = Math.cos(38 * PI / 180);
   for (let f = 0; f < nf; f++) for (let k = 0; k < 3; k++) {
     const v = ix[f * 3 + k], o = f * 9 + k * 3; a.set(0, 0, 0);
-    for (const g of of[v]) if (F[f * 3] * F[g * 3] + F[f * 3 + 1] * F[g * 3 + 1] + F[f * 3 + 2] * F[g * 3 + 2] > CREASE) a.addScaledVector(b.fromArray(F, g * 3), A[g]);
+    for (const g of of[v]) if (thin[f] ? !thin[g] : F[f * 3] * F[g * 3] + F[f * 3 + 1] * F[g * 3 + 1] + F[f * 3 + 2] * F[g * 3 + 2] > CREASE) a.addScaledVector(b.fromArray(F, g * 3), A[g]);
     a.normalize().toArray(nor, o); pos[o] = P[v * 3]; pos[o + 1] = P[v * 3 + 1]; pos[o + 2] = P[v * 3 + 2];
   }
   for (let v = 0; v < nv; v++) { a.set(0, 0, 0); for (const g of of[v]) a.add(b.fromArray(F, g * 3)); a.normalize().toArray(out, v * 3); }
   const face = new THREE.BufferGeometry(); face.setAttribute('position', new THREE.BufferAttribute(pos, 3)); face.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   const hull = new THREE.BufferGeometry(); hull.setAttribute('position', new THREE.BufferAttribute(P, 3)); hull.setAttribute('normal', new THREE.BufferAttribute(out, 3)); hull.setIndex(new THREE.BufferAttribute(ix, 1));
-  return { face, hull, edge: new THREE.EdgesGeometry(hull, 38) };
+  // an edge shorter than a quarter of a millimetre would print as a speck
+  const e = new THREE.EdgesGeometry(hull, 38).attributes.position.array, keep = [];
+  for (let i = 0; i < e.length; i += 6) if (Math.hypot(e[i] - e[i + 3], e[i + 1] - e[i + 4], e[i + 2] - e[i + 5]) > 0.25) for (let k = 0; k < 6; k++) keep.push(e[i + k]);
+  return { face, hull, edge: new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(keep, 3)) };
+}
+
+// Rubber and spring steel bend. to(x, y, z) says where a point of the part goes, in the model's own axes
+// (x along the pen, z up through the nib); key skips the work while nothing has moved. With flat, the
+// facets take their light from where they now face.
+function bend(p, key, to, flat) {
+  if (!p.flex || p.bent === key) return;
+  p.bent = key;
+  const c = Math.cos(PHI), n = Math.sin(PHI);
+  p.flex.forEach((g, i) => {
+    const at = g.attributes.position, was = g.userData.was || (g.userData.was = at.array.slice()), A = at.array;
+    for (let k = 0; k < A.length; k += 3) {
+      const X = was[k], Z = was[k + 2], q = to(was[k + 1], -n * X - c * Z, n * Z - c * X);
+      A[k] = -c * q[2] - n * q[1]; A[k + 1] = q[0]; A[k + 2] = n * q[2] - c * q[1];
+    }
+    at.needsUpdate = true; if (flat && !i) g.computeVertexNormals();
+  });
+  if (p.flat) { const q = p.flex[1].attributes.position, h = p.hp[0][1], st = Math.ceil(q.count / 160); h.forEach((v, i) => v.fromBufferAttribute(q, i * st)); }   // its label follows it
 }
 
 /* ── geometry helpers ── */
@@ -256,7 +278,7 @@ function latheGeo(pf, open) {
 const featGroup = () => { const g = new THREE.Group(); g.rotation.y = PI + PHI; return g; };  // +X is outward, +Y the axis
 
 /* ── a pen under construction ── */
-function Builder() {
+function Builder(pen) {
   const root = new THREE.Group(); const parts = []; const by = {};
   const add = (id, g, o, tc, r) => {
     const outer = new THREE.Group(); outer.add(g); root.add(outer);
@@ -265,7 +287,7 @@ function Builder() {
     parts.push(p); by[id] = p; return p;
   };
   const api = {
-    root, parts, by, L: 120,
+    root, parts, by, pen, L: 120,
     lathe(id, pf, o = {}) {
       const g = new THREE.Group(); let rmx = 0; pf.forEach((q) => { rmx = Math.max(rmx, q[1]); });
       g.add(new THREE.Mesh(latheGeo(pf, o.open), hatchMat(Object.assign({ R: o.threads || o.stripes ? 0 : rmx }, o))));
@@ -282,23 +304,48 @@ function Builder() {
       return p;
     },
     // a closed solid from the CAD model. pf is its outline, for the shadow, the labels and the timeline,
-    // and stands in for the solid until the file has loaded
+    // and stands in for the solid until the file has loaded. A part that is not round (flat) waits for it
     solid(id, pf, o = {}) {
-      const M = MODEL[id], g = new THREE.Group(), clip = o.row ? CLIP2 : CLIP; let R = 0; pf.forEach((q) => { R = Math.max(R, q[1]); });
-      const m = new THREE.Mesh(M ? M.face.clone() : latheGeo(pf), hatchMat(Object.assign({ R, clip, ends: true }, o)));
-      g.add(m, new THREE.Mesh(M ? M.hull.clone() : latheGeo(pf), hullMat(Object.assign({ clip }, o))));
+      const M = MODEL[pen] && MODEL[pen][id], g = new THREE.Group(), clip = CLIPS[o.row || 0]; let R = 0; pf.forEach((q) => { R = Math.max(R, q[1]); });
+      const none = o.flat && !M && new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+      const m = new THREE.Mesh(M ? M.face.clone() : none || latheGeo(pf), hatchMat(Object.assign({ R: o.flat ? 0 : R, clip, ends: true }, o)));
+      g.add(m, new THREE.Mesh(M ? M.hull.clone() : none || latheGeo(pf), hullMat(Object.assign({ clip }, o))));
       if (M) g.add(new THREE.LineSegments(M.edge.clone(), lineMat(Object.assign({ clip }, o))));
       const p = add(id, g, o, (pf[0][0] + pf[pf.length - 1][0]) / 2, R);
-      p.pf = pf; p.mat = m.material; p.casts = true; p.nest = !!o.interior; p.row = o.row || 0;
+      p.pf = pf; p.mat = m.material; p.casts = true; p.nest = !!o.interior; p.row = o.row || 0; p.flat = o.flat; p.sil = o.sil;
+      if (M && o.flex) p.flex = g.children.map((x) => x.geometry);
       p.quiet = !!o.quiet; p.wall = o.wall;   // quiet: only a rim shows on the whole pen, so no label there. wall: where a leader meets its cut face
-      p.hp = [[m, pf.flatMap(([t, r]) => Array.from({ length: 16 }, (_, i) => new THREE.Vector3(Math.cos(i * PI / 8) * r, t, Math.sin(i * PI / 8) * r))), 16]];
+      if (o.flat) { const q = M ? M.hull.attributes.position : null, st = q ? Math.ceil(q.count / 160) : 1; p.hp = [[m, q ? Array.from({ length: Math.floor(q.count / st) }, (_, i) => new THREE.Vector3().fromBufferAttribute(q, i * st)) : []]]; }
+      else p.hp = [[m, pf.flatMap(([t, r]) => Array.from({ length: 16 }, (_, i) => new THREE.Vector3(Math.cos(i * PI / 8) * r, t, Math.sin(i * PI / 8) * r))), 16]];
       if (M && !o.noclip) {
         const k = 1 + parts.length * 0.01, marks = [[THREE.BackSide, THREE.IncrementWrapStencilOp], [THREE.FrontSide, THREE.DecrementWrapStencilOp]].map(([side, op]) => {
-          const x = new THREE.Mesh(M.hull.clone(), markMat(side, op, clip)); x.renderOrder = k; g.add(x); return x; });
+          const x = new THREE.Mesh(g.children[1].geometry, markMat(side, op, clip)); x.renderOrder = k; g.add(x); return x; });
         const sheet = new THREE.Mesh(new THREE.PlaneGeometry(pf[pf.length - 1][0] - pf[0][0] + 1, 2 * R + 1), capMat(o)); sheet.renderOrder = k + 0.005; sheet.frustumCulled = false;
         p.cap = { marks, sheet };
       }
       return p;
+    },
+    // the nib of a filling pen, a solid too. up is the height of its upper side along the slit, where its leader lands
+    gold(pf, up, o = {}) {
+      const nb = api.solid('nib', pf, Object.assign({ tone: 0.3, noclip: true, lift: 7 }, o)); nb.casts = false;
+      const len = pf[pf.length - 1][0];
+      nb.nibSpec = { t0: 0, len: o.len || 18, R: pf[pf.length - 1][1] };
+      nb.mid = [nb.g.children[0].children[0], Array.from({ length: 21 }, (_, i) => { const t = i * len / 29, r = rAt(up, t); return new THREE.Vector3(-Math.cos(PHI) * r, t, Math.sin(PHI) * r); })];
+      return nb;
+    },
+    // Taken apart, the pen lies in rows: what the hand holds, and in front of it the mechanism. A row is
+    // set out end to end about the middle of the pen; parts named together keep together.
+    lay(rows, gap = 22) {
+      api.open = true;   // what is inside is always there, for when a cap or a hood comes off
+      api.layout = {}; api.rowGap = gap; api.rows = rows.length; api.fit = [1, 1, 0.9, 0.82][rows.length];
+      rows.forEach((row, n) => {
+        const set = row.map((x) => [].concat(x)), ends = set.map((x) => { const q = x.filter((id) => by[id].pf).map((id) => by[id].pf); return [Math.min(...q.map((f) => f[0][0])), Math.max(...q.map((f) => f[f.length - 1][0]))]; });
+        const sum = ends.reduce((m, e) => m + e[1] - e[0], 0), space = Math.min(9, (198 - sum) / Math.max(1, set.length - 1));
+        // seen from the left of square, a row in front looks further to the right, so it is set back by as much
+        let at = api.L / 2 - (sum + space * (set.length - 1)) / 2 + (0.5 * (rows.length - 1) - n) * gap * 0.36;
+        set.forEach((x, i) => { x.forEach((id) => { api.layout[id] = at - ends[i][0]; by[id].row = n; }); at += ends[i][1] - ends[i][0] + space; });
+      });
+      api.rank = rows[0].map((x) => [].concat(x)[0]);
     },
     // a curved sheet lying on the feed: the nib
     nib(id, o) {
@@ -327,26 +374,6 @@ function Builder() {
       p.mid = [g.children[0], Array.from({ length: 21 }, (_, i) => at(i / 20, 0)[0])];   // the sheet's midline, where its leader lands
       return p;
     },
-    // a flat bar on the feature side of the barrel; pivot (optional) lets it swing
-    bar(id, t0, t1, r, o = {}) {
-      const f = featGroup(), piv = new THREE.Group(); piv.position.set(r, o.pivot === 'rear' ? t1 : t0, 0);
-      const geo = new THREE.BoxGeometry(o.thick || 0.8, t1 - t0, o.wide || 2.4);
-      const m = new THREE.Mesh(geo, hatchMat({ tone: 0.3, hot: o.hot, noclip: o.noclip }));
-      m.position.set((o.thick || 0.8) / 2, (o.pivot === 'rear' ? -1 : 1) * (t1 - t0) / 2, 0);
-      const ed = new THREE.LineSegments(new THREE.EdgesGeometry(geo), lineMat(o)); ed.position.copy(m.position);
-      piv.add(m, ed); f.add(piv);
-      const p = add(id, f, o, (t0 + t1) / 2, r + 1.5); p.piv = piv; return p;
-    },
-    crescent(id, t0, t1, r, h, o = {}) {
-      const f = featGroup(), s = new THREE.Shape(), c = (t0 + t1) / 2, half = (t1 - t0) / 2;
-      s.moveTo(-3, -half);
-      for (let i = 0; i <= 24; i++) { const a = i / 24 * PI; s.lineTo(h * Math.sin(a), -half * Math.cos(a)); }
-      s.lineTo(-3, half); s.closePath();
-      const geo = new THREE.ExtrudeGeometry(s, { depth: 1.3, bevelEnabled: false }); geo.translate(0, 0, -0.65);
-      const grp = new THREE.Group(); grp.position.set(r, c, 0);
-      grp.add(new THREE.Mesh(geo, hatchMat({ tone: 0.3, hot: o.hot })), new THREE.LineSegments(new THREE.EdgesGeometry(geo), lineMat(o)));
-      f.add(grp); return add(id, f, o, c, r + h);
-    },
     slit(id, pf, t0, t1) {
       const f = featGroup(), pts = [];
       for (let i = 0; i <= 12; i++) { const t = t0 + (t1 - t0) * i / 12; pts.push(new THREE.Vector3(rAt(pf, t) + 0.06, t, 0)); }
@@ -363,22 +390,43 @@ function Builder() {
       lv.add(shell, cutG); sq.add(lv);
       const p = add('ink', sq, { interior: true, label: 'ink' }, (t0 + t1) / 2, R); p.lv = lv; p.sq = sq; return p;
     },
-    front(s = 18, R = 3.1) {
-      api.lathe('feed', [[3, 1.1], [8, 2.4], [s, 2.8]], { tone: 0.95, noclip: true });
-      api.nib('nib', { t0: 0, len: s, R, w: 0.36 * PI, host: 'feed' });
-    },
-    sac(t0, t1, R) {
-      const s = api.lathe('sac', [[t0, 1.4], [t0 + 4, R], [t1 - 3, R], [t1, R * 0.55]], { tone: 0.25, interior: true, nohull: true });
-      const k = api.ink(t0 + 1.5, t1 - 2, R - 0.45);
-      const inner = s.g.children[0], sq = featGroup(); s.g.remove(inner); sq.add(inner); s.g.add(sq); s.sq = sq;
-      return [s, k];
-    },
   };
   return api;
 }
 
-const SEC = [[18, 4.4], [19.5, 4.05], [30, 4.6], [35, 5.0]];
-const squish = (b, k) => { b.by.sac.sq.scale.x = 1 - 0.5 * k; b.by.ink.sq.scale.x = 1 - 0.5 * k; };
+const GOLD = [[0, 0.3], [5, 1.2], [13.5, 2.9], [26, 2.9]], GOLDUP = [[0, 2.2], [5, 2.72], [10, 2.98], [14, 3.06]], FEED = (z) => [[2.5, 1], [11.5, 2.76], [z, 2.76]];
+const spin = (p, a) => { p.g.children[0].rotation.y = a; };
+// a part on the 0.8 mm thread: it turns once for each 0.8 mm until it is off
+const screw = (p, out, land = 6.4) => { p.dt = out; spin(p, clamp(out, -land, land) / 0.8 * 2 * PI); };
+// A sac of radius R in a bore of radius B, under a bar whose underside is at top(x). It sinks to the far
+// wall, then flattens and spreads. The nipple holds its mouth round.
+function flatten(b, key, top, R, B, x0 = 49.5) {
+  const k = (x) => clamp((R - top(x)) / (2 * R), 0, 0.84) * sstep(x0, x0 + 4, x);
+  bend(b.by.sac, key, (x, y, z) => { const f = k(x), hi = R - 2 * R * f, lo = -R - (B - R) * f; return [x, y * (1 + 0.35 * f), lo + (z + R) / (2 * R) * (hi - lo)]; });
+  const f = k(80), r = R - 0.42, hi = r - 2 * R * f, lo = -r - (B - R) * f, q = b.by.ink.sq;
+  q.scale.x = Math.max(0.02, (hi - lo) / (2 * r)); q.position.x = (hi + lo) / 2;
+}
+// the ink in a sac: driven out as the bar goes down, drawn in as it comes back
+const refill = (q, s, mid, k) => { s.level = q < mid ? Math.min(s.level, 0.22 * (1 - k)) : Math.max(q < mid + 0.02 ? 0 : s.level, 1 - k); };
+const hold = (q, a, b, c, d) => sstep(a, b, q) - sstep(c, d, q);
+
+// The Vacumatic's pump, s mm further back in the Parker 51. Locked down, the plunger is home. Unlocked, the
+// spring throws it back and the diaphragm folds up; each push spreads the rubber again and drives air out.
+function pump(b, s, row, hot) {
+  const at = (pf) => pf.map(([t, r]) => [t + s, r]), O = { row, interior: true };
+  b.solid('diaphragm', at([[77.6, 1.4], [79.6, 2.9], [88, 2.9], [90.5, 3.6]]), { ...O, tone: 0.2, hot, flex: true });
+  b.solid('cone', at([[88.6, 2.5], [90.4, 3.1], [90.5, 3.7], [92.4, 3.7]]), { ...O, tone: 0.3, lean: -1 });
+  b.solid('bushing', at([[92.5, 3.7], [93.8, 4.15], [99, 4.15], [100.5, 3.7]]), { ...O, tone: 0.3 });
+  b.solid('housing', at([[92.5, 2.9], [107, 2.9]]), { ...O, tone: 0.45, lean: -1 });
+  b.solid('spring', at([[93.3, 2.2], [98.7, 2.2]]), { ...O, tone: 0.2, noclip: true, flex: true });
+  b.solid('plunger', at([[79.9, 1.5], [98.8, 1.55], [98.8, 2.3], [99.8, 2.3], [99.8, 1.55], [108.3, 1.55], [108.3, 2.3], [112.3, 2]]), { ...O, tone: 0.4, hot, noclip: true });
+  const P = b.by.plunger, D = 6;
+  b.pumpTo = (k, turn) => {   // k: 0 pressed down, 1 thrown back
+    const d = D * k; P.dt = d; spin(P, -turn * 37.35 * PI / 180);
+    bend(b.by.diaphragm, d, (x, y, z) => [x + d * (1 - clamp((x - s - 80.6) / 7.4, 0, 1)), y, z]);
+    bend(b.by.spring, d, (x, y, z) => [93.3 + s + (x - 93.3 - s) * (1 + d / 5.5), y, z]);
+  };
+}
 
 /* ── the thirteen ── */
 const PENS = {
@@ -411,36 +459,70 @@ const PENS = {
     b.act = (q, s) => { s.charge = sstep(0, 0.25, q) * (1 - 0.8 * sstep(0.35, 1, q)); n.mat.uniforms.uWash.value = s.charge * 1.6; };
   },
   eyedropper(b) {
-    b.L = 124; const br = b.lathe('barrel', [[42, 5.2], [116, 5.2], [121, 4.8], [124, 3.6]], { tone: 0.85, open: 'front', hot: true });
-    b.lathe('threads', [[33, 3.7], [40, 3.7]], { threads: true, hot: true, label: null, host: 'section' });
-    b.lathe('section', [[18, 4.3], [19.5, 4], [30, 4.5], [33, 4.7]], { tone: 0.85 }); b.front();
-    const k = b.ink(44, 120, 4.6); k.host = 'barrel';
-    b.act = (q, s) => { br.dt = 24 * press(q); if (q > 0.3) s.level = Math.max(s.level, sstep(0.3, 0.62, q)); };
+    b.L = 122; b.dur = 7;
+    b.gold(GOLD, GOLDUP, { host: 'feed' }); b.solid('feed', FEED(39), { tone: 0.7, noclip: true, hot: true });
+    b.solid('section', [[18, 3.8], [19, 4], [22, 3.82], [34, 4.3], [34, 3.32], [35.3, 3.75], [41, 3.75], [42.5, 3.32]], { tone: 0.75, lean: -1 });
+    b.solid('barrel', [[34, 4.3], [66, 4.88], [112, 4.9], [119, 4.5], [122, 2.7]], { tone: 0.6 });
+    const k = b.ink(44, 118, 3.7); k.host = 'barrel'; k.whole = true;
+    b.lay([['nib', 'feed', 'section', ['barrel', 'ink']]]);
+    b.act = (q, s) => { screw(b.by.barrel, 6.4 * hold(q, 0, 0.2, 0.8, 1) + 26 * hold(q, 0.18, 0.32, 0.68, 0.82)); if (q > 0.36) s.level = Math.max(s.level, sstep(0.36, 0.66, q)); };
   },
   crescent(b) {
-    b.L = 126; b.lathe('barrel', [[35, 5.5], [108, 5.5], [122, 4.2], [126, 3.2]], { tone: 0.85 });
-    b.lathe('ring', [[70.2, 5.95], [73.8, 5.95]], { host: 'barrel', label: 'lockring' });
-    const c = b.crescent('crescent', 59, 85, 5.3, 5, { hot: true, host: 'barrel', lift: 9 });
-    b.lathe('section', SEC, { tone: 0.85 }); b.front();
-    const [sc, k] = b.sac(37, 104, 4.1); sc.host = k.host = 'barrel';
-    const bar = b.bar('bar', 56, 88, 4.25, { interior: true, host: 'barrel', label: 'bar' });
-    b.act = (q, s) => { const k2 = press(q); c.dr = bar.dr = -3.2 * k2; squish(b, k2); if (q > 0.55) s.level = Math.max(s.level, sstep(0.6, 0.95, q)); };
+    b.L = 124; b.dur = 6;
+    b.gold(GOLD, GOLDUP, { host: 'feed' }); b.solid('feed', FEED(36.4), { tone: 0.75, noclip: true });
+    b.solid('section', [[18, 4.1], [19, 4.3], [22, 4.05], [35, 5], [35, 4.33], [43, 4.33], [43, 2.6], [49.5, 2.4]], { tone: 0.75, lean: -1 });
+    b.solid('barrel', [[35, 5.05], [45, 5.3], [108, 5.3], [116, 4.7], [121, 3.7], [124, 2.4]], { tone: 0.6 });
+    const ring = b.solid('ring', [[71.2, 6], [71.5, 6.2], [74.5, 6.2], [74.8, 6]], { tone: 0.5, hot: true, label: 'lockring', row: 1, lean: -1 });
+    const cr = b.solid('crescent', [[51, 4], [60, 4.2], [73, 10.9], [86, 4.2], [95, 4]], { tone: 0.3, hot: true, flat: 0.45, noclip: true, row: 1, sil: [[59.6, 5.2], [63, 8], [68, 10.2], [73, 10.9], [78, 10.2], [83, 8], [86.4, 5.2], [82, 5.2], [78.5, 7.6], [73, 8.6], [67.5, 7.6], [64, 5.2]] });
+    b.solid('sac', [[43.2, 3], [103, 3], [105, 2], [106, 0.6]], { tone: 0.2, interior: true, row: 1, flex: true });
+    const k = b.ink(50, 104, 2.58); k.host = 'barrel'; k.whole = true;
+    b.lay([['nib', 'feed', 'section', ['barrel', 'ink']], ['ring', 'crescent', 'sac']], 23);
+    // the ring's gap has to be under the crescent before it will go down
+    b.act = (q, s) => {
+      const d = 5.2 * hold(q, 0.2, 0.38, 0.5, 0.78); spin(ring, PI * hold(q, 0, 0.18, 0.82, 1)); cr.dr = -d;
+      flatten(b, d, () => 3.05 - d, 3, 4.35); refill(q, s, 0.5, d / 5.2);
+    };
   },
   lever(b) {
-    b.L = 120.5; b.lathe('barrel', [[35, 5.6], [119, 5.6], [120.5, 5.1]], { tone: 0.85 });
-    const l = b.bar('lever', 62, 90, 5.62, { hot: true, host: 'barrel', pivot: 'rear', lift: 6, wide: 2.1 });
-    b.lathe('section', SEC, { tone: 0.85 }); b.front();
-    const [sc, k] = b.sac(37, 112, 4.2); sc.host = k.host = 'barrel';
-    const bar = b.bar('bar', 50, 100, 4.35, { interior: true, host: 'barrel', label: 'bar' });
-    b.act = (q, s) => { const k2 = press(q); l.piv.rotation.z = 1.05 * k2; bar.dr = -3.2 * k2; squish(b, k2); if (q > 0.55) s.level = Math.max(s.level, sstep(0.6, 0.95, q)); };
+    b.L = 120; b.dur = 5;
+    b.gold(GOLD, GOLDUP, { host: 'feed' }); b.solid('feed', FEED(36.4), { tone: 0.75, noclip: true });
+    b.solid('section', [[18, 4.1], [19, 4.3], [22, 4.05], [35, 5.05], [35, 4.38], [43, 4.38], [43, 2.6], [49.5, 2.4]], { tone: 0.75, lean: -1 });
+    b.solid('barrel', [[35, 5.1], [44, 5.4], [118.6, 5.4], [120, 4.6]], { tone: 0.6 });
+    const lv = b.solid('lever', [[76.2, 5.4], [108.8, 5.9]], { tone: 0.3, hot: true, flat: 0.35, noclip: true, row: 1, flex: true, sil: [[76.2, 5.1], [108.8, 5.1], [108.6, 6.2], [77, 5.8]] });
+    b.solid('pin', [[81.6, 5.4], [82.4, 5.4]], { tone: 0.2, flat: 0.3, noclip: true, interior: true, row: 1 });
+    const bar = b.solid('bar', [[50.5, 4.1], [112.5, 4.1]], { tone: 0.3, hot: true, flat: 0.4, interior: true, noclip: true, row: 1 });
+    b.solid('endpiece', [[109, 3.9], [113.6, 4], [114, 4.38], [117, 4.38]], { tone: 0.4, interior: true, noclip: true, row: 1 });
+    b.solid('sac', [[43.2, 3], [102.5, 3], [104.5, 2], [105.5, 0.6]], { tone: 0.2, interior: true, row: 1, flex: true });
+    const k = b.ink(50, 103.5, 2.58); k.host = 'barrel'; k.whole = true;
+    b.lay([['nib', 'feed', 'section', ['barrel', 'ink']], ['lever', 'pin', 'bar', 'endpiece', 'sac']], 21);
+    // The lever turns on its pin at (82, 4.7). Its short end bears on the bar, so the bar goes as far down as
+    // the lowest point of that end.
+    const LOW = [[-5.8, -0.6], [-5, -0.88], [0.4, -0.88]];
+    b.act = (q, s) => {
+      const a = 80 * PI / 180 * hold(q, 0.02, 0.3, 0.45, 0.75), c = Math.cos(a), n = Math.sin(a), d = Math.max(0, 3.75 - Math.min(...LOW.map(([x, z]) => 4.7 + x * n + z * c)));
+      bend(lv, a, (x, y, z) => [82 + (x - 82) * c - (z - 4.7) * n, y, 4.7 + (x - 82) * n + (z - 4.7) * c], true); bar.dr = -d;
+      flatten(b, d, () => 3.05 - d, 3, 4.4); refill(q, s, 0.45, clamp(d / 4.8, 0, 1));
+    };
   },
   button(b) {
-    b.L = 119; const bt = b.lathe('button', [[112, 2.5], [118, 2.5], [119.2, 1.8]], { hot: true });
-    b.lathe('threads', [[108, 4.6], [112, 4.6]], { threads: true, host: 'barrel', label: null });
-    b.lathe('barrel', [[35, 5.9], [108, 5.9]], { tone: 0.85 }); b.lathe('section', SEC, { tone: 0.85 }); b.front();
-    const [sc, k] = b.sac(37, 100, 4.4); sc.host = k.host = 'barrel';
-    const bar = b.bar('bar', 44, 112, 4.55, { interior: true, host: 'barrel', label: 'bar' });
-    b.act = (q, s) => { const k2 = press(q); bt.dt = -3.6 * k2; bar.dr = -3 * k2; squish(b, k2); if (q > 0.55) s.level = Math.max(s.level, sstep(0.6, 0.95, q)); };
+    b.L = 126; b.dur = 7;
+    b.gold(GOLD, GOLDUP, { host: 'feed' }); b.solid('feed', FEED(36.4), { tone: 0.75, noclip: true });
+    b.solid('section', [[18, 4.7], [19, 4.95], [21.5, 4.68], [35, 5.6], [35, 4.88], [43, 4.88], [43, 3.15], [49.5, 2.9]], { tone: 0.75, lean: -1 });
+    b.solid('barrel', [[35, 5.62], [46, 5.95], [62, 6.15], [108, 6.15], [108, 4.72], [109.3, 5.15], [114, 5.15], [115.3, 4.72]], { tone: 0.6 });
+    const cap = b.solid('blindcap', [[108, 6.15], [116, 6], [121, 5.4], [124.6, 4.2], [126, 2.7]], { tone: 0.6, lean: -1, row: 1 });
+    const bt = b.solid('button', [[110.6, 3.5], [111.6, 3.5], [111.6, 2.62], [117.6, 2.62], [118.9, 1.2]], { tone: 0.3, hot: true, interior: true, row: 1 });
+    const bar = b.solid('bar', [[43.3, 4.4], [102, 4.4], [108.4, 2], [117.6, 2]], { tone: 0.3, hot: true, flat: 0.4, interior: true, noclip: true, row: 1, flex: true, label: 'springbar' });
+    b.solid('sac', [[43.2, 3.55], [96.5, 3.55], [99, 2.4], [100, 0.7]], { tone: 0.2, interior: true, row: 1, flex: true });
+    const k = b.ink(50, 98, 3.13); k.host = 'barrel'; k.whole = true;
+    b.lay([['nib', 'feed', 'section', ['barrel', 'ink']], ['sac', 'bar', 'button', 'blindcap']], 21);
+    // Pushed 2 mm shorter, a strip held at both ends bows by (2 / pi) x root(length x push): 6.9 mm here
+    const A = 43.3, N = 102 - A;
+    b.act = (q, s) => {
+      const d = 2 * hold(q, 0.28, 0.42, 0.52, 0.72), h = 2 / PI * Math.sqrt(N * d), bow = (x) => h * (1 - Math.cos(2 * PI * clamp((x - A) / N, 0, 1))) / 2;
+      screw(cap, 5 * hold(q, 0, 0.15, 0.86, 1) + 20 * hold(q, 0.13, 0.26, 0.76, 0.88), 5); bt.dt = -d;
+      bend(bar, d, (x, y, z) => [x - d * clamp((x - A) / N, 0, 1), y, z - bow(x)]);
+      flatten(b, d, (x) => 3.7 - bow(x), 3.55, 4.9); b.by.ink.sq.scale.x = Math.max(0.05, 1 - 0.8 * h / 6.9); b.by.ink.sq.position.x = -3 * h / 6.9; refill(q, s, 0.52, h / 6.9);
+    };
   },
   piston(b) {
     b.L = 111.5; b.dur = 9;
@@ -461,7 +543,7 @@ const PENS = {
     const k = b.ink(INK[0], INK[1], 4.44); k.host = 'barrel'; k.whole = true;
     // Apart, the pen lies in two rows: what the hand holds, and in front of it the mechanism that was
     // new. Each entry is how far the part slides along the pen.
-    b.layout = { nib: -45, feed: -45, socket: -21, barrel: 2, window: 2, ink: 2, sleeve: 51, rod: -49, seal: -49, guide: -15, knob: 26, spindle: 26 }; b.rowGap = 30;
+    b.layout = { nib: -45, feed: -45, socket: -21, barrel: 2, window: 2, ink: 2, sleeve: 51, rod: -49, seal: -49, guide: -15, knob: 26, spindle: 26 }; b.rowGap = 30; b.rows = 2;
     b.rank = ['feed', 'socket', 'barrel', 'sleeve', 'guide', 'rod', 'knob'];
     // One turn of the knob: the steep thread sends the rod 5.2 mm forward while the shallow one backs the
     // knob, and the spindle with it, 0.8 mm out. The cork moves the difference, 4.4 mm.
@@ -474,50 +556,114 @@ const PENS = {
     b.act = (q, s) => { b.q = 1 - press(q); b.rest(s); s.level = q < 0.45 ? Math.min(s.level, b.front) : Math.max(s.level, b.front); };
   },
   vacumatic(b) {
-    b.L = 122; const pl = b.lathe('plunger', [[112, 1.6], [122, 1.6]], { hot: true });
-    b.lathe('threads', [[108, 3.6], [112, 3.6]], { threads: true, host: 'barrel', label: null });
-    b.lathe('barrel', [[34, 5], [52, 6.1], [92, 6.1], [108, 4.6]], { stripes: true });
-    b.lathe('section', [[18, 4.3], [19.5, 4], [34, 4.9]], { tone: 0.85 }); b.front();
-    const k = b.ink(34, 100, 4.3); k.host = 'barrel';
-    b.lathe('diaphragm', [[100, 4.4], [106, 2.2], [112, 1.5]], { interior: true, hot: true, host: 'barrel', nohull: true });
-    b.act = (q, s) => { pl.dt = -5 * Math.abs(Math.sin(3 * PI * q)) * (q < 1 ? 1 : 0); s.level = Math.max(s.level, sstep(0.05, 0.95, q)); };
+    b.L = 120; b.dur = 10;
+    b.gold(GOLD, GOLDUP, { host: 'feed' }); b.solid('feed', FEED(39.1), { tone: 0.75, noclip: true });
+    b.solid('section', [[18, 4.3], [19, 4.5], [21.5, 4.27], [34, 5.35], [34, 4.42], [35.3, 4.85], [41, 4.85], [42.5, 4.42]], { tone: 0.75, lean: -1 });
+    b.solid('barrel', [[34, 5.4], [46, 6], [62, 6.1], [84, 6.1], [96, 5.75], [96, 4.67], [97.3, 5.1], [101.5, 5.1], [102.8, 4.67]], { tone: 0.1, stripes: true });
+    const cap = b.solid('blindcap', [[96, 5.72], [104, 5.5], [112, 4.85], [117, 4], [120, 2.2]], { tone: 0.1, stripes: true, lean: -1 });
+    b.solid('breather', [[26, 0.83], [76.4, 0.83]], { tone: 0.15, interior: true, noclip: true, row: 1 });
+    pump(b, 0, 1, true);
+    const k = b.ink(43, 84, 4.95); k.host = 'barrel'; k.whole = true;
+    b.lay([['nib', 'feed', 'section', ['barrel', 'ink'], 'blindcap'], ['breather', 'diaphragm', 'cone', 'bushing', 'housing', 'spring', 'plunger']], 21);
+    // six strokes, as the 1933 manual asks. Air goes out by the breather tube on each push, and ink comes in as the spring returns
+    b.act = (q, s) => {
+      screw(cap, 5 * hold(q, 0, 0.1, 0.92, 1) + 26 * hold(q, 0.08, 0.16, 0.86, 0.94), 5);
+      const u = clamp((q - 0.24) / 0.54, 0, 1) * 6, f = u % 1, back = u > 0 && u < 6 ? (f < 0.4 ? 1 - sstep(0, 0.4, f) : sstep(0.4, 1, f)) : 1;
+      b.pumpTo(q < 0.24 ? sstep(0.18, 0.23, q) : q < 0.78 ? back : 1 - sstep(0.78, 0.83, q), hold(q, 0.15, 0.18, 0.83, 0.86));
+      if (u > 0) s.level = Math.max(u < 1 ? 0.12 : s.level, Math.min(0.97, 0.12 + 0.86 * (Math.floor(u) + sstep(0.4, 1, f)) / 6));
+    };
   },
   hooded(b) {
-    b.L = 125; b.lathe('barrel', [[39.5, 5.7], [98, 5.7], [120, 3.8], [125, 2.6]], { tone: 0.5 });
-    b.lathe('clutch', [[38, 5.9], [39.5, 5.9]], { host: 'barrel', label: null });
-    b.lathe('collector', [[5, 1.6], [20, 3.3], [37, 3.5]], { tone: 0.95, noclip: true });
-    b.nib('nib', { t0: 0, len: 20, R: 2.2, w: 0.3 * PI, host: 'collector', lift: 0 });
-    const h = b.lathe('hood', [[2.6, 1.15], [6, 2.3], [20, 4.5], [38, 5.6]], { tone: 0.5, hot: true, open: 'both' });
-    const [sc, k] = b.sac(44, 112, 4.2); sc.host = k.host = 'barrel';
-    b.rank = ['collector', 'hood', 'barrel'];
-    b.act = (q) => { h.dt = -26 * press(q); };
+    b.L = 124; b.dur = 6;
+    b.gold([[0, 1.2], [5, 1.78], [17.2, 1.8]], [[0, 1.2], [2, 1.55], [5, 1.78]], { len: 4, lift: 0, host: 'collector', interior: true, row: 1 }).nibSpec = null;
+    b.solid('feed', [[1.6, 1], [6, 1.42], [30.8, 1.42]], { tone: 0.75, noclip: true, interior: true, row: 1 });
+    b.solid('breather', [[23.2, 0.83], [80.4, 0.83]], { tone: 0.15, interior: true, noclip: true, row: 1 });
+    const h = b.solid('hood', [[2.2, 2.35], [8, 3.05], [16, 3.95], [25, 4.75], [38, 5.55], [44, 5.78]], { tone: 0.5, hot: true });
+    b.solid('collector', [[9.8, 2.5], [21.5, 3.88], [43.5, 3.88]], { tone: 0.3, hot: true, interior: true, lean: -1 });
+    b.solid('clutch', [[44, 5.85], [44.4, 6.05], [45.4, 6.05], [45.8, 5.9]], { tone: 0.2, label: 'clutchring' });
+    b.solid('barrel', [[36.7, 4.72], [38.2, 5.2], [42.6, 5.2], [43.6, 4.98], [45.8, 4.98], [45.8, 5.86], [56, 5.95], [80, 5.95], [100, 5.62], [100, 4.7], [101.3, 5.1], [105.5, 5.1], [106.8, 4.67]], { tone: 0.5 });
+    b.solid('blindcap', [[100, 5.6], [108, 5.35], [116, 4.6], [121, 3.7], [124, 1.8]], { tone: 0.5, lean: -1 });
+    pump(b, 4, 1, false);   // eight years old by then, so not in red
+    const k = b.ink(46, 88, 4.85); k.host = 'barrel'; k.whole = true;
+    b.lay([['hood', 'collector', 'clutch', ['barrel', 'ink'], 'blindcap'], ['nib', 'feed', 'breather', 'diaphragm', 'cone', 'bushing', 'housing', 'spring', 'plunger']], 21);
+    b.act = (q) => { screw(h, -(6 * hold(q, 0, 0.22, 0.78, 1) + 30 * hold(q, 0.2, 0.4, 0.62, 0.8)), 6); };
   },
   snorkel(b) {
-    const B = [[32, 5], [98, 5.1], [106, 4.7], [120, 3.6], [124, 2.6]]; b.L = 124;
-    b.lathe('barrel', B, { tone: 0.6, rings: true }); b.lathe('section', [[14, 3.5], [15.2, 3.3], [32, 4.9]], { tone: 0.85 });
-    b.lathe('feed', [[4, 1.2], [14, 2.6]], { tone: 0.95, noclip: true });
-    const tu = b.lathe('tube', [[2, 0.75], [20, 0.75]], { hot: true, host: 'feed', noclip: true });
-    b.nib('nib', { t0: 0, len: 14, R: 2.8, w: 0.36 * PI, host: 'feed' });
-    const [sc, k] = b.sac(40, 100, 3.6); sc.host = k.host = 'barrel';
-    b.act = (q, s) => { tu.dt = -12 * press(q); squish(b, press(q) * sstep(0.2, 0.4, q) * (1 - sstep(0.45, 0.6, q))); if (q > 0.45) s.level = Math.max(s.level, sstep(0.45, 0.62, q)); };
+    b.L = 124; b.dur = 11;
+    b.gold([[-0.5, 0.6], [4, 1.6], [10, 3.3], [15, 3.95]], [[-0.5, 1.25], [4, 2.25], [9, 3.2], [15, 3.95]], { len: 15, lift: 0 });
+    b.solid('feed', [[1.6, 1.2], [9, 2.72], [15, 3.42], [15.2, 3], [27, 3]], { tone: 0.75, noclip: true, interior: true });
+    b.solid('gasket', [[28.1, 2.28], [30.3, 2.28]], { tone: 0.2, interior: true });
+    b.solid('section', [[15, 3.98], [16, 4.15], [25, 4.45], [36, 5.05], [36, 3.92], [37.3, 4.35], [42.5, 4.35], [44, 3.92]], { tone: 0.7, lean: -1 });
+    b.solid('barrel', [[36, 5.08], [50, 5.42], [72, 5.45], [100, 5.15]], { tone: 0.45 });
+    const kn = b.solid('knob', [[100.2, 5.12], [108, 4.75], [116, 3.95], [121, 3.2], [124, 1.6]], { tone: 0.45, lean: -1, label: 'plungerknob' });
+    const tu = b.solid('tube', [[3.4, 1.1], [49.5, 1.1]], { tone: 0.2, hot: true, noclip: true, row: 1, interior: true });
+    const pg = b.solid('plug', [[44.2, 3], [47.6, 3], [47.6, 2.36], [52, 2.36]], { tone: 0.35, interior: true, row: 1 });
+    const sc = b.solid('sac', [[47.8, 2.78], [81.5, 2.78], [83.3, 1.8], [84, 0.6]], { tone: 0.15, interior: true, row: 1, flex: true, lean: -1 });
+    const pr = b.solid('protector', [[43.6, 3.32], [87, 3.32]], { tone: 0.3, interior: true, row: 1 });
+    const sp = b.solid('spring', [[87.1, 3.1], [100, 3.1]], { tone: 0.2, interior: true, noclip: true, row: 2, flex: true });
+    b.solid('oring', [[96.8, 4.86], [97.6, 4.86]], { tone: 0.3, interior: true, row: 2 });
+    const pl = b.solid('plunger', [[50, 4], [104.5, 4]], { tone: 0.3, hot: true, interior: true, row: 2, label: 'plungertube' });
+    const sw = b.solid('screw', [[99.6, 2.2], [100.5, 2.2], [100.5, 1.05], [110, 1.05]], { tone: 0.3, interior: true, noclip: true, row: 2 });
+    const k = b.ink(52.5, 82, 2.36); k.host = 'barrel'; k.whole = true;
+    b.lay([['nib', 'feed', 'gasket', 'section', ['barrel', 'ink'], 'knob'], ['tube', 'plug', 'sac', 'protector'], ['spring', 'oring', 'plunger', 'screw']], 20);
+    // its leader lands where the tube can be seen: behind the feed, or out in front of the nib
+    const seen = (a) => Array.from({ length: 9 }, (_, i) => new THREE.Vector3(Math.cos(PHI) * 0.35, a + i, -Math.sin(PHI) * 0.35)), IN = seen(33), OUT = seen(4);
+    tu.mid = [tu.g.children[0].children[0], IN];
+    // Unscrewing the knob lets the spring push the tube out. The plunger tube is drawn back, then driven home: the
+    // air it traps flattens the sac, and when its hole passes the O-ring the pressure goes and the sac drinks.
+    b.act = (q, s) => {
+      const out = 12 * hold(q, 0.02, 0.18, 0.84, 0.99), un = 4 * hold(q, 0.02, 0.18, 0.84, 0.99), d = 36 * hold(q, 0.2, 0.38, 0.44, 0.58), f = 0.8 * hold(q, 0.47, 0.57, 0.6, 0.8);
+      tu.mid[1] = out > 8 ? OUT : IN;
+      [tu, pg, pr, sc, k].forEach((p) => { p.dt = -out; }); [pl, kn, sw].forEach((p) => { p.dt = un + d; }); spin(kn, un / 0.8 * 2 * PI);
+      const len = Math.min(26, 13 + out + un + d); bend(sp, `${out.toFixed(2)},${len.toFixed(2)}`, (x, y, z) => [87.1 - out + (x - 87.1) * len / 13, y, z]);
+      const fx = (x) => 1 - f * sstep(51, 56, x) * (1 - 0.5 * sstep(78, 84, x));
+      bend(sc, f, (x, y, z) => [x, y, z * fx(x)]); k.sq.scale.x = 1 - f; k.sq.position.x = 0; refill(q, s, 0.6, f / 0.8);
+    };
   },
   cartridge(b) {
-    b.L = 132; const br = b.lathe('barrel', [[36, 5.3], [114, 5.3], [128, 3.9], [132, 2.8]], { tone: 0.5, open: 'front' });
-    const ct = b.lathe('cartridge', [[36, 2.4], [39, 3.2], [82, 3.2], [84, 2.5]], { hot: true, wash: true });
-    b.lathe('section', [[18, 4.3], [19.5, 4], [33, 4.9], [36, 5.2]], { tone: 0.85, open: 'rear' }); b.front();
-    const k = b.ink(39, 82, 2.8); k.host = 'cartridge';
-    b.rank = ['feed', 'section', 'cartridge', 'barrel'];
-    b.act = (q, s) => { const k2 = press(q); br.dt = 34 * k2; ct.dt = 20 * sstep(0.2, 0.45, q) * (1 - sstep(0.55, 0.8, q)); if (q > 0.5) s.level = 1; };
+    b.L = 122; b.dur = 7;
+    b.gold([[0, 0.5], [8, 2.2], [13, 2.9], [22, 3.2]], [[0, 1.35], [5, 2.25], [9, 2.9], [14, 3.65], [20, 4.25]], { len: 5, lift: 0, label: 'inlaidnib' });
+    b.solid('feed', [[2.4, 0.9], [5, 1.29], [30.4, 1.29]], { tone: 0.75, noclip: true, interior: true });
+    b.solid('section', [[4.2, 1.6], [9, 2.54], [14, 3.29], [20, 3.89], [36, 4.59], [36, 4.95], [37, 4.95], [37, 4.02], [38.3, 4.45], [43.5, 4.45], [45, 4.02], [45, 1.15], [46, 0.95]], { tone: 0.6, interior: true });
+    b.solid('overlay', [[5, 2.25], [9, 2.9], [14, 3.65], [20, 4.25], [28, 4.65], [36, 4.95]], { tone: 0.15, row: 1, label: 'sectioncover', lean: -1 });
+    const ct = b.solid('cartridge', [[39.2, 2.9], [46, 2.9], [47.4, 3.8], [95, 3.8], [97.4, 2.8]], { tone: 0.15, hot: true, interior: true, wash: true, washE: 0.98, row: 1, lean: -1 });
+    const br = b.solid('barrel', [[37, 5.02], [56, 5.3], [98, 5.3], [110, 4.8], [118, 3.8], [122, 2.6]], { tone: 0.5 });
+    const k = b.ink(47.6, 96.6, 3.25); k.host = 'cartridge'; k.whole = true;
+    b.lay([['nib', 'feed', 'section', 'barrel'], ['overlay', ['cartridge', 'ink']]], 21);
+    b.rest = (s) => { ct.mat.uniforms.uWashT.value = 47.6 + 49 * s.level; ct.mat.uniforms.uWash.value = 1 - 0.75 * sstep(0.1, 0.5, s.sec); };
+    // off the piercing tube, a full one pushed on in its place
+    b.act = (q, s) => { screw(br, 5.6 * hold(q, 0, 0.18, 0.82, 1) + 44 * hold(q, 0.16, 0.34, 0.68, 0.84), 5.6); ct.dt = 26 * hold(q, 0.32, 0.46, 0.54, 0.68); if (q < 0.5) s.level = Math.min(s.level, 0.06); else s.level = 1; b.rest(s); };
   },
   capless(b) {
-    const B = [[5, 2.3], [9, 3.9], [36, 5.7], [66, 6], [70, 6], [122, 5.5], [134, 4.6], [136, 3.6]]; b.L = 136;
-    const u = b.lathe('unit', [[9, 1.7], [60, 2.4], [64, 3]], { interior: true, tone: 0.5, noclip: true, label: null });
-    const n = b.nib('nib', { t0: 0, len: 10, R: 1.9, w: 0.34 * PI, hot: true, lift: 0 });
-    b.lathe('barrel', B, { tone: 0.55, open: 'front' }); b.by.barrel.g.children[0].add(ring(70, 6.02, lineMat()));
-    b.bar('clip', 14, 46, 5.6, { hot: true, host: 'barrel', lift: 6, wide: 2.6 });
-    const k = b.ink(66, 118, 3.4); k.host = 'barrel';
-    b.rank = ['nib', 'barrel'];
-    b.act = (q) => { n.dt = u.dt = 13 * press(q); };
+    b.L = 146; b.dur = 7;
+    const n = b.gold([[0, 0.3], [3, 0.8], [8.5, 1.85], [18, 1.88]], [[0, 1.36], [3.1, 1.69], [6.2, 1.85], [8.7, 1.9]], { len: 11, lift: 0, row: 2 });
+    const fd = b.solid('feed', [[1.6, 1.3], [8.7, 1.71], [18.3, 1.71], [18.3, 2.4], [44, 2.4], [44, 3], [49, 3]], { tone: 0.6, noclip: true, interior: true, row: 2, label: 'feedstem' });
+    const sl = b.solid('sleeve', [[45, 4], [56, 4]], { tone: 0.35, interior: true, row: 2, label: 'sleevepin' });
+    const re = b.solid('reservoir', [[49.6, 3.32], [56.1, 3.32], [56.1, 4], [103, 4], [104, 3.4]], { tone: 0.15, interior: true, row: 2, lean: -1 });
+    const sp = b.solid('spring', [[104.3, 3.28], [132.4, 3.28]], { tone: 0.2, interior: true, noclip: true, row: 2, flex: true });
+    b.solid('fixed', [[26, 4.7], [47.6, 4.7], [47.6, 5.05], [78, 5.05]], { tone: 0.3, interior: true, row: 1, label: 'fixedcylinder' });
+    const cm = b.solid('cam', [[26, 5.6], [90, 5.6]], { tone: 0.3, hot: true, interior: true, row: 1, lean: -1, label: 'camcylinder' });
+    const sh = b.solid('shutter', [[26, 5.05], [47.2, 5.6]], { tone: 0.25, hot: true, flat: 0.5, interior: true, noclip: true, row: 1, flex: true });
+    b.solid('front', [[6, 2.75], [9, 3.7], [14, 4.55], [20, 5.25], [30, 6], [52, 6.5], [76, 6.5]], { tone: 0.5, label: 'frontbarrel' });
+    const rr = b.solid('rear', [[76, 6.5], [100, 6.45], [116, 6.25], [130, 5.8], [140, 5.3]], { tone: 0.5, lean: -1, label: 'rearbarrel' });
+    const cp = b.solid('cap', [[133, 3.82], [134.3, 4.25], [138.4, 4.25], [140, 3.82], [140, 5.2], [143, 4.8], [146, 2.4]], { tone: 0.5, label: 'screwcap' });
+    b.solid('clip', [[13, 6], [17, 8], [22, 8.3], [40, 8], [44, 7]], { tone: 0.25, flat: 0.35, noclip: true, host: 'front', sil: [[13, 5.2], [14.2, 6.1], [17, 7.4], [22, 7.9], [40, 7.6], [44, 6.75], [44, 6.2], [40, 7], [22, 7.3], [17, 6.8]] });
+    const k = b.ink(57, 103, 3.45); k.host = 'reservoir'; k.whole = true;
+    b.lay([[['front', 'clip'], 'rear', 'cap'], ['shutter', 'fixed', 'cam'], ['nib', 'feed', 'sleeve', ['reservoir', 'ink'], 'spring']], 20);
+    // A twist of 150 degrees, read off the two slots in the cam cylinder: over the first part the rear one draws the nib in
+    // 17 mm, and only then does the front one push the shutter 18 mm along the barrel and down across the mouth
+    const between = (f, [a, z]) => clamp((f - a) / (z - a), 0, 1), NIB = [0.02, 0.6], DOOR = [0.4, 0.98];
+    const RHO = 14, TH = 0.489, X0 = 25, Z0 = 4.9;
+    b.act = (q) => {
+      const f = hold(q, 0.05, 0.42, 0.62, 0.97), d = 17 * between(f, NIB), u = 18 * between(f, DOOR), a = f * 150 * PI / 180;
+      [n, fd, sl, re].forEach((p) => { p.dt = d; }); [cm, rr, cp].forEach((p) => spin(p, a));
+      bend(sp, d, (x, y, z) => [132.4 - (132.4 - x) * (1 - d / 28.1), y, z]);
+      bend(sh, u, (x, y, z) => {
+        const s = X0 - (x - u); if (s <= 0) return [x - u, y, z];
+        const t = Math.min(s / RHO, TH), l = Math.max(0, s - RHO * TH), h = z - Z0;
+        return [X0 - RHO * Math.sin(t) - l * Math.cos(t) - h * Math.sin(t), y, Z0 - RHO * (1 - Math.cos(t)) - l * Math.sin(t) + h * Math.cos(t)];
+      }, false);
+    };
   },
 };
 
@@ -531,6 +677,12 @@ const LABELS = {
   tube: ['snorkel tube', 'スノーケル管'], cartridge: ['cartridge', 'カートリッジ'], clip: ['clip', 'クリップ'], slit: ['slit', '切り割り'],
   vane: ['vane', '羽弁'], shaft: ['shaft', '羽軸'], reed: ['reed', '葦'], ferrule: ['ferrule', '口金'], holder: ['holder', 'ペン軸'],
   steelnib: ['steel nib', '鋼のペン先'], ink: ['ink', 'インク'],
+  pin: ['pivot pin', '支点ピン'], endpiece: ['end piece', '尾端金具'], springbar: ['spring bar', '板ばね'], blindcap: ['blind cap', '尾栓カバー'],
+  breather: ['breather tube', 'ブリーザーチューブ'], cone: ['wedge ring', '締め輪'], bushing: ['threaded bushing', 'ねじブッシュ'], housing: ['pump tube', 'ポンプ筒'], spring: ['spring', 'ばね'],
+  clutchring: ['clutch ring', 'クラッチリング'], gasket: ['point gasket', '先端パッキン'], plug: ['sac plug', 'サック栓'], protector: ['sac protector', 'サック保護筒'], oring: ['O-ring', 'Oリング'],
+  plungertube: ['plunger tube', 'プランジャー筒'], plungerknob: ['plunger knob', 'プランジャーノブ'], screw: ['screw', 'ねじ'], inlaidnib: ['inlaid nib', '象嵌ペン先'], sectioncover: ['section cover', '首軸カバー'],
+  feedstem: ['feed stem', 'ペン芯'], sleevepin: ['sleeve and pin', 'スリーブとピン'], reservoir: ['reservoir', 'インクタンク'], fixedcylinder: ['fixed cylinder', '固定筒'], camcylinder: ['cam cylinder', 'カム筒'],
+  shutter: ['shutter', 'シャッター'], frontbarrel: ['front barrel', '前軸'], rearbarrel: ['rear barrel', '後軸'], screwcap: ['screw cap', '尾ねじ'],
 };
 
 /* ── scene ── */
@@ -557,7 +709,7 @@ const labelBox = $('#pt-labels'), leads = $('#pt-leads'), scaleSvg = $('#pt-scal
 function build(i, keep) {
   const was = keep && { asm: S.asm, act: S.act, level: S.level };
   if (S.pen) { turn.remove(S.pen.root); S.pen.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-  const b = Builder(); PENS[items[i].dataset.pen](b);
+  const b = Builder(items[i].dataset.pen); PENS[items[i].dataset.pen](b);
   b.root.position.y = -b.L / 2; turn.add(b.root);
   let G = 0; b.parts.forEach((p) => { if (p.casts) G = Math.max(G, p.r); }); b.G = G + 0.5;
   shadows.clear(); shadows.add(shadowMesh); shadowKey = '';
@@ -636,7 +788,7 @@ function frame(now) {
 
   // the mechanism
   b.parts.forEach((p) => { p.dt = 0; p.dr = 0; });
-  if (S.act >= 0) { S.act = Math.min(1, S.act + dt / (b.dur || 4.2)); b.act(S.act, S); if (S.act >= 1) { S.act = -1; setActing(false); if (b.by.sac) squish(b, 0); } }
+  if (S.act >= 0) { S.act = Math.min(1, S.act + dt / (b.dur || 4.2)); b.act(S.act, S); if (S.act >= 1) { S.act = -1; setActing(false); } }
   if (b.rest) b.rest(S);
   if (b.by.ink) b.by.ink.lv.scale.y = Math.max(0.001, S.level);
 
@@ -652,12 +804,12 @@ function frame(now) {
     const h = p.host ? b.by[p.host] : p;
     const prog = clamp(S.asm * 1.7 - (h.seq || 0) * 0.7 / b.n, 0, 1);
     const e = Math.max(S.ex, (1 - ease(prog)) * 2.4);
-    p.g.visible = prog > 0 && (!p.interior || S.sec > 0.02 || (p.nest && S.ex > 0.02)) && !(p.whole && S.ex > 0.3);
+    p.g.visible = prog > 0 && (!p.interior || S.sec > 0.02 || (p.nest && (S.ex > 0.02 || b.open))) && !(p.whole && S.ex > 0.3);
     const lay = b.layout && Math.min(1, e);
     p.off = (b.layout ? b.layout[p.id] * lay : (h.rank || 0) * gap * e) + (p.host ? h.dt : 0) + p.dt;
     p.lifted = p.lift * Math.max(S.ex, (1 - ease(clamp(prog * 1.5 - 0.5, 0, 1))) * 2) + p.dr;
     // a second row stays where it lies on the page, however the pen turns above it
-    p.z = p.row && S.ex > 0 ? b.rowGap * S.ex : 0;
+    p.z = p.row && S.ex > 0 ? p.row * b.rowGap * S.ex : 0;
     p.g.position.set(-Math.cos(PHI) * p.lifted - Math.sin(turn.rotation.y) * p.z, p.off, Math.sin(PHI) * p.lifted + Math.cos(turn.rotation.y) * p.z);
   };
   b.parts.forEach(posOf);
@@ -667,9 +819,9 @@ function frame(now) {
   const ce = Math.cos(S.el), dir = v3.set(Math.sin(S.az) * ce, Math.sin(S.el), Math.cos(S.az) * ce);
   const fx = -b.L / 2 * S.focus;
   cam.position.set(fx, 0, 0).addScaledVector(dir, 600); cam.up.set(0, 1, 0); cam.lookAt(fx, 0, 0); cam.rotateZ(-S.roll * (1 - 0.6 * S.focus));
-  cam.translateX(-S.cx * (1 - S.focus)); cam.translateY(S.cy * (1 - S.focus) - (b.rowGap ? b.rowGap * 0.5 * S.ex * Math.sin(S.el) : 0));
-  cam.zoom = S.zoom; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  const pxmm = S.px * S.zoom;
+  cam.translateX(-S.cx * (1 - S.focus)); cam.translateY(S.cy * (1 - S.focus) - (b.rowGap ? b.rowGap * (b.rows - 1) * 0.5 * S.ex * Math.sin(S.el) : 0));
+  cam.zoom = S.zoom * (1 - (1 - (b.fit || 1)) * S.ex); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  const pxmm = S.px * cam.zoom;
   // the engraving keeps its own fineness at any zoom: hatch and outline are set in screen px, and
   // their floors sit a quarter of the way down (at 1.05 mm the nib view's hatch swelled into bands)
   SH.pitch.value = Math.max(1.05 / 4, 4.4 / pxmm); SH.hull.value = Math.max(0.03, 1.05 / pxmm);
@@ -679,14 +831,14 @@ function frame(now) {
   const m = v3b.set(Math.sin(ALPHA), 0, Math.cos(ALPHA)).transformDirection(turn.matrixWorld);
   plane.normal.copy(m).negate(); plane.constant = S.sec > 0.995 ? 0 : (1 - ease(S.sec)) * 9 + (S.sec < 0.01 ? 1e4 : 0);
 
-  if (b.rowGap) { plane2.normal.copy(plane.normal); plane2.constant = plane.constant - plane.normal.z * b.rowGap * S.ex; }
+  if (b.rowGap) CLIPS.forEach(([c], n) => { if (n) { c.normal.copy(plane.normal); c.constant = plane.constant - plane.normal.z * n * b.rowGap * S.ex; } });
   const cut = S.sec > 0.02;
   b.parts.forEach((p) => {
     if (!p.cap) return;
     const on = cut && p.g.visible, o = p.cap.sheet; o.visible = on; p.cap.marks.forEach((x) => { x.visible = on; });
     if (!on) return;
     // the sheet lies in the section plane, as long as its part and centred on it
-    const pl = p.row ? plane2 : plane; o.position.set(0, (p.pf[0][0] + p.pf[p.pf.length - 1][0]) / 2, 0).applyMatrix4(p.g.matrixWorld);
+    const pl = CLIPS[p.row][0]; o.position.set(0, (p.pf[0][0] + p.pf[p.pf.length - 1][0]) / 2, 0).applyMatrix4(p.g.matrixWorld);
     pl.projectPoint(o.position, o.position); o.matrix.makeBasis(capX, v3c.crossVectors(m, capX), m); o.quaternion.setFromRotationMatrix(o.matrix); o.updateMatrixWorld();
   });
 
@@ -748,6 +900,12 @@ function frame(now) {
   const SLOTS = [];
   for (const far of [0, 1]) for (let k = 0; k < 6; k++) for (const t of [0, 1, -1, 2, -2]) SLOTS.push({ far, k, t, cost: k + Math.abs(t) * 0.6 + far * 1.5 });
   SLOTS.sort((a, z) => a.cost - z.cost);
+  // a part laid out between two rows of others has no way out sideways: its label goes off one end of it
+  const ENDS = b.layout && S.ex > 0.9 ? [1, 2, 3].flatMap((k) => [{ end: 1, k }, { end: -1, k }]) : [];
+  // failing that, its leader starts nearer one end and slips out through a gap between its neighbours
+  const GAPS = [];
+  if (ENDS.length && S.w >= 600) for (let r = 34; r <= 230; r += 14) for (const u of [0.9, -0.9, 0.6, -0.6, 0.3, -0.3]) for (const side of [1, -1]) for (const w of [0, 0.3, -0.3, 0.6, -0.6]) GAPS.push({ gap: r, u, side, w, cost: r + Math.abs(w) * 40 });
+  GAPS.sort((a, z) => a.cost - z.cost);
   const shows = (p) => p.el && p.g.visible && S.asm > 0.9 && (p.hot && !p.interior && !p.quiet || (p.quiet && S.sec > 0.5) || S.ex > 0.3 || (p.interior && S.sec > 0.5));
   const labelled = b.parts.some(shows);
   const centre = (p) => { if (p.foot && p.foot.length > 2) { let x = 0, y = 0; p.foot.forEach((v) => { x += v[0]; y += v[1]; }); p.fc = [x / p.foot.length, y / p.foot.length]; } else p.foot = null; };
@@ -768,7 +926,9 @@ function frame(now) {
   });
   const feet = b.parts.filter((p) => p.foot);
   let n = 0;
-  b.parts.forEach((p) => {
+  // taken apart, what was new in the pen chooses its spot first
+  const order = ENDS.length ? [...b.parts].sort((x, y) => (y.hot ? 1 : 0) - (x.hot ? 1 : 0)) : b.parts;
+  order.forEach((p) => {
     if (!p.el) return;
     const hide = () => { p.el.style.opacity = 0; p.ln.style.opacity = 0; };
     if (!shows(p) || !p.foot) return hide();
@@ -780,6 +940,17 @@ function frame(now) {
     const reach = (d) => { let m = 0; [p, ...into].forEach((o) => o.foot.forEach((v) => { m = Math.max(m, ((v[0] - C[0]) * nx + (v[1] - C[1]) * ny) * d); })); return m; };
     const base = pxmm + (p.hot ? 34 : 20);
     const place = (sl) => {
+      if (sl.gap) {
+        const d = sl.u < 0 ? -1 : 1, m = Math.max(...p.foot.map((v) => ((v[0] - C[0]) * sx + (v[1] - C[1]) * sy) * d)) * sl.u * d;
+        const x0 = C[0] + sx * m, y0 = C[1] + sy * m, x1 = x0 + (nx * sl.side + sx * sl.w) * sl.gap, y1 = y0 + (ny * sl.side + sy * sl.w) * sl.gap;
+        const top = sl.side > 0 ? y1 - p.lh : y1;
+        return { side: sl.side, l: [x0, y0, x1, y1], q: [x1 - p.lw / 2, top, x1 + p.lw / 2, top + p.lh] };
+      }
+      if (sl.end) {
+        const d = sl.end, m = Math.max(...p.foot.map((v) => ((v[0] - C[0]) * sx + (v[1] - C[1]) * sy) * d)), g = m + 8 * sl.k, h = d * (sx < 0 ? -1 : 1);
+        const x1 = C[0] + sx * d * g, y1 = C[1] + sy * d * g, x = x1 + h * (p.lw / 2 + 3);
+        return { side: 1, l: [C[0] + sx * d * (m - 2), C[1] + sy * d * (m - 2), x1, y1], q: [x - p.lw / 2, y1 - p.lh / 2, x + p.lw / 2, y1 + p.lh / 2] };
+      }
       const side = sl.far ? -side0 : side0, r1 = reach(side) + base + sl.k * p.lh * 0.8, a = sl.t * (p.lw / 2 + 12);
       const x1 = C[0] + nx * side * r1 + sx * a, y1 = C[1] + ny * side * r1 + sy * a;
       // The leader goes just into the part, onto its outline rather than the paper beside it. A
@@ -795,7 +966,7 @@ function frame(now) {
     // first choice: clear of everything; then a leader may cross a label; then the label may sit
     // on its own part's drawing. Never on another part, never across one: a label with nowhere
     // to go is left off.
-    const tries = [SLOTS[0], ...(p.slot ? [p.slot] : []), ...SLOTS];
+    const tries = [SLOTS[0], ...(p.slot && !p.slot.end && !p.slot.gap ? [p.slot] : []), ...SLOTS, ...ENDS];
     let slot = null, second = null, third = null;
     for (const t of tries) {
       const g = place(t);
@@ -805,6 +976,7 @@ function frame(now) {
       if (bare) second = second || t;
       else if (!others.some((o) => onInk(g.q, o))) third = third || t;
     }
+    if (!slot) slot = GAPS.find((t) => { const g = place(t); return inside(g.q) && apart(g.q) && unlined(g.q, g.l) && !others.some((o) => pierce(g.l, o) > 1) && !feet.some((o) => onInk(g.q, o)); }) || null;
     // with this many parts on a phone, a label that would cross another is left off too
     if (!(b.layout && S.w < 600)) slot = slot || second || third;
     if (!slot) return hide();
@@ -813,7 +985,7 @@ function frame(now) {
     boxes.push(o.q); segs.push(o.l);
     const [x0, y0, x1, y1] = o.l;
     p.ln.setAttribute('x1', x0); p.ln.setAttribute('y1', y0); p.ln.setAttribute('x2', x1); p.ln.setAttribute('y2', y1);
-    p.el.style.transform = `translate(${x1}px,${y1}px) translate(-50%,${o.side > 0 ? '-100%' : '0'})`;
+    p.el.style.transform = `translate(${(o.q[0] + o.q[2]) / 2}px,${o.side > 0 ? o.q[3] : o.q[1]}px) translate(-50%,${o.side > 0 ? '-100%' : '0'})`;
   });
   // the footprints, for tests/teardown-labels.spec.ts to check each leader against; the test
   // also lifts the shadows (ptShade) to see that each leader starts on its part's own ink
@@ -851,11 +1023,12 @@ const YEARS = items.map((li) => +li.dataset.year || 0);
 // The timeline is a strip of small multiples: every pen in side elevation at one
 // scale, drawn from the same profiles as the plate above it.
 function thumb(i) {
-  const b = Builder(); PENS[items[i].dataset.pen](b);
+  const b = Builder(items[i].dataset.pen); PENS[items[i].dataset.pen](b);
   let d = '';
   const path = (pts, hot) => { d += `<path${hot ? ' class="hot"' : ''} d="M${pts.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')}Z"/>`; };
   if (b.vaneOut) path(b.vaneOut.map((o) => [o[1], -o[0]]));
-  b.parts.filter((p) => p.casts && !p.nest).sort((x, y) => y.tc - x.tc).forEach((p) => path(p.pf.map((q) => [q[0], -q[1]]).concat(p.pf.slice().reverse().map((q) => [q[0], q[1]])), p.hot));
+  b.parts.filter((p) => p.sil).forEach((p) => path(p.sil.map((q) => [q[0], -q[1]]), p.hot));
+  b.parts.filter((p) => p.casts && !p.nest && !p.flat).sort((x, y) => y.tc - x.tc).forEach((p) => path(p.pf.map((q) => [q[0], -q[1]]).concat(p.pf.slice().reverse().map((q) => [q[0], q[1]])), p.hot));
   b.parts.filter((p) => p.nibSpec && !p.interior).forEach((p) => { const o = p.nibSpec, w = o.R * 0.8; path([[o.t0, 0], [o.t0 + o.len * 0.5, -w], [o.t0 + o.len, -w * 0.8], [o.t0 + o.len, w * 0.8], [o.t0 + o.len * 0.5, w]], o.hot); });
   b.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   // ancestors get cells half as wide again, so one scale holds across the strip
@@ -874,7 +1047,8 @@ function select(i, fromPlay) {
   if (!fromPlay) stopPlay();
   build(i);
   // the solids arrive after the plate is up; if this pen is still on it, they take the place of the profiles
-  if (items[i].dataset.pen === 'piston' && !MODEL.barrel) askModel().then(() => { if (S.i === i) build(i, true); }).catch(() => { modelAsked = null; });
+  const pen = items[i].dataset.pen;
+  if (FILES[pen] && !MODEL[pen]) askModel(pen).then(() => { if (S.i === i) build(i, true); }).catch(() => { delete asked[pen]; });
   items.forEach((li, k) => { li.tick.setAttribute('aria-current', k === i); li.classList.toggle('on', k === i); });
   cap.innerHTML = items[i].innerHTML; $('#pt-note').innerHTML = items[i].querySelector('.nt').innerHTML;
   const a = ACT[items[i].dataset.act]; actBtn.children[0].textContent = a[0]; actBtn.children[1].textContent = a[1]; setActing(false);

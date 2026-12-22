@@ -1,0 +1,15 @@
+partdown 2
+part "Barrel" {
+  material "Hard rubber" (density: 0.0012 g/mm3)
+  color "#3a3634"
+  made by turn then mill then drill
+  sketch profile on xz { wall = path([35, 4.4], line([35, 5.1]), line([44, 5.4]), line([118.6, 5.4]), spline([[119.5, 5.2], [120, 4.6]]), line([120, 0]), line([117.2, 0]), line([117.2, 4.4])) }
+  body = revolve(profile, axis: x)
+  // The lever lies in this slot, flush with the barrel
+  sketch slot_plan on xy(8) { opening = rect(33.6, 2.4, center: [92.3, 0], corner: 0.4) }
+  lever_slot = cut(slot_plan, depth: 6)
+  sketch pin_plan on xz(-5) { bore = circle(d: 0.9, center: [82, 4.7]) }
+  pin_hole = cut(pin_plan)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+  frame pivot = place(origin: [82, 0, 4.7], z: [0, 1, 0], x: [1, 0, 0])
+}

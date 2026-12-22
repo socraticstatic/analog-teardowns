@@ -1,0 +1,12 @@
+partdown 2
+assembly "Eyedropper filler" {
+  use barrel = part("barrel.part")
+  use nib = part("nib.part")
+  use feed = part("feed.part")
+  use section = part("section.part")
+  frame pen = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+  joint section_place = fixed(pen, section.datum, same_way: true)
+  joint barrel_slide = prismatic(section.datum, barrel.datum, same_way: true, limit: 0..60, at: 0)
+  joint nib_place = fixed(section.datum, nib.datum, same_way: true)
+  joint feed_place = fixed(section.datum, feed.datum, same_way: true)
+}

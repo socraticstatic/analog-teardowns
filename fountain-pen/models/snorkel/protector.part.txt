@@ -1,0 +1,12 @@
+partdown 2
+part "Sac protector" {
+  material "Stainless steel" (density: 0.0079 g/mm3)
+  color "#9aa0a6"
+  made by form
+  // A thin metal shell round the sac. Air reaches the sac through its slots
+  sketch profile on xz { wall = path([43.6, 2.5], line([43.6, 3.32]), line([87, 3.32]), line([87, 1.2]), line([86.7, 1.2]), line([86.7, 3.04]), line([44, 3.04]), line([44, 2.5])) }
+  body = revolve(profile, axis: x)
+  sketch slots_plan on xy(6) { slots = repeat(slot(from: [54, 0], to: [62, 0], width: 1.4), at: [[0, 0], [16, 0]]) }
+  slots = cut(slots_plan)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Section" {
+  material "Hard rubber" (density: 0.0012 g/mm3)
+  color "#3a3634"
+  made by turn then thread
+  sketch profile on xz { wall = path([18, 3.08], line([18, 3.75]), line([18.5, 4]), line([19.3, 4]), spline([[21, 3.82], [25, 3.9], [30, 4.15], [34, 4.3]]), line([34, 3.32]), line([35, 3.32]), line([35.3, 3.75]), line([41, 3.75]), line([41.3, 3.32]), line([42.5, 3.32]), line([42.5, 2.8]), line([26.6, 2.8]), line([26.6, 3.08])) }
+  body = revolve(profile, axis: x)
+  // The joint is the only seal, so it is long and gets a little grease
+  sketch joint_groove on xz { vee = polygon([[33.75, 3.76], [34.04, 3.33], [34.16, 3.33], [34.45, 3.76]]) }
+  joint_thread = cut(joint_groove, along: helix(pitch: 0.8, turns: 9.38, about: x))
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

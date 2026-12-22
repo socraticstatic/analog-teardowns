@@ -1,0 +1,14 @@
+partdown 2
+part "Pump tube" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#b9a04a"
+  made by turn then mill
+  sketch profile on xz { wall = path([92.45, 1.62], line([92.45, 2.9]), line([107, 2.9]), line([107, 1.62]), line([106.2, 1.62]), line([106.2, 2.4]), line([93.3, 2.4]), line([93.3, 1.62])) }
+  body = revolve(profile, axis: x)
+  // The pin on the plunger runs in this slot, and turns into the notch to lock
+  sketch slot_plan on xy(5) { slot_line = rect(7.6, 0.9, center: [102.5, 0]) }
+  long_slot = cut(slot_plan, depth: 4)
+  sketch notch_plan on xy(5) { notch = rect(1.2, 2.4, center: [99.3, -0.85]) }
+  notch = cut(notch_plan, depth: 4)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

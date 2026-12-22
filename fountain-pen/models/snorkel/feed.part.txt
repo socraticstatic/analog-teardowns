@@ -1,0 +1,16 @@
+partdown 2
+part "Feed" {
+  material "Hard rubber" (density: 0.0012 g/mm3)
+  color "#6a6460"
+  made by turn then mill then drill
+  sketch profile on xz { wall = path([1.6, 0], line([1.6, 1.2]), spline([[4, 1.75], [9, 2.72], [14.95, 3.42]]), line([15, 3]), line([27, 3]), line([27, 0])) }
+  body = revolve(profile, axis: x)
+  sketch under on xz { sweep_up = path([0, 0.7], line([1.6, 0.7]), spline([[4, 0.1], [8, -1.8], [11.5, -4.4]]), line([11.5, -7]), line([0, -7])) }
+  underside = cut(under)
+  // The snorkel tube slides through the middle
+  sketch bore_plan on yz(28) { bore = circle(d: 2.1, center: [0, -0.35]) }
+  tube_bore = cut(bore_plan)
+  sketch channel_plan on xy(5) { channel = rect(24, 0.35, center: [14.5, 0]) }
+  channel = cut(channel_plan, depth: 3.6)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

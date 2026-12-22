@@ -1,0 +1,10 @@
+partdown 2
+part "Cartridge" {
+  material "Polyethylene" (density: 0.00093 g/mm3)
+  color "#7a2f35"
+  made by mold
+  // Sealed at the factory. The pen pierces it
+  sketch profile on xz { wall = path([39.2, 1.18], line([39.2, 2.9]), line([46, 2.9]), line([47.4, 3.8]), line([95, 3.8]), spline([[96.6, 3.6], [97.4, 2.8]]), line([97.4, 0]), line([96.8, 0]), spline([[96.7, 2.4], [96.2, 3.1], [94.6, 3.3]]), line([47.6, 3.3]), line([46.2, 2.4]), line([46.2, 1.18])) }
+  body = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

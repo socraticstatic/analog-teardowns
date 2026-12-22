@@ -1,0 +1,12 @@
+partdown 2
+part "Sleeve and pin" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#b84a3a"
+  made by turn then braze
+  sketch profile on xz { wall = path([45, 3.03], line([45, 4]), line([56, 4]), line([56, 3.35]), line([49.5, 3.35]), line([49.5, 3.03])) }
+  body = revolve(profile, axis: x)
+  // The pin goes through the straight slot into the rear cam
+  sketch pin_plan on xy(-3.6) { pin = circle(d: 1.4, center: [51, 0]) }
+  pin = extrude(pin_plan, 1.95, down: true)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

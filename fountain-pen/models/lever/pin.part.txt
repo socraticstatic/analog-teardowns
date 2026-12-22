@@ -1,0 +1,9 @@
+partdown 2
+part "Pivot pin" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#b9a04a"
+  made by saw
+  sketch pin_plan on xz { round_bar = circle(d: 0.86, center: [82, 4.7]) }
+  pin = extrude(pin_plan, 5, both: true)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

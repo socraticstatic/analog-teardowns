@@ -1,0 +1,13 @@
+partdown 2
+part "Plunger" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#b84a3a"
+  made by turn then drill
+  // Pressed down it is locked. Released, the spring throws it back
+  sketch profile on xz { wall = path([79.9, 0.8], line([79.9, 1.35]), line([80.3, 1.55]), line([98.8, 1.55]), line([98.8, 2.3]), line([99.8, 2.3]), line([99.8, 1.55]), line([108.3, 1.55]), line([108.3, 2.3]), line([111.7, 2.3]), line([112.3, 1.7]), line([112.3, 0]), line([82.8, 0]), line([82.8, 1.08]), line([80.7, 1.08]), line([80.3, 0.8])) }
+  body = revolve(profile, axis: x)
+  frame pin_side = place(origin: [99.3, -1.45, 1.9], z: [0, -0.607, 0.795])
+  sketch pin_plan on pin_side { pin = circle(d: 0.75) }
+  pin = extrude(pin_plan, 0.42, from: -0.35)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Barrel" {
+  material "Polystyrene" (density: 0.00105 g/mm3)
+  color "#a9b8c4"
+  made by mold then thread
+  sketch profile on xz { wall = path([37.05, 4.1], line([37.05, 5.02]), spline([[46, 5.25], [56, 5.3], [66, 5.3]]), line([98, 5.3]), spline([[110, 4.8], [118, 3.8], [122, 2.6]]), line([122, 0]), line([117, 0]), line([110, 3.2]), line([100, 4.54]), line([43.6, 4.54]), line([43.6, 4.1])) }
+  body = revolve(profile, axis: x)
+  sketch joint_groove on xz { vee = polygon([[36.615, 4.07], [36.93, 4.52], [37.07, 4.52], [37.385, 4.07]]) }
+  joint_thread = cut(joint_groove, along: helix(pitch: 0.8, turns: 9.87, about: x))
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

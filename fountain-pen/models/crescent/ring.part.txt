@@ -1,0 +1,12 @@
+partdown 2
+part "Lock ring" {
+  material "Hard rubber" (density: 0.0012 g/mm3)
+  color "#3a3634"
+  made by turn then saw
+  sketch profile on xz { wall = path([71.2, 5.34], line([71.2, 5.95]), line([71.5, 6.2]), line([74.5, 6.2]), line([74.8, 5.95]), line([74.8, 5.34])) }
+  body = revolve(profile, axis: x)
+  // Under the crescent the ring holds it up. Turned until this gap is there, it lets it down
+  sketch gap_plan on xy { gap = rect(6, 2.4, center: [73, 0]) }
+  gap = cut(gap_plan, depth: 9)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

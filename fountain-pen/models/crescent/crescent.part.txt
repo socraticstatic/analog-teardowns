@@ -1,0 +1,12 @@
+partdown 2
+part "Crescent and pressure bar" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#c9a24a"
+  made by stamp then braze
+  // The bar lies along the sac, and the crescent on it stands outside the barrel
+  sketch bar_plan on xy(3.05) { bar = rect(44, 3.6, center: [73, 0], corner: 1.2) }
+  bar = extrude(bar_plan, 0.7)
+  sketch arch_plan on xz { moon = path([60, 3.4], arc([86, 3.4], through: [73, 10.9]), line([82, 3.4]), arc([64, 3.4], through: [73, 8.6])) }
+  arch = extrude(arch_plan, 1.4, both: true)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

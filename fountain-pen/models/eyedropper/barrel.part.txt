@@ -1,0 +1,12 @@
+partdown 2
+part "Barrel" {
+  material "Hard rubber" (density: 0.0012 g/mm3)
+  color "#3a3634"
+  made by turn then thread
+  // No sac and no lever: the barrel is the tank
+  sketch profile on xz { wall = path([34, 3.4], line([34, 4.3]), line([38, 4.4]), spline([[50, 4.72], [66, 4.88], [80, 4.9]]), line([112, 4.9]), spline([[117, 4.72], [120.5, 4], [122, 2.6]]), line([122, 0]), line([118.5, 0]), spline([[117.6, 2.2], [115, 3.4], [111, 3.75]]), line([46, 3.75]), line([43.5, 3.8]), line([41.8, 3.8]), line([41.8, 3.4])) }
+  body = revolve(profile, axis: x)
+  sketch joint_groove on xz { vee = polygon([[33.315, 3.37], [33.63, 3.82], [33.77, 3.82], [34.085, 3.37]]) }
+  joint_thread = cut(joint_groove, along: helix(pitch: 0.8, turns: 10.87, about: x))
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

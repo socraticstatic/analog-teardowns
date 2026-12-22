@@ -1,0 +1,9 @@
+partdown 2
+part "Front barrel" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#5a6a78"
+  made by turn
+  sketch profile on xz { wall = path([6, 2.25], line([6, 2.75]), spline([[9, 3.7], [14, 4.55], [20, 5.25], [30, 6], [40, 6.35], [52, 6.5]]), line([75.9, 6.5]), line([75.9, 5.65]), line([25.6, 5.65]), spline([[20, 4.55], [14, 3.6], [9, 2.7], [6, 2.25]])) }
+  body = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

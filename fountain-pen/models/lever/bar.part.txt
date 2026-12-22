@@ -1,0 +1,12 @@
+partdown 2
+part "Pressure bar" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#c9a24a"
+  made by stamp then drill
+  // Rigid. Nothing but the rubber of the sac pushes it back up
+  sketch bar_plan on xy(3.05) { bar = rect(62, 3.6, center: [81.5, 0], corner: 1) }
+  bar = extrude(bar_plan, 0.7)
+  sketch holes_plan on xy(8) { holes = repeat(circle(d: 0.95), at: [[110.5, -1.05], [110.5, 1.05]]) }
+  guide_holes = cut(holes_plan)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

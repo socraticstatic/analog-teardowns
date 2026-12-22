@@ -1,0 +1,13 @@
+partdown 2
+part "Lever" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#c9a24a"
+  made by saw then grind then drill
+  // Raised by its long end, the short end goes down and presses the bar
+  sketch side_view on xz { outline = path([76.2, 4.1], line([76.2, 4.9]), line([77, 5.35]), line([107, 5.35]), line([108.6, 5.9]), line([108.8, 5.5]), line([107.6, 4.75]), line([84, 4.1]), line([82.4, 3.82]), line([77, 3.82])) }
+  lever = extrude(side_view, 2.1, both: true)
+  sketch pin_plan on xz(-5) { bore = circle(d: 0.92, center: [82, 4.7]) }
+  pin_hole = cut(pin_plan)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+  frame pivot = place(origin: [82, 0, 4.7], z: [0, 1, 0], x: [1, 0, 0])
+}

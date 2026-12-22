@@ -1,0 +1,14 @@
+partdown 2
+part "Rear barrel" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#5a6a78"
+  made by turn then mill
+  sketch profile on xz { wall = path([76, 5.65], line([76, 6.5]), line([100, 6.45]), spline([[116, 6.25], [130, 5.8], [140, 5.3]]), line([140, 3.95]), line([139, 3.95]), line([139, 3.9]), line([133, 3.9]), line([132.7, 4.44]), line([131.5, 4.44]), line([131.5, 4.4]), line([125, 4.4]), line([120, 5.65])) }
+  body = revolve(profile, axis: x)
+  sketch cap_groove on xz { vee = polygon([[132.615, 3.87], [132.93, 4.32], [133.07, 4.32], [133.385, 3.87]]) }
+  cap_thread = cut(cap_groove, along: helix(pitch: 0.8, turns: 8.5, about: x))
+  // Turns the cam cylinder with it
+  sketch key_plan on xy { key = rect(4, 1, center: [84, -5.5]) }
+  key = extrude(key_plan, 1.4, both: true)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

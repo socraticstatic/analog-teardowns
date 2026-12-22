@@ -1,0 +1,16 @@
+partdown 2
+part "Section" {
+  material "Polystyrene" (density: 0.00105 g/mm3)
+  color "#4a4642"
+  made by mold then thread
+  // The small tube at the back pierces the cartridge
+  sketch profile on xz { wall = path([4.2, 1.32], line([4.2, 1.55]), line([5, 1.89]), spline([[9, 2.54], [14, 3.29], [20, 3.89], [28, 4.29], [36, 4.59]]), line([36.05, 4.59]), line([36.05, 4.95]), line([37, 4.95]), line([37, 4.02]), line([38, 4.02]), line([38.3, 4.45]), line([43.5, 4.45]), line([43.8, 4.02]), line([45, 4.02]), line([45, 3.35]), line([38.6, 3.35]), line([38.6, 1.15]), line([45.2, 1.15]), line([46, 0.95]), line([46, 0.6]), line([30.5, 0.6]), line([30.5, 1.32])) }
+  body = revolve(profile, axis: x)
+  sketch joint_groove on xz { vee = polygon([[37.05, 4.46], [37.34, 4.03], [37.46, 4.03], [37.75, 4.46]]) }
+  joint_thread = cut(joint_groove, along: helix(pitch: 0.8, turns: 8.38, about: x))
+  sketch under on xz { slope = polygon([[3, 0.6], [5, 0.2], [9.5, -3], [10, -6], [3, -6]]) }
+  under_cut = cut(under)
+  sketch open_top on xy(6) { slot_line = rect(9, 0.4, center: [8, 0]) }
+  ink_slot = cut(open_top, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

@@ -1,0 +1,16 @@
+partdown 2
+part "Inlaid nib" {
+  material "14 ct gold" (density: 0.0135 g/mm3)
+  color "#d9b04a"
+  made by stamp then form then grind
+  // Let into the top of the section, flush with it
+  sketch sheet on xz { wall = path([0, 1.05], line([0, 1.35]), spline([[5, 2.25], [9, 2.9], [14, 3.65], [20, 4.25], [23, 4.42]]), line([23, 4.08]), spline([[20, 3.91], [14, 3.31], [9, 2.56], [5, 1.91], [0, 1.05]])) }
+  shell_form = revolve(sheet, axis: x)
+  sketch plan on xy(8) { leaf = path([-0.2, 0.3], spline([[3, 0.9], [8, 2.1], [12, 2.7]]), line([22, 0.5]), line([22, -0.5]), line([12, -2.7]), spline([[8, -2.1], [3, -0.9], [-0.2, -0.3]])) }
+  trimmed = cut(plan, depth: 14, outside: true)
+  sketch lower on xy(0.2) { all = rect(80, 20) }
+  upper_half = cut(lower, depth: 10)
+  sketch vent on xy(8) { slit = rect(9.5, 0.12, center: [4.5, 0]) }
+  slit = cut(vent, depth: 8)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

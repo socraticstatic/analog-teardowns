@@ -1,0 +1,12 @@
+partdown 2
+part "Blind cap" {
+  material "Hard rubber" (density: 0.0012 g/mm3)
+  color "#3a3634"
+  made by turn then thread
+  // Unscrew this first
+  sketch profile on xz { wall = path([108.05, 4.8], line([108.05, 6.15]), line([116, 6]), spline([[121, 5.4], [124.6, 4.2], [126, 2.6]]), line([126, 0]), line([120.5, 0]), line([120.5, 3.2]), line([116.4, 3.2]), line([116.4, 5.24]), line([114.8, 5.24]), line([114.8, 4.8])) }
+  body = revolve(profile, axis: x)
+  sketch cap_groove on xz { vee = polygon([[107.315, 4.77], [107.63, 5.22], [107.77, 5.22], [108.085, 4.77]]) }
+  cap_thread = cut(cap_groove, along: helix(pitch: 0.8, turns: 9.63, about: x))
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}
