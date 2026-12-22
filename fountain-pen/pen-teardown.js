@@ -900,6 +900,8 @@ function frame(now) {
   const SLOTS = [];
   for (const far of [0, 1]) for (let k = 0; k < 6; k++) for (const t of [0, 1, -1, 2, -2]) SLOTS.push({ far, k, t, cost: k + Math.abs(t) * 0.6 + far * 1.5 });
   SLOTS.sort((a, z) => a.cost - z.cost);
+  // a part laid out between two rows of others has no way out sideways: its label goes off one end of it
+  const ENDS = b.layout && S.ex > 0.9 ? [1, 2, 3].flatMap((k) => [{ end: 1, k }, { end: -1, k }]) : [];
   const shows = (p) => p.el && p.g.visible && S.asm > 0.9 && (p.hot && !p.interior && !p.quiet || (p.quiet && S.sec > 0.5) || S.ex > 0.3 || (p.interior && S.sec > 0.5));
   const labelled = b.parts.some(shows);
   const centre = (p) => { if (p.foot && p.foot.length > 2) { let x = 0, y = 0; p.foot.forEach((v) => { x += v[0]; y += v[1]; }); p.fc = [x / p.foot.length, y / p.foot.length]; } else p.foot = null; };
@@ -920,7 +922,9 @@ function frame(now) {
   });
   const feet = b.parts.filter((p) => p.foot);
   let n = 0;
-  b.parts.forEach((p) => {
+  // taken apart, what was new in the pen chooses its spot first
+  const order = ENDS.length ? [...b.parts].sort((x, y) => (y.hot ? 1 : 0) - (x.hot ? 1 : 0)) : b.parts;
+  order.forEach((p) => {
     if (!p.el) return;
     const hide = () => { p.el.style.opacity = 0; p.ln.style.opacity = 0; };
     if (!shows(p) || !p.foot) return hide();
@@ -932,6 +936,11 @@ function frame(now) {
     const reach = (d) => { let m = 0; [p, ...into].forEach((o) => o.foot.forEach((v) => { m = Math.max(m, ((v[0] - C[0]) * nx + (v[1] - C[1]) * ny) * d); })); return m; };
     const base = pxmm + (p.hot ? 34 : 20);
     const place = (sl) => {
+      if (sl.end) {
+        const d = sl.end, m = Math.max(...p.foot.map((v) => ((v[0] - C[0]) * sx + (v[1] - C[1]) * sy) * d)), g = m + 8 * sl.k, h = d * (sx < 0 ? -1 : 1);
+        const x1 = C[0] + sx * d * g, y1 = C[1] + sy * d * g, x = x1 + h * (p.lw / 2 + 3);
+        return { side: 1, l: [C[0] + sx * d * (m - 2), C[1] + sy * d * (m - 2), x1, y1], q: [x - p.lw / 2, y1 - p.lh / 2, x + p.lw / 2, y1 + p.lh / 2] };
+      }
       const side = sl.far ? -side0 : side0, r1 = reach(side) + base + sl.k * p.lh * 0.8, a = sl.t * (p.lw / 2 + 12);
       const x1 = C[0] + nx * side * r1 + sx * a, y1 = C[1] + ny * side * r1 + sy * a;
       // The leader goes just into the part, onto its outline rather than the paper beside it. A
@@ -947,7 +956,7 @@ function frame(now) {
     // first choice: clear of everything; then a leader may cross a label; then the label may sit
     // on its own part's drawing. Never on another part, never across one: a label with nowhere
     // to go is left off.
-    const tries = [SLOTS[0], ...(p.slot ? [p.slot] : []), ...SLOTS];
+    const tries = [SLOTS[0], ...(p.slot && !p.slot.end ? [p.slot] : []), ...SLOTS, ...ENDS];
     let slot = null, second = null, third = null;
     for (const t of tries) {
       const g = place(t);
@@ -965,7 +974,7 @@ function frame(now) {
     boxes.push(o.q); segs.push(o.l);
     const [x0, y0, x1, y1] = o.l;
     p.ln.setAttribute('x1', x0); p.ln.setAttribute('y1', y0); p.ln.setAttribute('x2', x1); p.ln.setAttribute('y2', y1);
-    p.el.style.transform = `translate(${x1}px,${y1}px) translate(-50%,${o.side > 0 ? '-100%' : '0'})`;
+    p.el.style.transform = `translate(${(o.q[0] + o.q[2]) / 2}px,${o.side > 0 ? o.q[3] : o.q[1]}px) translate(-50%,${o.side > 0 ? '-100%' : '0'})`;
   });
   // the footprints, for tests/teardown-labels.spec.ts to check each leader against; the test
   // also lifts the shadows (ptShade) to see that each leader starts on its part's own ink
