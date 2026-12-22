@@ -1,0 +1,12 @@
+partdown 2
+part "Overhead lamps" {
+  material "ABS"
+  color "#c8c4b8"
+  made by mold
+  // worked out: the cabin is seen in the film, but not this piece up close
+  sketch strip_plan on xy(1176.9) { outline = repeat(rect(12, 122), at: [[358, -275], [358, -137.5], [358, 0], [358, 137.5], [358, 275]]) }
+  strip = extrude(strip_plan, 1)
+  sketch lamps_plan on xy(1173.5) { outline = repeat(rect(12, 15, corner: 2), at: [[358, -325], [358, -305], [358, -285], [358, -265], [358, -245], [358, -225], [358, -187.5], [358, -167.5], [358, -147.5], [358, -127.5], [358, -107.5], [358, -87.5], [358, -50], [358, -30], [358, -10], [358, 10], [358, 30], [358, 50], [358, 87.5], [358, 107.5], [358, 127.5], [358, 147.5], [358, 167.5], [358, 187.5], [358, 225], [358, 245], [358, 265], [358, 285], [358, 305], [358, 325]]) }
+  lamps = extrude(lamps_plan, 4.4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,24 @@
+partdown 2
+part "Dash" {
+  material "Polyurethane foam" (density: 60 kg/m3)
+  color "#3a3c40"
+  made by mold then machine
+  // worked out: the cabin is seen in the film, but not this piece up close
+  sketch body_plan on xz(-690) { outline = polygon([[692, 590], [692, 863], [604, 867], [592, 894], [640, 926], [930, 930], [1062, 862], [1062, 590]], corner: 12) }
+  body = extrude(body_plan, 1380)
+  sketch hood_plan on xz(-24) { outline = polygon([[600, 900], [600, 944], [622, 956], [860, 944], [895, 922], [895, 900]], corner: 5) }
+  hood = extrude(hood_plan, 224)
+  sketch knee_l_plan on xz(-655) { outline = polygon([[606, 486], [606, 560], [700, 606], [790, 606], [790, 520], [740, 471], [626, 471]], corner: 12) }
+  knee_l = extrude(knee_l_plan, 515)
+  sketch knee_r_plan on xz(140) { outline = polygon([[606, 486], [606, 560], [700, 606], [790, 606], [790, 520], [740, 471], [626, 471]], corner: 12) }
+  knee_r = extrude(knee_r_plan, 515)
+  sketch vents_plan on yz(720) { outline = repeat(rect(120, 7, corner: 3), at: [[-590, 826], [-590, 810], [-590, 794], [-590, 778], [-590, 762], [-300, 826], [-300, 810], [-300, 794], [-300, 778], [-300, 762]]) }
+  vents = cut(vents_plan, depth: 30)
+  sketch box_line_plan on yz(701) { outline = rect(392, 116, center: [-446, 676], corner: 14) }
+  box_line = cut(box_line_plan, depth: 9)
+  sketch box_lid_plan on yz(692.5) { outline = rect(384, 108, center: [-446, 676], corner: 11) }
+  box_lid = extrude(box_lid_plan, 10)
+  sketch seams_plan on xy(940) { outline = repeat(rect(300, 4), at: [[780, 350], [780, -350]]) }
+  seams = cut(seams_plan, depth: 16)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

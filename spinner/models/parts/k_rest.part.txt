@@ -1,0 +1,12 @@
+partdown 2
+part "Armrest" {
+  material "Polyurethane foam" (density: 60 kg/m3)
+  color "#3a3c40"
+  made by sew
+  // worked out: the cabin is seen in the film, but not this piece up close
+  sketch lid_plan on xz(-108) { outline = polygon([[-520, 567], [-520, 610], [-490, 628], [-120, 628], [-88, 606], [-88, 567]], corner: 16) }
+  lid = extrude(lid_plan, 216)
+  sketch stitch_plan on xy(628) { outline = repeat(rect(340, 3), at: [[-305, 70], [-305, -70]]) }
+  stitch = cut(stitch_plan, depth: 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

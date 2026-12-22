@@ -65,9 +65,10 @@ const CHAPTERS = [
     slide: ['Taken apart', percent, 0], runs: true, view: { target: [-1.42, 0.56, 0], w: 1.95, h: 1.05, tall: [1.75, 1.6], az: 128, el: 20 }, spread: [-1.5, 0.62, 0, 2.75, 1.65, 2.6, 2.5], late: true,
     marks: { 1982: [['Crankshaft', '69 mm stroke', bit('crank', -0.03, 0.03, 0), 1], ['Case', 'splits down the middle', bit('case_l', -0.1, 0.09, -0.06)], ['Cylinder', '85.5 mm bore', () => garage.cars['1982'].engine.sets[2].barrel.localToWorld(new Vector3(0, 0.05, -0.16)), 1], ['Head', 'one for two cylinders', bit('head_l', 0, 0.05, -0.25), 1], ['Rocker cover', '', bit('cover_l', 0, 0.03, -0.34)], ['Fan housing', 'air cooled', bit('shroud', 0.08, 0.34, 0), 1], ['Generator', 'turns the fan', bit('dynamo', -0.1, 0.26, 0)], ['Flywheel', '', bit('wheel', 0.16, 0.13, 0)], ['Gearbox', 'ahead of the engine', bit('gearbox', 0.45, 0.1, 0), 1], ['Carburettor', 'one a side', bit('carb_l', -0.02, 0.23, -0.25)], ['Exhaust drum', '', bit('drum_l', -0.25, 0.12, -0.59)]] } },
   { id: 'cabin', nav: 'Cabin', pick: CARS, title: { 1982: 'Two seats and no steering wheel', k: 'Two sticks and old screens', 2099: 'A cabin from one photograph' },
-    text: { 1982: 'The sheets give the pilot a drive control and a brake control. Both doors swing up from the front, each held by a gas strut.', k: 'One stick stands by the door and one at the center. The screens were drawn to look old and unreliable.', 2099: 'Two harness seats, a tablet and a bulkhead of equipment. Both doors hang from the roof.' },
-    basis: { 1982: 'Laid out from the art department\u2019s cockpit sheet and the film. The hinges and struts are worked out.', k: 'The cabin comes with Lor.Hang.Chuan\u2019s model of the car (CC BY 4.0), with screens redrawn from the studio\u2019s boards. The hinge is worked out.', 2099: 'A sketch from one photograph. How the doors open is worked out.' },
-    slide: ['Doors', percent, 1], view: { 1982: { target: [0.05, 0.98, -0.2], w: 5.6, h: 2.7, tall: [3.6, 3.1], az: 80, el: 20 }, k: { target: [-0.05, 1.12, -0.2], w: 6.3, h: 3, tall: [3.2, 3.1], az: 104, el: 24 }, 2099: { target: [0, 0.92, -0.2], w: 6.4, h: 2.5, tall: [3.3, 3.0], az: 80, el: 8 } }, cabin: true, marks: {} },
+    text: { 1982: 'The sheets give the pilot a drive control and a brake control. Both doors swing up from the front. Slide on, and the cabin lifts out.', k: 'One stick stands by the door and one at the center. The screens were drawn to look old and unreliable. Slide on, and the cabin comes out in pieces.', 2099: 'Two harness seats, a tablet and a bulkhead of equipment. Both doors hang from the roof. Slide on, and the cabin lifts out.' },
+    basis: { 1982: 'Laid out from the art department\u2019s cockpit sheet and the film. The hinges and the belts are worked out.', k: 'The shell, sticks and screen housings come with Lor.Hang.Chuan\u2019s model (CC BY 4.0), with screens redrawn from the studio\u2019s boards. The seats, dash, console and overhead panel are worked out.', 2099: 'A sketch from one photograph. How the doors open is worked out.' },
+    slide: ['Doors, then the cabin', (v) => (v <= 0.5 ? `doors ${percent(v * 2)}` : `cabin out ${percent(v * 2 - 1)}`), 0.5], view: { 1982: { target: [0.05, 0.98, -0.2], w: 5.6, h: 2.7, tall: [3.6, 3.1], az: 80, el: 20, out: { target: [0.15, 1.82, 0], w: 2.9, h: 1.7, tall: [2.5, 2.2], az: 62, el: 26 } }, k: { target: [-0.05, 1.12, -0.2], w: 6.3, h: 3, tall: [3.2, 3.1], az: 104, el: 24, out: { target: [0.2, 1.68, 0], w: 3.1, h: 2.1, tall: [2.7, 2.6], az: 118, el: 20 } }, 2099: { target: [0, 0.92, -0.2], w: 6.4, h: 2.5, tall: [3.3, 3.0], az: 80, el: 8, out: { target: [0.1, 1.95, 0], w: 3.0, h: 1.8, tall: [2.6, 2.3], az: 66, el: 22 } } }, cabin: true,
+    marks: { 1982: [['Main console', 'three screens', on('cabin', 0.5, 0.84, -0.3), 1], ['Speakers', 'round the headrest', on('cabin', -0.5, 1.03, -0.43), 1], ['Belts', '', on('cabin', -0.5, 0.56, -0.35), 1], ['Hand control', '', on('cabin', 0.1, 0.62, -0.62), 1], ['Center console', '', on('cabin', -0.1, 0.62, 0)]], k: [['Dash', 'screens in its face', on('dash', 0.7, 0.93, 0.35), 1], ['Overhead panel', 'thirty toggles', on('over', 0.32, 1.23, 0), 1], ['Headrest', '', on('head_l', -0.52, 1.08, -0.43)], ['Cushion', 'channelled', on('cushion_l', -0.36, 0.8, -0.43), 1], ['Five-point belt', '', on('belt_l', -0.2, 0.54, -0.43), 1], ['Seat shell', '', on('shell_l', -0.42, 0.8, -0.64)], ['Seat rails', '', on('rail_l', -0.3, 0.38, -0.58)], ['Console', 'keys, lever, armrest', on('console', -0.3, 0.6, -0.08)]], 2099: [['Dash', '', on('interior', 0.75, 0.87, -0.4), 1], ['Harness seat', '', on('interior', -0.35, 0.85, -0.42), 1], ['Tablet', '', on('interior', 0.075, 0.64, 0), 1], ['Control arm', '', on('interior', 0.19, 0.69, -0.66), 1], ['Equipment', 'on the bulkhead', on('interior', -0.72, 0.9, -0.5)]] } },
 ];
 const view = () => C().view[S.car] ?? C().view;
 const S = { n: -1, car: '1982', still: calm.matches, playing: false, time: 4, crank: 0.5, whirl: 0, values: Object.fromEntries(CHAPTERS.map((c) => [c.id, c.slide ? c.slide[2] : 0])) };
@@ -118,8 +119,10 @@ function goal() {
   const c = C(), v = view(), w = W - frame.left - frame.right, h = Math.max(120, H - frame.top - frame.bottom), upright = w < h, tan = Math.tan(camera.fov * RAD / 2);
   let [vw, vh] = upright && v.tall ? v.tall : [v.w, v.h]; const target = new Vector3(...v.target);
   if (c.spread) { const [x, y, z, ww, hh, tw, th] = c.spread, t = ease(S.values[c.id]); target.lerp(new Vector3(x, y, z), t); vw += ((upright ? tw : ww) - vw) * t; vh += ((upright ? th : hh) - vh) * t; }
+  let { az, el } = v;
+  if (c.cabin) { const t = ease(takeOut()), o = v.out, [ow, oh] = upright ? o.tall : [o.w, o.h]; target.lerp(new Vector3(...o.target), t); vw += (ow - vw) * t; vh += (oh - vh) * t; az += (o.az - az) * t; el += (o.el - el) * t; }
   if (c.rise) target.y += height() * 0.72;
-  return { target, dist: Math.max(vh / h, vw / w) * H / (2 * tan) * hand.zoom, az: v.az + hand.az, el: clamp(v.el + hand.el, -70, 85), x: (frame.right - frame.left) / 2, y: (frame.bottom - frame.top) / 2 };
+  return { target, dist: Math.max(vh / h, vw / w) * H / (2 * tan) * hand.zoom, az: az + hand.az, el: clamp(el + hand.el, -70, 85), x: (frame.right - frame.left) / 2, y: (frame.bottom - frame.top) / 2 };
 }
 function aim() {
   const g = goal(), t = ease(travel);
@@ -158,7 +161,7 @@ addEventListener('keydown', (e) => {
 const svg = document.querySelector('#marks svg'), pool = [];
 function names() {
   const c = C(), small = W < 760 || H < 520, list = [], v = new Vector3();
-  const showing = travel > 0.97 && !(c.id === 'apart' && S.values.apart < 0.7) && !(c.slice && S.values.cut < 0.6) && !(c.late && S.values.engine < 0.72);
+  const showing = travel > 0.97 && !(c.id === 'apart' && S.values.apart < 0.7) && !(c.slice && S.values.cut < 0.6) && !(c.late && S.values.engine < 0.72) && !(c.cabin && S.values.cabin < 0.9);
   const all = Array.isArray(c.marks) ? c.marks : c.marks[S.car] ?? [];
   for (const [name, note, where, phone] of showing ? all : []) {
     if (small && !phone) continue;
@@ -210,6 +213,7 @@ function resize() {
   if (C()) sync();
   measure(); dirty = true;
 }
+const takeOut = () => clamp(S.values.cabin * 2 - 1);
 const height = () => 1.05 * smooth(0.35, 1, S.values.lift);
 function draw() {
   const c = C(), v = S.values, arrive = clamp(travel * 1.5 - 0.2);
@@ -219,8 +223,8 @@ function draw() {
     const lift = c.rise ? v.lift : 0, apart = c.id === 'apart' ? v.apart * arrive : 0;
     car.body.visible = !c.solo;
     if (car.engine) car.engine.root.userData.apart = c.id === 'engine' ? v.engine : 0;
-    garage.pose(car, { lift, apart, doors: c.cabin ? ease(v.cabin) : 0, spin: 0, steer: 0, whirl: S.whirl, crank: S.crank, height: c.rise ? height() : 0, scout: 0, inner: !c.all && !(c.cabin && id === '2099') });
-    garage.skin(car, { ghost: c.ghost ? c.ghost * arrive : 0, cut: c.slice ? v.cut * arrive : 0 });
+    garage.pose(car, { lift, apart, doors: c.cabin ? ease(clamp(v.cabin * 2)) : 0, out: c.cabin ? takeOut() * arrive : 0, spin: 0, steer: 0, whirl: S.whirl, crank: S.crank, height: c.rise ? height() : 0, scout: 0, inner: !c.all && !(c.cabin && (id === '2099' || takeOut() > 0)) });
+    garage.skin(car, { ghost: c.ghost ? c.ghost * arrive : 0, cut: c.slice ? v.cut * arrive : 0, ...(c.cabin && { ghost: 1.08 * smooth(0, 0.5, takeOut()) * arrive, inside: 0 }) });
     for (const [k, g] of Object.entries(car.G)) g.visible = c.solo ? k === 'engine' : !(c.cabin && ['canopy', 'roof', 'k_glass', 'pilotfish'].includes(k)) && !(c.all && k === 'pilotfish');
     if (c.rise) set.jet.position.set(0, height() * 0.5 + 0.12, 0);
   }
