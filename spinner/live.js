@@ -33,8 +33,8 @@ const PLACE = { 1982: [0.4, -2.75], k: [0, 0], 2099: [-0.4, 2.75] };
 const on = (piece, x, y, z) => () => { const car = garage.cars[S.car], g = car.G[piece]; return new Vector3(x, y, z).add(g.position).add(car.root.position); };
 const bit = (piece, x, y, z) => () => garage.cars['1982'].engine.g[piece].localToWorld(new Vector3(x, y, z));
 const CHAPTERS = [
-  { id: 'cars', nav: 'Cars', title: 'Three police cars, sixty years of rain',
-    text: 'Syd Mead drew the first for Blade Runner. K flies the second in 2049. The third belongs to the series set in 2099.',
+  { id: 'cars', nav: 'Cars', title: 'Three police cars, eighty years of rain',
+    text: 'Syd Mead drew the first for Blade Runner, set in 2019. K flies the second in 2049. The third belongs to the series set in 2099.',
     basis: 'The 1982 car follows two sheets from the art department. K\u2019s follows a licensed kit. Nothing about the size of the 2099 car is published, so it is traced from photographs. Equipment on the roofs of the first and third is left off. A fan study, not affiliated with the films\u2019 owners.',
     view: { target: [0.1, 0.75, 0], w: 10.6, h: 4.4, tall: [8.2, 7.5], az: 56, el: 17 }, all: true,
     marks: [['1982', '15 ft 5 in long', [0.2, 1.3, -2.75], 1], ['2049', '16 ft 10 in, from the kit', [-0.5, 1.36, 0], 1], ['2099', 'about 18 ft, from photographs', [-0.9, 1.33, 2.75], 1]] },
@@ -49,12 +49,12 @@ const CHAPTERS = [
     text: { 1982: 'Gene Winfield\u2019s shop built the full size car on a Volkswagen chassis. Lift the body off and that is what is left: a flat floor, a tunnel, and the engine behind.', k: 'The cars made for the film were fiberglass over welded frames. Here the frame wraps the cabin and carries the third wheel.', 2099: 'The panels come from photographs of the design model. Behind them is one way it could be put together.' },
     basis: { 1982: 'The Volkswagen chassis is on record. Each part here is worked out to fit the measured body.', k: 'Fiberglass over welded frames is on record. This frame is worked out to fit the body.', 2099: 'The panels are traced. The frame, the mounts and the power cells are worked out, and the underside is a guess.' },
     slide: ['Taken apart', percent, 1], view: { target: [0.15, 1.45, 0], w: 6.9, h: 4.5, tall: [6.2, 6.4], az: 50, el: 13 }, reach: 26,
-    marks: { 1982: [['Roof lights', '', on('roof', -0.6, 1.3, -0.2)], ['Canopy', '', on('canopy', 0.5, 1.05, -0.3), 1], ['Body', '', on('hull', -1.9, 0.85, -0.6), 1], ['Cabin', 'two seats, no wheel', on('cabin', 0.3, 0.8, -0.4), 1], ['Door', '', on('door_l', 0.2, 0.6, -0.95)], ['Floor pan', '', on('pan', 0.9, 0.25, -0.3), 1], ['Flat four', '1.6 liters', on('engine', -1.6, 0.75, -0.2), 1], ['Folding links', '', on('front', 1.52, 0.44, -0.8)], ['Wheel cover', '', on('pod_l', 2, 1.05, -0.78), 1]],
+    marks: { 1982: [['Roof lights', '', on('roof', -0.6, 1.3, -0.2)], ['Canopy', '', on('canopy', 0.5, 1.05, -0.3), 1], ['Body', '', on('hull', -1.9, 0.85, -0.6), 1], ['Cabin', 'two seats, no wheel', on('cabin', 0.3, 0.8, -0.4), 1], ['Door', '', on('door_l', 0.2, 0.6, -0.95)], ['Floor pan', '', on('pan', 0.9, 0.25, -0.3), 1], ['Flat four', '1.6 liters', on('engine', -1.6, 0.75, -0.2)], ['Folding links', '', on('front', 1.52, 0.44, -0.8)], ['Wheel cover', '', on('pod_l', 2, 1.05, -0.78), 1]],
       k: [['Pilotfish', 'the scout in the roof', on('pilotfish', -1.4, 1.2, 0), 1], ['Glass', '', on('k_glass', 0.6, 1.15, 0)], ['Body', '', on('k_body', -1.6, 1.15, -0.5), 1], ['Cabin', 'twin sticks', on('tub', 0.4, 0.8, -0.3), 1], ['Door', 'the left one opens', on('k_door', 0, 0.9, -1.1)], ['Dock', '', on('dock', -1.8, 0.98, 0)], ['Power cell', 'one of two', on('cells', -1.5, 0.92, -0.6), 1], ['Tube frame', '', on('frame', 0.6, 0.29, -0.45), 1], ['Front arm', '', on('arms', 1.75, 0.47, -0.78)]],
       2099: [['Cabin shell', '', on('cabin', -0.2, 1.3, 0), 1], ['Door', 'opens from the roof', on('door_l', 0, 0.9, -0.85)], ['Tail', '', on('tail', -2.1, 1.1, -0.4), 1], ['Cabin', 'from one photograph', on('interior', 0, 0.8, -0.3), 1], ['Pod', '', on('pods', 2.3, 0.7, -0.95), 1], ['Pod mount', '', on('mounts', 1.8, 0.28, -0.53)], ['Tail frame', '', on('frame', -1.0, 0.24, -0.6), 1], ['Underside', 'a guess', on('underside', 0.6, 0.17, -0.7)]] } },
   { id: 'cut', nav: 'Cut open', pick: CARS, title: { 1982: 'Sliced to the middle', k: 'Everything behind the seats', 2099: 'A long tail with room to fill' },
     text: { 1982: 'The skin comes off one side a slice at a time. The parts inside were drawn to the space it leaves, and checked against it.', k: 'The cabin ends halfway along. The wheel, its struts, the power cells and the pilotfish\u2019s dock share the rest.', 2099: 'The frame stands behind the bulkhead, with four fans and two power cells inside it.' },
-    basis: { 1982: 'The body is within an inch of the sheets over most of its surface. What is inside is worked out.', k: 'The body is Lor.Hang.Chuan\u2019s model, fitted to the kit. What is inside it here is worked out.', 2099: 'The body is good to about ten per cent. What is inside is worked out.' },
+    basis: { 1982: 'The body is within an inch of the sheets over most of its surface. What is inside is worked out.', k: 'The body is Lor.Hang.Chuan\u2019s model (CC BY 4.0), fitted to the kit. What is inside it here is worked out.', 2099: 'The body is good to about ten per cent. What is inside is worked out.' },
     slide: ['Skin taken off', percent, 1], view: { target: [0, 0.68, 0], w: 5.7, h: 2.2, tall: [5.5, 3.6], az: 74, el: 9 }, slice: true,
     marks: { 1982: [['Flat four', '', on('engine', -1.55, 0.78, 0), 1], ['Exhaust drum', '', on('engine', -1.8, 0.5, -0.6)], ['Floor pan', '', on('pan', 0.2, 0.235, -0.55), 1], ['Folding links', '', on('front', 1.52, 0.44, -0.8), 1]],
       k: [['Dock', 'for the pilotfish', on('dock', -1.5, 0.985, -0.3), 1], ['Power cell', '', on('cells', -1.4, 0.95, -0.6)], ['Third wheel', '', on('frame', -1.53, 0.36, -0.25), 1], ['Tube frame', '', on('frame', 0.2, 0.28, -0.45), 1], ['Front arm', '', on('arms', 1.75, 0.47, -0.78)]],
@@ -66,8 +66,8 @@ const CHAPTERS = [
     marks: { 1982: [['Crankshaft', '69 mm stroke', bit('crank', -0.03, 0.03, 0), 1], ['Case', 'splits down the middle', bit('case_l', -0.1, 0.09, -0.06)], ['Cylinder', '85.5 mm bore', () => garage.cars['1982'].engine.sets[2].barrel.localToWorld(new Vector3(0, 0.05, -0.16)), 1], ['Head', 'one for two cylinders', bit('head_l', 0, 0.05, -0.25), 1], ['Rocker cover', '', bit('cover_l', 0, 0.03, -0.34)], ['Fan housing', 'air cooled', bit('shroud', 0.08, 0.34, 0), 1], ['Generator', 'turns the fan', bit('dynamo', -0.1, 0.26, 0)], ['Flywheel', '', bit('wheel', 0.16, 0.13, 0)], ['Gearbox', 'ahead of the engine', bit('gearbox', 0.45, 0.1, 0), 1], ['Carburettor', 'one a side', bit('carb_l', -0.02, 0.23, -0.25)], ['Exhaust drum', '', bit('drum_l', -0.25, 0.12, -0.59)]] } },
   { id: 'cabin', nav: 'Cabin', pick: CARS, title: { 1982: 'Two seats and no steering wheel', k: 'Two sticks and old screens', 2099: 'A cabin from one photograph' },
     text: { 1982: 'The sheets give the pilot a drive control and a brake control. Both doors swing up from the front, each held by a gas strut.', k: 'One stick stands by the door and one at the center. The screens were drawn to look old and unreliable.', 2099: 'Two harness seats, a tablet and a bulkhead of equipment. Both doors hang from the roof.' },
-    basis: { 1982: 'Laid out from the art department\u2019s cockpit sheet and the film. The hinges and struts are worked out.', k: 'The cabin is the model maker\u2019s own, with screens redrawn from the studio\u2019s boards. The hinge is worked out.', 2099: 'A sketch from one photograph. How the doors open is worked out.' },
-    slide: ['Doors', percent, 1], view: { 1982: { target: [0.5, 0.98, -0.2], w: 4.7, h: 2.7, tall: [3.6, 3.1], az: 80, el: 20 }, k: { target: [0.45, 1.12, -0.2], w: 4.9, h: 3, tall: [3.2, 3.1], az: 104, el: 24 }, 2099: { target: [0.35, 0.92, -0.2], w: 4.9, h: 2.5, tall: [3.3, 3.0], az: 80, el: 8 } }, cabin: true, marks: {} },
+    basis: { 1982: 'Laid out from the art department\u2019s cockpit sheet and the film. The hinges and struts are worked out.', k: 'The cabin comes with Lor.Hang.Chuan\u2019s model of the car (CC BY 4.0), with screens redrawn from the studio\u2019s boards. The hinge is worked out.', 2099: 'A sketch from one photograph. How the doors open is worked out.' },
+    slide: ['Doors', percent, 1], view: { 1982: { target: [0.05, 0.98, -0.2], w: 5.6, h: 2.7, tall: [3.6, 3.1], az: 80, el: 20 }, k: { target: [-0.05, 1.12, -0.2], w: 6.3, h: 3, tall: [3.2, 3.1], az: 104, el: 24 }, 2099: { target: [0, 0.92, -0.2], w: 6.4, h: 2.5, tall: [3.3, 3.0], az: 80, el: 8 } }, cabin: true, marks: {} },
 ];
 const view = () => C().view[S.car] ?? C().view;
 const S = { n: -1, car: '1982', still: calm.matches, playing: false, time: 4, crank: 0.5, whirl: 0, values: Object.fromEntries(CHAPTERS.map((c) => [c.id, c.slide ? c.slide[2] : 0])) };
@@ -166,7 +166,7 @@ function names() {
     p.project(camera); if (p.z > 1) continue;
     const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H;
     if (x < frame.left || x > W || y < frame.top || y > H - frame.bottom) continue;
-    list.push({ name, note: small && c.all ? '' : note, x, y });
+    list.push({ name, note: small && (c.all || c.id === 'apart') ? '' : note, x, y });
   }
   columns(list, c, small);
   while (pool.length < list.length) { const d = document.createElement('div'); $('marks').append(d); pool.push(d); }
@@ -182,6 +182,12 @@ function names() {
   svg.innerHTML = lines;
 }
 function columns(list, c, small) {
+  if (c.all) {   // three cars close together: their names stand in a row above them
+    const top = Math.min(...list.map((m) => m.y)) - 44, wide = (m) => Math.max(m.name.length * 7.3, m.note.length * 6.7) + 20; list.sort((a, b) => a.x - b.x);
+    list.forEach((m, i) => { m.side = 0; m.ly = top; m.lx = Math.max(m.x, i ? list[i - 1].lx + wide(list[i - 1]) : 0); });
+    for (let i = list.length - 1, end = W - 10; i >= 0; i--) { list[i].lx = Math.min(list[i].lx, end - wide(list[i])); end = list[i].lx; }
+    return;
+  }
   const mid = frame.left + (W - frame.left) / 2;
   for (const side of [-1, 1]) {
     const col = list.filter((m) => (m.x < mid ? -1 : 1) === side).sort((a, b) => a.y - b.y), reach = small ? 20 : c.reach ?? 54;
@@ -220,7 +226,7 @@ function draw() {
   }
   set.jet.intensity = c.rise ? 26 * smooth(0.2, 0.6, v.lift) : 0;
   aim();
-  set.set({ t: S.time, target: now.target, eye: camera.position, below: camera.position.y < 0.05 ? 1 : 0, plain: !!c.solo, reach: c.all ? 6.5 : c.solo ? 1.7 : 4.4 });
+  set.set({ t: S.time, target: now.target, eye: camera.position, below: camera.position.y < 0.05 ? 1 : 0, plain: !!c.solo, lamp: (c.slice ? 1 : c.cabin ? 0.6 : 0) * (S.car === '1982' ? 0.3 : 1) * arrive, reach: c.all ? 6.5 : c.solo ? 1.7 : 4.4 });
   renderer.shadowMap.needsUpdate = true; bloom.strength = c.solo ? 0.08 : 0.26;
   composer.render(); names();
 }
