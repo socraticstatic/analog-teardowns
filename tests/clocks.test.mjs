@@ -5,13 +5,19 @@
 // live.html is written by hand, not built: clocks-live.test.mjs covers it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const dir = new URL('../grandfather-clocks/', import.meta.url);
 const pages = readdirSync(dir).filter((f) => f.endsWith('.html') && f !== 'live.html').map((f) => [f, readFileSync(new URL(f, dir), 'utf8')]);
 const front = readFileSync(new URL('index.html', dir), 'utf8');
 
 test('fifteen built pages', () => assert.equal(pages.length, 15));
+
+test('every page the front page lists has its picture: without one the page stops before it draws the clocks', () => {
+  const list = front.match(/links\?\?(\{label:"More plates",to:\[.*?\]\]\})/)[1], pages = [...list.matchAll(/"([a-z-]+)\.html"/g)].map((m) => m[1].replace('-teardown', ''));
+  const sizes = Object.fromEntries([...front.match(/\{engine:\[[^}]*\}/)[0].matchAll(/([a-z]+):\[(\d+),(\d+)\]/g)].map((m) => [m[1], [+m[2], +m[3]]]));
+  assert.ok(pages.length >= 6); for (const p of pages) { assert.ok(sizes[p]?.every((n) => n > 0), p); assert.ok(existsSync(new URL(`assets/plate-${p}.webp`, dir)), p); }
+});
 
 test('the front page has a way up to all teardowns, last in its foot', () => {
   assert.match(front, /([\w$]+)\.up&&\([\w$]+\("a","ga-up",\1\.up\[0\],[\w$]+\)\.href=\1\.up\[1\]\)/);
