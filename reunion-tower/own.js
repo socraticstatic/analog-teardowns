@@ -1,5 +1,5 @@
 // The reader's own show: a flat picture, drawn by finger or typed, that the ball's lights sample like any other.
-// Up to three letters stand still. More than that run round the ball.
+// One or two letters stand still. More than that run round the ball.
 import { FEW, LONG, clean, pack, unpack } from './sent.js';
 const WIDE = 256, HIGH = 128, FRONT = 1 / 6;   // the middle of the pad is the side of the ball the page looks at
 const INK = ['#ff2bd6', '#00c2ff', '#ffffff', '#ffb000', '#19d36b', '#0a0a3a'], NAMES = ['Magenta', 'Cyan', 'White', 'Amber', 'Green', 'Night'];
@@ -66,8 +66,11 @@ export function pad(box, spots, changed) {
     pen.save(); pen.translate(WIDE / 2, HIGH / 2 + 5); pen.scale(Math.min(1, 118 / wide), 1); pen.lineWidth = 5; pen.strokeStyle = INK[ink]; pen.fillText(word, 0, 0); pen.strokeText(word, 0, 0); pen.restore(); done();
   }
   function run(word) {
-    const font = '700 100px "JetBrains Mono", monospace'; pen.font = font; const long = Math.ceil(pen.measureText(word).width * 1.06);
-    const c = Object.assign(document.createElement('canvas'), { width: long + 20, height: HIGH }), b = c.getContext('2d'); b.font = font; b.textBaseline = 'middle'; b.fillStyle = b.strokeStyle = INK[ink]; b.lineWidth = 5; b.translate(10, HIGH / 2 + 5); b.scale(1.06, 1); b.fillText(word, 0, 0); b.strokeText(word, 0, 0);
+    // nearly the full height of the ball: the lights are few, so a bigger letter is a clearer one
+    const font = '700 124px "JetBrains Mono", monospace'; pen.font = font;
+    // room between the letters, except in scripts whose letters join
+    const parts = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{N}\p{P}\s]+$/u.test(word) ? [...word] : [word], step = parts.map((p) => pen.measureText(p).width * 0.92 + 20), long = Math.ceil(step.reduce((a, b) => a + b, 0));
+    const c = Object.assign(document.createElement('canvas'), { width: long + 20, height: HIGH }), b = c.getContext('2d'); b.font = font; b.textBaseline = 'middle'; b.fillStyle = INK[ink]; b.translate(10, HIGH / 2 + 6); b.scale(0.92, 1); let x = 0; parts.forEach((p, i) => { b.fillText(p, x / 0.92, 0); x += step[i]; });
     band = c; at = 0; begun = null; move();
   }
   function move() {   // the first letters start on the side the page looks at; the line leaves on the left and comes back on the right
@@ -92,5 +95,5 @@ export function pad(box, spots, changed) {
     letters.value = ''; band = null; cells.forEach((c, i) => { pen.fillStyle = INK[c]; pen.fillRect(i % ACROSS * WIDE / ACROSS, (i / ACROSS | 0) * HIGH / DOWN, WIDE / ACROSS, HIGH / DOWN); }); done();
   }
   new ResizeObserver(show).observe(paper);
-  return { show, receive, runs: () => !!band, tick(t) { if (!band) return; begun ??= t; at = (t - begun) * 46; move(); } };
+  return { show, receive, runs: () => !!band, tick(t) { if (!band) return; begun ??= t; at = (t - begun) * 52; move(); } };
 }

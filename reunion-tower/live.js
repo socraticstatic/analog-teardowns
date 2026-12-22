@@ -68,7 +68,7 @@ const CHAPTERS = [
     slide: ['Built', stage, 0.34], play: 26, view: { target: [0, 74, 0], w: 66, h: 214, az: 48, el: 8 }, bloom: 0.5, made: true,
     marks: [['64 piers', '60 ft long', [9, -14, 9], 1], ['Pad', '90 ft across, 10 ft deep', [12, -2, 6.5], 1]] },
   { id: 'draw', nav: 'Draw', title: 'Put your own picture on it',
-    text: 'Draw on the flat picture, or type a line and it runs round the ball. Each dot is a light, so a thin line slips between them.',
+    text: 'Draw on the flat picture, or type a line and it runs round the ball. With 259 lights a letter is rough: watch the middle, one letter at a time.',
     basis: 'The count of 259 is published. Where each one sits is worked out. A link holds the picture; nothing is stored.', draws: true,
     view: { target: [0, 150, 0], w: 44, h: 44, az: 60, el: 4 }, bloom: 0.42, marks: [] },
 ];
@@ -218,8 +218,9 @@ function draw(dt = 0) {
   tower.pose({ near: !!c.close, wedge: c.id === 'inside' ? v.inside * 120 * RAD * clamp(travel * 1.4) : 0, apart: c.id === 'light' ? ease(v.light) * clamp(travel * 1.6 - 0.6) : 0, era: S.era, height: r.height, open: v.lift <= 0 || v.lift >= 1 ? 1 : 0, made: c.made ? v.built : null });
   const on = c.made ? clamp((v.built - 0.93) / 0.05) : 1;
   tower.lights({ show: S.show, era: S.era, t: S.time, level: on * (c.lamps ?? 1) });
-  tower.warm.forEach((p) => { p.intensity = p.userData.full * on * (c.draws ? 0.2 : 1); });
-  tower.floods.forEach((f) => { f.intensity = tower.FLOOD * (c.follow ? 0.35 : 0.55 + 0.45 * on); });
+  tower.warm.forEach((p) => { p.intensity = p.userData.full * on * (c.draws ? 0.04 : 1); });
+  tower.floods.forEach((f) => { f.intensity = tower.FLOOD * (c.draws ? 0.25 : c.follow ? 0.35 : 0.55 + 0.45 * on); });
+  tower.hush(c.draws ? clamp(travel * 1.5 - 0.5) : 0);
   aim();
   tower.light(now.target, now.dist, camera, c.close); tower.sky.position.copy(camera.position); tower.sky.visible = !c.close; renderer.shadowMap.needsUpdate = true;
   tower.halo.material.uniforms.scale.value = H * ratio / (2 * Math.tan(camera.fov * RAD / 2));

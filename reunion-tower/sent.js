@@ -1,5 +1,5 @@
 // What a link can carry: a line of words, or a small picture in six inks. The link is the only place it is kept.
-export const FEW = 3, LONG = 24;   // letters that stand still, and the longest line
+export const FEW = 2, LONG = 24;   // letters that stand still, and the longest line
 export const clean = (s) => [...String(s).normalize('NFC').replace(/\p{C}/gu, '').replace(/\s+/g, ' ')].slice(0, LONG).join('');
 
 // Cells are 0 to 5. Each byte is a run of up to 32 cells of one ink; the bytes are written in the letters a link may hold.

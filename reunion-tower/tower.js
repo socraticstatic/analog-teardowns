@@ -184,12 +184,12 @@ export async function build(renderer) {
   const haze = new THREE.BufferGeometry().setFromPoints(at.map((v, i) => v.clone().addScaledVector(out[i], 0.3)));
   haze.setAttribute('tint', new THREE.BufferAttribute(new Float32Array(node.length * 3), 3));
   const halo = new THREE.Points(haze, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, clipping: true, clippingPlanes: planes, clipIntersection: true, uniforms: { scale: { value: 1 } },
-    vertexShader: `attribute vec3 tint; varying vec3 vTint; uniform float scale; varying float vNear;
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, clipping: true, clippingPlanes: planes, clipIntersection: true, uniforms: { scale: { value: 1 }, read: { value: 0 } },
+    vertexShader: `attribute vec3 tint; varying vec3 vTint; uniform float scale, read; varying float vNear;
       #include <clipping_planes_pars_vertex>
       void main() { vTint = tint; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition;
-        vec3 n = normalize(normalMatrix * normalize(position)); float face = smoothstep(-.1, .5, dot(n, normalize(-mvPosition.xyz)));
-        float d = -mvPosition.z; vNear = smoothstep(6., 45., d) * (.12 + .88 * face); gl_PointSize = clamp(scale * 3.6 / d, scale * .008, 110.);
+        vec3 n = normalize(normalMatrix * normalize(position)); float face = smoothstep(mix(-.1, .1, read), mix(.5, .72, read), dot(n, normalize(-mvPosition.xyz)));
+        float d = -mvPosition.z; vNear = smoothstep(6., 45., d) * (mix(.12, 0., read) + mix(.88, 1.15, read) * face); gl_PointSize = clamp(scale * mix(3.6, 4.6, read) / d, scale * .008, 110.);
         #include <clipping_planes_vertex>
       }`,
     fragmentShader: `varying vec3 vTint; varying float vNear;
@@ -329,6 +329,13 @@ export async function build(renderer) {
     if (size === faceSize) return;
     faceSize = size; centre.geometry.dispose(); centre.geometry = new THREE.CircleGeometry(size, 28).translate(0, 0, 0.131);
   }
+  // with a picture on the ball, the building goes dark behind it, and the lights that face away from the reader fade sooner
+  const sun = [key, rim, fill].map((l) => [l, l.intensity]); let shiny = null, hushed = 0;
+  function hush(k) {
+    if (k === hushed) return; hushed = k; halo.material.uniforms.read.value = k;
+    if (!shiny) { const seen = new Set(); scene.traverse((o) => { for (const m of [o.material ?? []].flat()) if (m.envMapIntensity != null) seen.add(m); }); shiny = [...seen].map((m) => [m, m.envMapIntensity]); }
+    for (const [m, full] of shiny) m.envMapIntensity = full * (1 - 0.86 * k); for (const [l, full] of sun) l.intensity = full * (1 - 0.86 * k);
+  }
   function light(target, distance, camera, close) {   // the shadow follows whatever is being looked at, at any size
     const s = clamp(distance * 0.62, 1, 110), cam = key.shadow.camera;
     key.target.position.copy(target); // close up it comes over the reader's left shoulder; from afar it stays where it is
@@ -341,6 +348,6 @@ export async function build(renderer) {
   }
   const world = (v) => v.clone().applyMatrix4(close.matrixWorld);
   scene.updateMatrixWorld(true);
-  return { scene, floods, FLOOD, sky, lights, spots: lon.map((v, i) => [v, lat[i]]), pose, eraFace, light, halo, parts, lifts, warm, HEIGHT,
+  return { scene, floods, FLOOD, sky, lights, spots: lon.map((v, i) => [v, lat[i]]), pose, eraFace, light, hush, halo, parts, lifts, warm, HEIGHT,
     lamp: { at: world(new Vector3()), out: out[focus].clone(), point: (x, y, z) => world(new Vector3(x, y, z)), joints: neighbours[focus].length } };
 }

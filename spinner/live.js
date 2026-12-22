@@ -94,7 +94,7 @@ $('go').onclick = () => { S.playing = !S.playing; if (S.playing && S.values[C().
 const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 function sync() {
   const c = C(), v = S.values[c.id];
-  put('title', said(c.title)); put('text', said(c.text)); put('basis', said(c.basis));
+  $('panel').classList.toggle('inside', !!c.seat); put('title', said(c.title)); put('text', said(c.text)); put('basis', said(c.basis));
   navs.forEach((b, i) => (i === S.n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
   $('cars').hidden = !c.pick || c.pick.length < 2; $('scrub').hidden = !c.slide; $('go').hidden = !c.play;
   cars.forEach(([k, b]) => b.setAttribute('aria-pressed', k === S.car));

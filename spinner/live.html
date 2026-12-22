@@ -36,6 +36,7 @@ header h1 a { color: var(--bone); } header h1 i { font-style: normal; } header h
 .tools { display: flex; gap: 10px; } a.quiet { display: inline-flex; align-items: center; color: var(--cyan); }
 #panel { isolation: isolate; position: absolute; left: var(--edge); bottom: calc(92px + env(safe-area-inset-bottom)); width: min(350px, 32vw); }
 #panel::before { content: ''; position: absolute; z-index: -1; inset: -90px -70px -100px calc(-1 * var(--edge)); background: radial-gradient(ellipse 100% 100% at 0% 70%, rgba(7, 7, 10, 0.86) 45%, transparent 100%); pointer-events: none; }
+#panel.inside::before { inset: -18px -20px -18px -20px; background: rgba(7, 7, 10, 0.86); } /* from the seat the text stands in front of lit screens */
 #panel h2 { font-size: clamp(20px, 1.9vw, 27px); font-weight: 400; line-height: 1.25; text-wrap: balance; }
 #panel p { margin-top: 10px; color: var(--warm); text-wrap: pretty; }
 #panel .basis { font-size: 11.5px; color: var(--dim); }
