@@ -60,8 +60,10 @@ function setTime(c) { const t = new Date(), day = 43200, late = t.getHours() * 3
 async function bring(id, i) {
   const clock = await read(id), box = new Box3(), c = { id, clock, swings: 0, set: 0, shown0: shown(clock).seconds, name: names[i] };
   clock.root.traverse((o) => { if (o.isMesh && o.visible && o.userData.group === 'case') box.union(new Box3().setFromObject(o)); });
-  const size = box.getSize(new Vector3()), x = width + (row.length ? GAP : 0) + size.x / 2, holder = new THREE.Group(); width = x + size.x / 2; tall = Math.max(tall, size.y);
-  const saw = clock.middle.z - 0.35; c.crest = gather(clock, saw); holder.add(clock.root, clock.cap); holder.position.set(x - (box.min.x + box.max.x) / 2, -box.min.y, -box.min.z);
+  // two have no case of their own and hang on the wall, at the height their model was measured for
+  const hung = box.isEmpty(); if (hung) for (const b of clock.bodies) box.union(b.box);
+  const size = box.getSize(new Vector3()), x = width + (row.length ? GAP : 0) + size.x / 2, holder = new THREE.Group(); width = x + size.x / 2; tall = Math.max(tall, hung ? box.max.y : size.y);
+  const saw = clock.middle.z - 0.35; c.crest = gather(clock, saw); holder.add(clock.root, clock.cap); holder.position.set(x - (box.min.x + box.max.x) / 2, hung ? 0 : -box.min.y, -box.min.z);
   // the saw runs in the clock's own depth, and stops in front of the movement
   Object.assign(c, { x, depth: [box.max.z, saw], push: holder.position.z, half: size.x / 2 }); setTime(c);
   // the boards were marked where the clock was built; carry them to where it stands

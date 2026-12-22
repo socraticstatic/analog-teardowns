@@ -1,0 +1,82 @@
+// What each clock's colors and pieces rest on. A surface is colored only where a source gives it:
+//   seen   the shade is taken from a photograph that was opened and sampled
+//   named  a source names the material; its shade is not measured
+// Anything not listed here, and every piece whose shape was set out from the trade's practice, is drawn bare.
+const DELANEY = 'https://delaneyantiqueclocks.com/', ATR = 'https://www.etudesheraultaises.fr/wp-content/uploads/atr-2006-horloges5-art06-comtoise-revolution.pdf';
+export const BARE = '#d8ccb4';
+
+export const SOURCES = {
+  amsterdam: {
+    refs: { met: ['The Metropolitan Museum of Art, 46.107a–h', 'https://www.metmuseum.org/art/collection/search/199759'] },
+    colors: {
+      caseWood: ['named', 'met', 'Case', 'walnut veneer on oak'], caseHead: ['named', 'met', 'Hood', 'walnut veneer on oak; the crest is limewood'], caseDark: ['named', 'met', 'Moldings', 'walnut'], caseDoor: ['named', 'met', 'Door', 'rosewood veneer', '#5b2c20'],
+      gilt: ['named', 'met', 'Eagles, oval window, corners of the dial', 'gilded limewood; gilded brass'], dialBrass: ['named', 'met', 'Dial', 'gilded brass'], brassCast: ['named', 'met', 'Dial', 'gilded brass'], silver: ['named', 'met', 'Rings of the dial', 'silvered brass'],
+      brass: ['named', 'met', 'Movement', 'brass'], ironBright: ['named', 'met', 'Movement', 'steel'],
+    },
+    out: ['The museum does not say what the bells, hands, weights and lines are made of.'],
+  },
+  london: {
+    refs: { bm: ['The British Museum, 1959,0202.1', 'https://www.britishmuseum.org/collection/object/H_1959-0202-1'] },
+    colors: { walnut: ['named', 'bm', 'Case', 'walnut'], walnutFigured: ['named', 'bm', 'Door', 'walnut'], silver: ['named', 'bm', 'Rings of the dial', 'silvered'], dialSilver: ['named', 'bm', 'Chapter ring', 'silvered'], dateFace: ['named', 'bm', 'Date ring', 'silvered'] },
+    out: ['The case is inlaid with scrolls, leaves and birds in darker woods. That inlay is not drawn yet.', 'The record names no metal in the movement. Its wheel counts are printed, and the wheels here turn at the rates they give.'],
+  },
+  harborough: {
+    refs: { bm: ['The British Museum, 2010,8029.56', 'https://www.britishmuseum.org/collection/object/H_2010-8029-56'] },
+    colors: { brass: ['named', 'bm', 'Plates, pillars and wheels', 'brass'], dialBrass: ['named', 'bm', 'Dial', 'brass'], brassCast: ['named', 'bm', 'Dial', 'brass'], gilt: ['named', 'bm', 'Corners of the dial', 'gilt brass'], silver: ['named', 'bm', 'Chapter ring', 'silvered'], ironBright: ['named', 'bm', 'Pinions and striking work', 'steel'], sheet: ['named', 'bm', 'Hand', 'steel'], lead: ['named', 'bm', 'Pendulum bob', 'lead'] },
+    leave: true, out: ['The museum has the movement and dial. The oak case that stood here was taken from no real clock, so it is gone.', 'The driving weight and the date ring are missing from the clock.'],
+  },
+  bornholm: {
+    refs: { ur: ['Urmagerne.dk, history of the Bornholm clock', 'https://www.urmagerne.dk/historie/bornholm.shtml'] },
+    colors: { brass: ['named', 'ur', 'Movement', 'brass, as Bornholm clocks of the time have'], dialDark: ['named', 'ur', 'Dial', 'iron, as above', '#4a4b4e'], pewter: ['named', 'ur', 'Chapter ring', 'tin, as above'] },
+    out: ['These cases were always painted. The colors of this one have to be checked against the museum’s photograph again, so it stands bare.'],
+  },
+  comtoise: {
+    refs: { atr: ['L. Josien, Comtoise “Révolution”, Arts et Traditions Rurales, dossier 5, pp. 76–82', ATR] },
+    colors: {
+      enamel: ['seen', 'atr', 'Dial', 'white, 244 mm across', '#e4e4ea'], ink: ['seen', 'atr', 'Figures', 'black', '#17171c'], sheet: ['seen', 'atr', 'Front sheet, fly', 'black iron', '#25272c'], brassCast: ['seen', 'atr', 'Rooster and scrolls', 'cast brass', '#a87436'], brass: ['seen', 'atr', 'Hands, corner discs, wheels', 'brass', '#b79a63'],
+      bronze: ['seen', 'atr', 'Bell', 'bronze, gone dark', '#48514f'], iron: ['seen', 'atr', 'Cage, motion wheels, rack', 'iron', '#363a42'], ironBright: ['seen', 'atr', 'Pillars and levers', 'iron, filed bright', '#8d939c'], wood: ['named', 'atr', 'Drums', 'wood'], lead: ['named', 'atr', 'Weights, pendulum pear', 'hammered lead'],
+    },
+    leave: true, out: ['No picture shows this clock’s case. The one that stood here came from another clock, so it is gone.', 'The hour hand is the restorer’s own, filed to match the minute hand.'],
+  },
+  bergisch: { refs: {}, colors: {}, out: ['Drawn from Ian Fowler’s photographs of two clocks. They could not be opened again for this check, so nothing here is colored yet.'] },
+  roxbury: {
+    refs: { zz: ['Delaney Antique Clocks, ZZ-59', `${DELANEY}clocks/clock/simon-willard-labeled-joseph-russell-label-tall-case-clock-made-roxbury-massachusetts-zz-59`] },
+    colors: {
+      caseWood: ['seen', 'zz', 'Case', 'mahogany', '#8a3718'], caseDark: ['seen', 'zz', 'Moldings', 'mahogany', '#742a12'], caseHead: ['seen', 'zz', 'Hood', 'mahogany', '#82320f'], caseDoor: ['seen', 'zz', 'Door', 'mahogany', '#98421d'], caseInlay: ['seen', 'zz', 'Inlay', 'light lines, shaded petals', '#d08a4a'],
+      caseBrass: ['seen', 'zz', 'Finials, capitals', 'brass', '#a5834f'], caseFlute: ['seen', 'zz', 'Fluting', 'brass', '#a5834f'], paint: ['seen', 'zz', 'Dial', 'painted iron, cream', '#e3deba'], ink: ['seen', 'zz', 'Figures', 'black', '#1c1a18'], sheet: ['seen', 'zz', 'Hands', 'dark steel', '#3a3234'],
+      brass: ['seen', 'zz', 'Plates, wheels, drums', 'brass', '#c0a262'], castIron: ['seen', 'zz', 'Bell', 'cast iron, olive brown', '#6f6036'], ironBright: ['named', 'zz', 'Pinions and arbors', 'steel'], iron: ['named', 'zz', 'Dial back', 'iron'], gut: ['seen', 'zz', 'Lines', 'pale', '#d8c9a4'], wood: ['seen', 'zz', 'Seat board', 'red brown wood', '#6a3424'],
+    },
+    out: ['The weights and the pendulum are not in the photographs.'],
+  },
+  connecticut: {
+    refs: { et: ['Delaney Antique Clocks, 221002, Eli Terry', `${DELANEY}node/6975`], cw: ['Colonial Williamsburg, Luman Watson clock', 'https://emuseum.colonialwilliamsburg.org/objects/103528/tall-case-clock'] },
+    colors: {
+      caseWood: ['seen', 'et', 'Case', 'pine, stained to look like mahogany', '#6a3226'], caseDark: ['seen', 'et', 'Finials, door edge', 'the same, darker', '#4c2820'], caseHead: ['seen', 'et', 'Hood', 'the same', '#5a2c22'], caseDoor: ['seen', 'et', 'Door', 'the same', '#683025'],
+      paint: ['seen', 'et', 'Dial', 'printed paper, now brown', '#ca7f50'], pine: ['seen', 'et', 'Dial board, seat board', 'bare wood', '#a5683c'], ink: ['seen', 'et', 'Figures', 'black', '#2a201c'], pewter: ['seen', 'et', 'Hands', 'pewter, gone dark', '#3f4043'],
+      oak: ['seen', 'et', 'Plates', 'dark wood', '#5c2f20'], wood: ['seen', 'et', 'Wheels, drums', 'dark wood', '#4d3225'], gut: ['seen', 'et', 'Cords', 'straw', '#b9a67c'], castIron: ['named', 'et', 'Bell', 'cast iron'], brass: ['named', 'cw', 'Escape wheel', 'brass'], ironBright: ['named', 'cw', 'Pendulum rod', 'steel'],
+    },
+    out: ['The clock has two finials and no winding holes. The third finial and the two holes that were here are gone.'],
+  },
+  mora: { refs: {}, colors: {}, out: ['The photographs of the 1835 case and of the movement could not be opened again for this check, so nothing here is colored yet.'] },
+};
+// a piece whose metal differs from the rest of its kind
+const OTHER = { comtoise: { 'renvoi-wheel': 'iron', chaussee: 'iron', 'hour-wheel': 'iron', limacon: 'iron' }, harborough: { 'pendulum-bob': 'lead' }, bornholm: { 'name-plate': 'none', 'alarm-ring': 'none' } };
+
+// kind: the material's name in the model; how: how the piece came to be drawn (photo, text, drawing or practice)
+export function rests(id, kind, part, how) {
+  const k = OTHER[id]?.[part] && kind !== 'ink' ? OTHER[id][part] : kind, row = SOURCES[id].colors[k];
+  if (kind === 'glass') return { kind, grade: 'glass' };
+  if (kind === 'ink') return { kind, grade: row?.[0] ?? 'figures', hex: row?.[4] };   // figures and hands stay dark, so that the time can be read
+  if (/^(hour-|minute-|seconds-)?hand$/.test(part) && !row) return { kind: 'ink', grade: 'figures' };
+  return how === 'practice' || !row ? { kind: k, grade: 'bare' } : { kind: k, grade: row[0], hex: row[4] };
+}
+
+// what the page says of a clock where the drawn page's own words no longer hold: the cover, and what the case rests on
+export const WORDS = {
+  harborough: ['As the museum has it: the movement and the dial, with no case. One weight hangs in a loop of chain; behind it, a seconds pendulum.', 'The museum holds the movement and dial only. The driving weight is lost, so the one here is drawn from practice, and left bare.'],
+  bornholm: ['In its case, 1.94 m high. The feet are missing. The door is shut, as the museum shows it; the pendulum’s bob swings behind its window.', null],
+  comtoise: ['The movement as Lucien Josien photographed it, with two weights and a pendulum of nine links and a lead pear, 1.6 m long. Its case is in none of his pictures, so none is drawn.', 'Josien says the foot of its cage stood 2.23 m above the floor, in a case he does not show.'],
+  roxbury: [null, 'The height, and the width and depth at the hood’s lower moulding, are the dealer’s; every level and width between is read off his photograph against that height, good to a centimetre or two. The fret’s outline is traced from the photograph; the dial’s flowers are drawn after it, not copied petal for petal. The doors are shut, as he shows them.'],
+  connecticut: ['In its case, drawn 2.15 m high: pine, stained dark. A stepped base, a plain waist with a long door, an arched hood door before a paper dial, a scrolled pediment and two turned finials.', 'After an account and photographs of an Eli Terry clock of 1800 to 1805 (Delaney Antique Clocks), which gives its height, 84.5 inches, and describes the dial. Every other size is read off in proportion. The dial’s flowers are drawn after the photograph, not copied line for line. The doors are shut.'],
+  mora: ['In its case, drawn 2.12 m high. A round hood with a glazed ring before the dial, a narrow neck, a swelling trunk, a door of the trunk’s own shape with a window for the bob.', null],
+};

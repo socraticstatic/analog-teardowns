@@ -57,3 +57,15 @@ test('the French pendulum comes back into step every ten seconds', () => {
   const period = (id) => JSON.parse(read(`live/${id}.json`)).period, odd = Object.keys(IDS).filter((id) => period(id) !== 2); assert.deepEqual(odd, ['comtoise']);
   assert.ok(Math.abs(1 / (1 / 2 - 1 / period('comtoise')) - 10) < 0.1);
 });
+
+test('every color on a clock is graded, cited and used, and what rests on practice alone is bare', async () => {
+  const { SOURCES, rests } = await import('../grandfather-clocks/sources.js');
+  for (const id of Object.keys(IDS)) {
+    const { refs, colors } = SOURCES[id], kinds = new Set(glb(id).materials.map((m) => m.name));
+    for (const [kind, [grade, ref, covers, material, hex]] of Object.entries(colors)) {
+      assert.ok(kinds.has(kind), `${id} ${kind} is in the model`); assert.match(grade, /^(seen|named)$/); assert.match(refs[ref][1], /^https:/, `${id} ${kind} has a link`); assert.ok(covers && material);
+      if (grade === 'seen') assert.match(hex, /^#[0-9a-f]{6}$/, `${id} ${kind} has a sampled shade`);
+    }
+    for (const kind of kinds) if (!/^(ink|glass)$/.test(kind)) { assert.equal(rests(id, kind, 'x', 'practice').grade, 'bare'); if (!colors[kind]) assert.equal(rests(id, kind, 'x', 'photo').grade, 'bare'); }
+  }
+});

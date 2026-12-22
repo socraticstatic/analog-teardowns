@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { columns, labels } from '../shared/labels.js';
 import { CLOCKS, light } from './room.js';
-import { apart, dated, going, read, shown, stepAt, still } from './clock.js';
+import { apart, dated, going, read, shown, stepAt, still, KIND } from './clock.js';
+import { BARE, SOURCES } from './sources.js';
 
 const $ = (id) => document.getElementById(id), { Box3, Vector3 } = THREE, RAD = Math.PI / 180;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,12 +25,13 @@ const paper = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.Shadow
 // ---------- the nine, oldest first
 const IDS = Object.keys(CLOCKS), percent = (v) => `${Math.round(v * 100)}%`, pace = (v) => (v < 0.02 ? 1 : 600 ** v);
 const first = (text) => /^.*?[.](?=\s|$)(?!\s[a-z\d])/.exec(text.replace(/\n/g, ' '))?.[0] ?? text;
+const caseless = () => !!SOURCES[S.clock.id].leave;   // two of the nine have come down without a case of their own
 const oneHand = () => /harborough|bornholm/.test(S.clock.id);
 const VIEWS = [
   { id: 'time', nav: 'Time', title: () => 'Set to your own time',
     text: () => (oneHand() ? 'One hand is all it has. The ring is marked in quarters of an hour, and it is read to the nearest one. Slide to turn the hand on.' : 'It keeps your time while you watch, at its own beat. Slide to turn the hands on, and the wheels behind the dial go with them.'),
     basis: (d) => first(d.text.truthCase), slide: ['Hands turned on', (v) => (v < 0.005 ? 'not at all' : `${Math.floor(v * 12)} h ${String(Math.floor(v * 720 % 60)).padStart(2, '0')} min`), 0], az: 13, el: 4, frame: ['dial', 'hands'], room: 1.22, across: 1.38, name: /^$/ },
-  { id: 'clock', nav: 'Clock', title: () => 'The clock, whole', text: (d) => (S.values.clock < 0.5 ? d.text.cover.text : 'Sawn open just behind its face. The weights hang on their lines and turn the wheels behind the dial; the pendulum hangs behind them and sets the pace.'), basis: (d) => first(d.text.truthCase),
+  { id: 'clock', nav: 'Clock', title: () => 'The clock, whole', text: (d) => (S.values.clock < 0.5 || caseless() ? d.text.cover.text : 'Sawn open just behind its face. The weights hang on their lines and turn the wheels behind the dial; the pendulum hangs behind them and sets the pace.'), basis: (d) => first(d.text.truthCase),
     slide: ['Front of the case cut away', percent, 0], az: 24, el: 7, show: (b) => b.group !== 'none', room: 1.08, name: /^(dial plate|dial|bob|pendulum bob|pear|going weight|weight|seat-board)$/i },
   { id: 'going', nav: 'Going', title: () => 'The train that keeps time',
     text: () => { const n = turnsAnHour(); return `The weight pulls on the first wheel, and each wheel turns the next one faster. The last goes round ${n ? `${n} times an hour` : 'fastest'}, and the pendulum holds it back.`; },
@@ -41,6 +43,9 @@ const VIEWS = [
     slide: ['One swing there and back', percent, 0], play: 9, loop: true, az: 16, el: 10, solid: ['esc'], faint: 0.94, gone: ['dial', 'front', 'case', 'weights', 'strikeweight', 'hands', 'strike', 'frame', 'seat'], frame: ['esc'], room: 1.15, name: /pallet|anchor|escape|crown|verge/i },
   { id: 'apart', nav: 'Apart', title: () => 'Taken apart, in order', text: (d) => d.text.note.replace(/\s+/g, ' '), basis: () => `The order is the one on the ink page, where each step is explained: <a href="${CLOCKS[S.clock.id][1]}-teardown.html">see it drawn</a>.`,
     slide: ['Step', (v) => { const n = stepAt(S.clock, v), all = S.clock.data.steps; return v < 0.02 ? 'whole' : all[n]; }, 1], az: 52, el: 13, gone: ['case'], spread: true, frame: ['dial', 'going', 'strike', 'frame', 'front', 'esc', 'motion', 'hands', 'seat'], room: 1.04, name: /dial plate|^dial$|back plate|^bell$|hour bell|escape wheel|minute hand|countwheel|count wheel|great wheel|cage|front bar|rear bar|pallets/i },
+  { id: 'sources', nav: 'Sources', title: () => 'What the color rests on', list: true,
+    text: () => 'A piece has color only where a source gives it. The rest stays bare, in plaster.', basis: (d) => { const all = Object.values(d.parts), n = all.filter((p) => p[2] === 'practice').length; return `${all.length - n} of ${all.length} kinds of piece are drawn from a photograph, a drawing or a record. The other ${n} are set out from the trade’s practice, and are always bare.`; },
+    slide: ['', () => '', 0], az: 24, el: 7, room: 1.08, name: /^$/ },
 ];
 const S = { n: -1, clock: null, playing: false, swings: 0, train: 0, set: 0, still: calm.matches, values: Object.fromEntries(VIEWS.map((v) => [v.id, v.slide[2]])) };
 const V = () => VIEWS[S.n];
@@ -69,6 +74,7 @@ function sync() {
   const v = V(), d = S.clock.data;
   words('place', CLOCKS[S.clock.id][0]); words('title', v.title(d)); words('text', v.text(d)); const b = v.basis(d); if ($('basis').innerHTML !== b) $('basis').innerHTML = b;
   navs.forEach((q, i) => (i === S.n ? q.setAttribute('aria-current', 'step') : q.removeAttribute('aria-current')));
+  $('scrub').hidden = !!v.list || (v.id === 'clock' && caseless()); $('list').hidden = !v.list; if (v.list && $('list').dataset.of !== S.clock.id) ledger(S.clock.id);
   $('go').hidden = !v.play; words('go', S.playing ? 'Pause' : 'Play'); slider(); dirty = true;
 }
 function slider() {
@@ -78,6 +84,12 @@ function open(n, instantly = false) {
   if (n === S.n) { hand.az = hand.el = 0; hand.zoom = 1; dirty = true; return; }
   leave(instantly); S.n = n; const v = V(); setTime(); S.playing = v.loop && !calm.matches; if (v.play) S.values[v.id] = 0;
   history.replaceState(null, '', `#${S.clock.id}/${v.id}`); dress(); sync(); measure();
+}
+// every color on the clock: the shade, what wears it, what it is made of, and who says so
+function ledger(id) {
+  const { refs, colors, out } = SOURCES[id], how = { seen: 'Shade from the photograph', named: 'Material named, shade not measured' }, box = $('list'), rows = Object.entries(colors).map(([kind, [grade, ref, covers, material, hex]]) => `<li><i style="background:${hex ?? KIND[kind].color}"></i><span><b>${covers}</b>: ${material}. <a href="${refs[ref][1]}" target="_blank" rel="noopener">${how[grade]}</a></span></li>`);
+  box.innerHTML = `<ul>${rows.join('')}<li><i style="background:${BARE}"></i><span><b>Bare plaster</b>: ${rows.length ? 'no source gives a color' : 'the whole clock, for now'}</span></li></ul>${out.map((t) => `<p>${t}</p>`).join('')}${Object.values(refs).map(([t, url]) => `<p><a href="${url}" target="_blank" rel="noopener">${t}</a></p>`).join('')}`;
+  box.dataset.of = id; box.scrollTop = 0;
 }
 let asked = 0;
 async function choose(id) {
@@ -149,7 +161,7 @@ $('view').onpointerup = $('view').onpointercancel = (e) => { touches.delete(e.po
 const zoom = (k) => { hand.zoom = clamp(hand.zoom * k, 0.1, 3); dirty = true; };
 $('view').addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -120, 120) * 0.0016)); }, { passive: false });
 addEventListener('keydown', (e) => {
-  if (e.target.matches('input, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.matches('input, select, #list') || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') open((S.n + (e.key === 'ArrowRight' ? 1 : VIEWS.length - 1)) % VIEWS.length);
   else if (e.key === '+' || e.key === '=') zoom(0.85); else if (e.key === '-') zoom(1 / 0.85);
 });

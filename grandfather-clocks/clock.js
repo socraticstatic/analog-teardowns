@@ -1,9 +1,13 @@
 // One clock: its solids (live/<id>.glb), what each is made of, and how it moves (live/<id>.json).
-// Shapes, tooth counts and motion are taken from the ink pages' own model, piece by piece; nothing is redrawn here.
+// Shapes, tooth counts and motion are taken from the ink pages' own model, piece by piece. What may be coloured, and what
+// is left out, is settled in sources.js; three dials and their hands are drawn new in faces.js.
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three-0.160/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/three-0.160/libs/meshopt_decoder.module.js';
 import { DATES, dateTurn } from './dates.js';
+import { FACES, face as picture, hand, lay } from './faces.js';
+import { BARE, SOURCES, WORDS, rests } from './sources.js';
+import { fretwork, rooster, traced } from './traced.js';
 
 const { Vector3, Quaternion, Box3 } = THREE, TAU = Math.PI * 2;
 export const SCALE = 0.01;   // the models are in millimetres; the scene is in tenths of a metre
@@ -11,7 +15,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 // ---------- what things are made of
 const metal = (color, rough) => ({ color, rough, metal: 1 }), stuff = (color, rough = 0.7) => ({ color, rough, metal: 0 }), wood = (color, rough = 0.55) => ({ color, rough, metal: 0, grain: 1 });
-const KIND = {
+export const KIND = {
   brass: metal('#dfb562', 0.3), plate: metal('#dab061', 0.36), count: metal('#dfb562', 0.34), dialBrass: metal('#cfa14a', 0.42), brassCast: metal('#c79543', 0.5), brassGilt: metal('#e2b455', 0.38), gilt: metal('#e2b455', 0.38), caseBrass: metal('#d8a94c', 0.34), caseFlute: metal('#c99b45', 0.4),
   bell: metal('#c99a62', 0.24), bronze: metal('#c99a62', 0.24), silver: metal('#dcdcd6', 0.42), pewter: metal('#a9abab', 0.45), tin: metal('#b8babb', 0.42), lead: metal('#7d8187', 0.62), weight: metal('#7d8187', 0.6),
   steel: metal('#c3c7cc', 0.3), ironBright: metal('#b7bbc0', 0.34), pallet: metal('#dfe3e8', 0.2), iron: metal('#6a6c70', 0.5), castIron: metal('#55565a', 0.62), sheet: metal('#4a4f5c', 0.4), blued: metal('#2f4a9c', 0.28),
@@ -20,24 +24,16 @@ const KIND = {
   caseWood: wood('#7a5030'), caseDark: wood('#4a2f1e'), caseHead: wood('#6d472c'), caseDoor: wood('#7f5433'), caseInlay: stuff('#dfc498', 0.5), caseBlue: stuff('#4f6f8f', 0.6), caseRed: stuff('#963a2c', 0.6), caseInk: stuff('#2a2520', 0.6), caseRing: wood('#6d472c'),
   dialFace: metal('#e0b35a', 0.46), dialSilver: metal('#f4f2ec', 0.5), dateFace: metal('#f4f2ec', 0.5), glass: { color: '#eef2ee', rough: 0.05, metal: 0, clear: 0.12 },
 };
-// each case in its own wood or paint, as its page describes it
-const CASES = {
-  harborough: { caseWood: wood('#a57a48'), caseDark: wood('#83603a'), caseHead: wood('#a57a48'), caseDoor: wood('#ae8350') },
-  bornholm: { caseWood: stuff('#4c6a52', 0.6), caseDark: stuff('#415a47', 0.6), caseHead: stuff('#4c6a52', 0.6), caseDoor: stuff('#53735a', 0.6) },
-  comtoise: { caseWood: wood('#9a7046'), caseDark: wood('#6f4e30'), caseHead: wood('#9a7046'), caseDoor: wood('#a2784c') },
-  bergisch: { caseWood: wood('#ad8450'), caseDark: wood('#6b4a2c'), caseHead: wood('#a57c4a'), caseDoor: wood('#b58c58') },
-  roxbury: { caseWood: wood('#64301f', 0.36), caseDark: wood('#55261a', 0.4), caseHead: wood('#5f2d1d', 0.36), caseDoor: wood('#6f3622', 0.32) },
-  connecticut: { caseWood: wood('#6b4529'), caseDark: wood('#4a2e1b'), caseHead: wood('#64402a'), caseDoor: wood('#724a2c') },
-  mora: { caseWood: stuff('#83301f', 0.6), caseDark: stuff('#74281f', 0.6), caseHead: stuff('#83301f', 0.6), caseDoor: stuff('#8c3726', 0.6), caseRing: stuff('#b0894a', 0.5), caseInlay: stuff('#ead9ba', 0.6) },
-};
+// what no source gives a colour to: bare plaster
+const PLASTER = { color: BARE, rough: 0.95, metal: 0, pale: 1 };
 const GRAIN = `
   float gh(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
   float gn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(gh(i), gh(i + vec3(1, 0, 0)), f.x), mix(gh(i + vec3(0, 1, 0)), gh(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(gh(i + vec3(0, 0, 1)), gh(i + vec3(1, 0, 1)), f.x), mix(gh(i + vec3(0, 1, 1)), gh(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`;
 
 function make(spec, map, clip) {
   const m = new THREE.MeshStandardMaterial({ color: spec.color, roughness: spec.rough, metalness: spec.metal, map: map ?? null, side: THREE.DoubleSide, transparent: !!spec.clear, opacity: spec.clear ?? 1, depthWrite: !spec.clear });
-  m.envMapIntensity = spec.metal ? 1 : 0.55; if (!spec.metal && spec.color !== '#f7f3e8') m.color.multiplyScalar(spec.pale ? 1 : 0.8);
-  m.userData = { clear: spec.clear ?? 1 };
+  m.envMapIntensity = spec.metal ? 1 : 0.55; if (!spec.metal && spec.color !== '#f7f3e8') m.color.multiplyScalar(spec.pale || spec.seen ? 1 : 0.8);
+  m.userData = { clear: spec.clear ?? 1 }; if (spec.seen) { m.toneMapped = false; if (!spec.metal) m.envMapIntensity = 0.3; }   // a sampled shade is shown as sampled
   if (clip) { m.clippingPlanes = [clip]; m.clipShadows = true; m.shadowSide = THREE.DoubleSide; }
   if (spec.grain || clip) {
     m.onBeforeCompile = (s) => {
@@ -56,17 +52,20 @@ function make(spec, map, clip) {
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), pictures = new THREE.TextureLoader();
 export async function read(id) {
   const [file, data] = await Promise.all([loader.loadAsync(`live/${id}.glb`), fetch(`live/${id}.json`).then((r) => { if (!r.ok) throw new Error(`live/${id}.json: ${r.status}`); return r.json(); })]);
+  const [cover, basis] = WORDS[id] ?? []; if (cover) data.text.cover.text = cover; if (basis) data.text.truthCase = basis;
   const root = new THREE.Group(), nodes = []; root.scale.setScalar(SCALE); root.add(file.scene);
   file.scene.traverse((o) => { const m = /^n(\d+)$/.exec(o.name); if (m) nodes[+m[1]] = o; });
   const clip = new THREE.Plane(new Vector3(0, 0, -1), 1e4), made = new Map(), art = {};
   if (id === 'london') for (const k of ['dialFace', 'dialSilver', 'dateFace']) { art[k] = await pictures.loadAsync(`live/london-${k}.webp`); art[k].colorSpace = THREE.SRGBColorSpace; art[k].anisotropy = 8; }
+  const drawn = FACES[id], leave = SOURCES[id].leave; if (drawn) art[drawn.on] = picture(id, SOURCES[id].colors);
   const isCase = (layer) => /^(case|hood|door)$/.test(layer);
 
   const hidden = new Set(data.hidden), bodies = [], boxes = new Map();
   for (const i of data.hidden) nodes[i].visible = false;
   // a piece keeps materials of its own group, so that a group can fade while the rest stays solid
-  const material = (kind, group, layer) => {
-    const key = `${kind}|${group}`; if (!made.has(key)) made.set(key, make((CASES[id] ?? {})[kind] ?? KIND[kind] ?? KIND.iron, art[kind], isCase(layer) ? clip : null));
+  const material = (named, group, layer, part = '') => {
+    const r = rests(id, named, part, data.parts[part]?.[2]), bare = r.grade === 'bare', key = `${bare ? 'bare' : r.kind}|${group}`;
+    if (!made.has(key)) { const spec = KIND[r.kind] ?? KIND.iron; made.set(key, make(bare ? PLASTER : r.hex ? { ...spec, color: drawn?.on === named ? '#ffffff' : r.hex, seen: 1 } : spec, bare ? null : art[named], isCase(layer) ? clip : null)); }
     return made.get(key);
   };
   const bodiesOf = (part) => data.bodies.filter((b) => b[1] === part).map((b) => nodes[b[0]]);
@@ -77,8 +76,17 @@ export async function read(id) {
     const group = groupOf(layer, part, data.parts[part]?.[0] ?? '');
     for (const mesh of node.children) if (mesh.isMesh) {
       if (mesh.material.name === 'blur') { mesh.visible = false; continue; }
-      kindOf.set(mesh, mesh.material.name); mesh.material = material(mesh.material.name, group, layer); mesh.castShadow = !mesh.material.transparent; mesh.receiveShadow = true; mesh.userData = { group, layer, part };
+      const kind = mesh.material.name; if (drawn && group === 'dial' && part === 'dial' && /^(ink|gilt|paintGreen)$/.test(kind)) { mesh.visible = false; continue; } if (drawn && kind === drawn.on) lay(mesh, id);
+      if (leave && isCase(layer)) { mesh.visible = false; continue; } if (id === 'connecticut' && kind === 'caseDark') drop(mesh, (p) => p.y > 19 && Math.abs(p.x) < 1);
+      if (id === 'roxbury' && isCase(layer)) drop(mesh, (p) => p.y > 20.3 && p.z > 0.42 && p.z < 0.52);
+      kindOf.set(mesh, kind); mesh.material = material(mesh.material.name, group, layer, part); mesh.castShadow = !mesh.material.transparent; mesh.receiveShadow = true; mesh.userData = { group, layer, part };
     }
+  }
+  if (id === 'comtoise' || id === 'roxbury') {
+    const outlines = await traced(), node = id === 'comtoise' ? bodiesOf('fronton')[0] : bodiesOf('case')[0] ?? root, was = new Box3().setFromObject(node);
+    const [use, solids] = id === 'comtoise' ? [{ group: 'dial', layer: 'dial', part: 'fronton' }, rooster(outlines, was.min.z + 0.03)] : [{ group: 'case', layer: 'hood', part: 'case' }, fretwork(outlines)];
+    if (id === 'comtoise') node.traverse((o) => { if (o.isMesh) { Object.assign(use, { group: o.userData.group, layer: o.userData.layer }); o.visible = false; } });
+    for (const g of solids) { const m = new THREE.Mesh(g, material(id === 'comtoise' ? 'brassCast' : 'caseHead', use.group, use.layer, use.part)); m.scale.setScalar(1 / SCALE); m.castShadow = m.receiveShadow = true; m.userData = { ...use }; root.add(m); root.updateMatrixWorld(true); node.attach(m); }
   }
   if (id === 'mora') clear(bodiesOf('dial-screws'), bodiesOf('dial')[0], made.get('paint|dial'));
   for (const [i, part] of data.bodies) {
@@ -100,11 +108,19 @@ export async function read(id) {
   file.scene.updateMatrixWorld(true); file.scene.traverse((o) => { if (o.isMesh && o.userData.group === 'case' && /^case(Wood|Dark|Head|Door)$/.test(kindOf.get(o)) && closed(o.geometry)) solids.push(o); });
   for (const o of solids) for (const m of marks) { const x = new THREE.Mesh(o.geometry, m); x.matrixAutoUpdate = false; x.matrix.copy(o.matrixWorld); x.renderOrder = 3; cap.add(x); }
   if (solids.length) {
-    const wood = made.get('caseWood|case') ?? solids[0].material, sheet = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: wood.color.clone().multiplyScalar(1.15).add(new THREE.Color(0.05, 0.035, 0.02)), stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 0, stencilFail: THREE.ZeroStencilOp, stencilZFail: THREE.ZeroStencilOp, stencilZPass: THREE.ZeroStencilOp }));
+    const wood = made.get('caseWood|case') ?? made.get('walnut|case') ?? solids[0].material, sheet = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ toneMapped: wood.toneMapped, color: wood.color.clone().multiplyScalar(1.15).add(new THREE.Color(0.05, 0.035, 0.02)), stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 0, stencilFail: THREE.ZeroStencilOp, stencilZFail: THREE.ZeroStencilOp, stencilZPass: THREE.ZeroStencilOp }));
     const wide = shell.getSize(new Vector3()), mid = shell.getCenter(new Vector3()); sheet.scale.set(wide.x * 1.1, wide.y * 1.1, 1); sheet.position.copy(mid); sheet.renderOrder = 4; cap.add(sheet); cap.userData.sheet = sheet;
   }
   cap.visible = false;
   const ring = DATES[id] && calendar(bodiesOf(DATES[id].part)[0], DATES[id]);
+  // the hands as photographed, put on at the time the old ones showed, so that they turn with the same wheels
+  if (drawn) {
+    const was = shown({ root, nodes, data, period: data.period });
+    for (const [which, turn] of [['hour', was.hour / 12], ['minute', was.minute]]) {
+      const node = bodiesOf(`${which}-hand`)[0], z = new Box3().setFromObject(node).min.z, r = rests(id, id === 'connecticut' ? 'pewter' : id === 'comtoise' ? 'brass' : 'sheet', '', 'photo');
+      const { made: h, material: m } = hand(id, which, { ...KIND[r.kind], color: r.hex }, turn, z); node.traverse((o) => { if (o.isMesh) { o.visible = false; o.userData.old = true; } }); made.set(`${which}|hands`, m); root.add(h); h.scale.setScalar(1 / SCALE); h.position.divideScalar(SCALE); root.updateMatrixWorld(true); node.attach(h);
+    }
+  }
   const rest = nodes.map((o) => o && { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() });
   const groups = {}; for (const [key, m] of made) (groups[key.split('|')[1]] ??= []).push(m);
   const clock = { id, data, root, nodes, bodies, groups, clip, cap, marks, made, rest, ring, period: data.period };
@@ -132,6 +148,13 @@ function clear(screws, dial, paint) {
     plug.position.set(c.x, c.y, -0.039); dial.attach(plug);
     node.position.add(step.divideScalar(SCALE)); node.updateMatrixWorld(true);
   }
+}
+// takes out the triangles that lie wholly where the photographs show nothing: the middle finial of the Connecticut clock,
+// and the drilled board that stood in for the Roxbury fretwork
+function drop(mesh, gone) {
+  const g = mesh.geometry, ix = g.index.array, p = new Vector3(), out = Array.from({ length: g.attributes.position.count }, (_, i) => gone(p.fromBufferAttribute(g.attributes.position, i).applyMatrix4(mesh.matrixWorld))), keep = [];
+  for (let i = 0; i < ix.length; i += 3) if (!(out[ix[i]] && out[ix[i + 1]] && out[ix[i + 2]])) keep.push(ix[i], ix[i + 1], ix[i + 2]);
+  if (keep.length < ix.length) g.setIndex(keep);
 }
 // every edge met by two faces, once each way
 function closed(g) {
@@ -189,7 +212,7 @@ export function shown(clock) {
   for (const [i, m] of Object.entries(clock.data.go)) {
     const node = clock.nodes[i], turns = m.h ?? m.r, hours = turns && Math.round(TAU / Math.abs(turns) * clock.period / 3600); if (!(hours in read) || Math.abs(m.ax?.[2] ?? 0) < 0.9) continue;
     node.getWorldPosition(pole);
-    node.traverse((o) => { if (!o.isMesh || o.userData.group !== 'hands') return; const a = o.geometry.attributes.position; for (let k = 0; k < a.count; k++) { v.fromBufferAttribute(a, k).applyMatrix4(o.matrixWorld).sub(pole); const far = Math.hypot(v.x, v.y); if (far > (read[hours]?.far ?? 0)) read[hours] = { far, turn: ((Math.atan2(v.x, v.y) / TAU) + 1) % 1 }; } });
+    node.traverse((o) => { if (!o.isMesh || o.userData.group !== 'hands' || o.userData.drawn) return; const a = o.geometry.attributes.position; for (let k = 0; k < a.count; k++) { v.fromBufferAttribute(a, k).applyMatrix4(o.matrixWorld).sub(pole); const far = Math.hypot(v.x, v.y); if (far > (read[hours]?.far ?? 0)) read[hours] = { far, turn: ((Math.atan2(v.x, v.y) / TAU) + 1) % 1 }; } });
   }
   const hour = (read[12]?.turn ?? 0) * 12, minute = read[1]?.turn;
   return { seconds: (minute == null ? hour : Math.round(hour - minute) + minute) * 3600, hour, minute };
