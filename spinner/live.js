@@ -27,7 +27,7 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.3, 0.5, 1);
 composer.addPass(new RenderPass(set.scene, camera)); composer.addPass(bloom); composer.addPass(new OutputPass());
 
 // ---------- chapters
-const YEAR = { 1982: '1982', k: 'K, 2049', 2099: '2099' }, percent = (v) => `${Math.round(v * 100)}%`;
+const YEAR = { 1982: '2019', k: 'K, 2049', 2099: '2099' }, percent = (v) => `${Math.round(v * 100)}%`;
 const PLACE = { 1982: [0.4, -2.75], k: [0, 0], 2099: [-0.4, 2.75] };
 // a spot on a piece of a car, wherever that piece has gone
 const on = (piece, x, y, z) => () => { const car = garage.cars[S.car], g = car.G[piece]; return new Vector3(x, y, z).add(g.position).add(car.root.position); };
@@ -35,9 +35,9 @@ const bit = (piece, x, y, z) => () => garage.cars['1982'].engine.g[piece].localT
 const CHAPTERS = [
   { id: 'cars', nav: 'Cars', title: 'Three police cars, eighty years of rain',
     text: 'Syd Mead drew the first for Blade Runner, set in 2019. K flies the second in 2049. The third belongs to the series set in 2099.',
-    basis: 'The 1982 car follows two sheets from the art department. K\u2019s follows a licensed kit. Nothing about the size of the 2099 car is published, so it is traced from photographs. Equipment on the roofs of the first and third is left off. A fan study, not affiliated with the films\u2019 owners.',
+    basis: 'The 2019 car follows two sheets from the art department. K\u2019s follows a licensed kit. Nothing about the size of the 2099 car is published, so it is traced from photographs. Equipment on the roofs of the first and third is left off. A fan study, not affiliated with the films\u2019 owners.',
     view: { target: [0.1, 0.75, 0], w: 10.6, h: 4.4, tall: [8.2, 7.5], az: 56, el: 17 }, all: true,
-    marks: [['1982', '15 ft 5 in long', [0.2, 1.3, -2.75], 1], ['2049', '16 ft 10 in, from the kit', [-0.5, 1.36, 0], 1], ['2099', 'about 18 ft, from photographs', [-0.9, 1.33, 2.75], 1]] },
+    marks: [['2019', '15 ft 5 in long', [0.2, 1.3, -2.75], 1], ['2049', '16 ft 10 in, from the kit', [-0.5, 1.36, 0], 1], ['2099', 'about 18 ft, from photographs', [-0.9, 1.33, 2.75], 1]] },
   { id: 'lift', nav: 'Lift off', pick: CARS, title: { 1982: 'The wheels fold up into their covers', k: 'The third wheel swings up under the tail', 2099: 'Nothing folds. It just leaves' },
     text: { 1982: 'Two links carry each front wheel in and up by the same ten inches, and never tilt it. The rear wheels rise on trailing arms, and lids close below the front pair.', k: 'A fork carries the rear wheel, and two gas struts take its weight. The front wheels stay where they are, inside the long arms.', 2099: 'No photograph shows a wheel on this car. Its lift is drawn as four fans in the tail, behind the cabin.' },
     basis: { 1982: 'The travel follows the art department\u2019s front view. The links, the arms and the fans are worked out.', k: 'The folding wheel is in the film. The fork, the struts and the fans are worked out.', 2099: 'The body is traced from photographs. The frame and the fans are worked out.' },
