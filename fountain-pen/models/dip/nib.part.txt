@@ -1,0 +1,20 @@
+partdown 2
+part "Steel nib" {
+  material "Carbon steel" (density: 0.00785 g/mm3)
+  color "#8f959c"
+  made by stamp then form then grind
+  // Raised in a press from the flat blank, then hardened, ground and slit
+  sketch sheet on xz { wall = path([0, 2.05], line([0, 2.3]), spline([[5, 2.9], [10, 3.35], [16, 3.6]], smooth: end), line([34, 3.6]), line([34, 3.35]), line([16, 3.35]), spline([[10, 3.1], [5, 2.65], [0, 2.05]], smooth: start)) }
+  shell_form = revolve(sheet, axis: x)
+  sketch plan on xy(6) { leaf = path([-0.2, 0.3], spline([[3, 0.75], [7, 1.75], [11, 2.95], [15, 3.45], [19, 3.4]]), line([34, 3.3]), line([34, -3.3]), line([19, -3.4]), spline([[15, -3.45], [11, -2.95], [7, -1.75], [3, -0.75], [-0.2, -0.3]])) }
+  trimmed = cut(plan, depth: 12, outside: true)
+  sketch lower on xy(0.4) { all = rect(90, 20) }
+  upper_half = cut(lower, depth: 10)
+  sketch vent on xy(6) {
+    slit = rect(14, 0.12, center: [6.2, 0])
+    hole_shape = circle(d: 1.7, center: [13.4, 0])
+    opening = slit + hole_shape
+  }
+  slit_and_vent = cut(vent, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

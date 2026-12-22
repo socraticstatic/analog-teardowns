@@ -1,0 +1,10 @@
+partdown 2
+part "Holder" {
+  material "Pear wood" (density: 0.0007 g/mm3)
+  color "#7a5638"
+  made by turn
+  // The front end is turned down to a peg that backs the nib
+  sketch half on xz { half = path([22.5, 0], line([22.5, 2.9]), line([22.9, 3.33]), line([36, 3.33]), line([36, 3.6]), line([40, 3.6]), line([40, 4.05]), spline([[52, 4.75], [66, 4.9], [110, 3.8], [150, 2.7], [169, 2.3], [172, 1.2]]), line([172, 0])) }
+  body = revolve(half, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

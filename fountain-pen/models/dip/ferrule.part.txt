@@ -1,0 +1,10 @@
+partdown 2
+part "Ferrule" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#b08d4a"
+  made by turn
+  // A tube with a rolled lip. The nib slides in between it and the wood
+  sketch wall on xz { wall = path([22, 3.62], line([22, 3.95]), spline([[22.5, 4.25], [23.3, 4.25], [23.8, 4]]), line([40, 4.05]), line([40, 3.62])) }
+  body = revolve(wall, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

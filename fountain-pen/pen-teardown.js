@@ -4,8 +4,8 @@
 // an engraver's ring hatching that follows the light as the pen turns. The copy
 // (years, names, notes, both languages) lives in the page's <ol id="pt-plates">;
 // this file holds only geometry and behaviour, keyed by each item's data-pen.
-// Units are millimetres. The three dip pens are drawn here, from typical proportions.
-// The ten that fill are solids from CAD models (models/*.bin, one a pen, loaded when
+// Units are millimetres.
+// All thirteen are solids from CAD models (models/*.bin, one a pen, loaded when
 // the pen is opened), with walls, working threads and true sections. What was
 // published and what was worked out is in models/README.md.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
@@ -145,12 +145,12 @@ const shadowMesh = new THREE.Mesh(new THREE.BufferGeometry(), shadowMat);
 shadowMesh.renderOrder = -1; shadowMesh.frustumCulled = false;
 let shadowKey = '';
 function castShadow(b) {
-  const all = b.parts.filter((p) => p.casts && p.g.visible && (!p.flat || S.ex > 0.3));
+  const all = b.parts.filter((p) => p.g.visible && (p.shade || (p.casts && (!p.flat || S.ex > 0.3))));
   const key = all.map((p) => p.id + ':' + p.off.toFixed(2) + ':' + (p.z || 0).toFixed(2)).join('|');
   if (key === shadowKey) return;
   shadowKey = key;
   const pos = [], uv = [], idx = [], STEP = 0.5;
-  const ends = (p) => [p.pf[0][0] + p.off, p.pf[p.pf.length - 1][0] + p.off];
+  const cast = (p) => p.shade || p.pf, ends = (p) => { const f = cast(p); return [f[0][0] + p.off, f[f.length - 1][0] + p.off]; };
   // one strip for each row of parts that lies on the page
   for (const row of new Set(all.map((p) => p.z || 0))) {
     const ps = all.filter((p) => (p.z || 0) === row);
@@ -159,7 +159,7 @@ function castShadow(b) {
     const rs = [];
     for (let t = a; t <= z + 1e-6; t += STEP) {
       let r = 0;
-      ps.forEach((p) => { const [u, v] = ends(p); if (t >= u && t <= v) r = Math.max(r, rAt(p.pf, t - p.off) * (p.flat || 1)); });
+      ps.forEach((p) => { const [u, v] = ends(p); if (t >= u && t <= v) r = Math.max(r, rAt(cast(p), t - p.off) * (p.flat || 1)); });
       rs.push([t, r]);
     }
     for (let i = 0; i < rs.length; i++) {
@@ -199,7 +199,7 @@ const markMat = (side, op, clip) => new THREE.MeshBasicMaterial({ side, colorWri
   stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilFail: op, stencilZFail: op, stencilZPass: op });
 
 const MODEL = {};   // pen -> part id -> geometry, once its file is here; until then the pen is drawn from its outlines
-const FILES = { eyedropper: 'eyedropper', crescent: 'crescent', lever: 'lever', button: 'button', piston: 'piston-1929', vacumatic: 'vacumatic', hooded: 'hooded', snorkel: 'snorkel', cartridge: 'cartridge', capless: 'capless' };
+const FILES = { reed: 'reed', quill: 'quill', dip: 'dip', eyedropper: 'eyedropper', crescent: 'crescent', lever: 'lever', button: 'button', piston: 'piston-1929', vacumatic: 'vacumatic', hooded: 'hooded', snorkel: 'snorkel', cartridge: 'cartridge', capless: 'capless' };
 const asked = {};
 function askModel(pen) {
   asked[pen] = asked[pen] || fetch(new URL(`models/${FILES[pen]}.bin`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((buf) => {
@@ -314,7 +314,7 @@ function Builder(pen) {
       const p = add(id, g, o, (pf[0][0] + pf[pf.length - 1][0]) / 2, R);
       p.pf = pf; p.mat = m.material; p.casts = true; p.nest = !!o.interior; p.row = o.row || 0; p.flat = o.flat; p.sil = o.sil;
       if (M && o.flex) p.flex = g.children.map((x) => x.geometry);
-      p.quiet = !!o.quiet; p.wall = o.wall;   // quiet: only a rim shows on the whole pen, so no label there. wall: where a leader meets its cut face
+      p.made = !!o.made; p.quiet = !!o.quiet; p.wall = o.wall;   // quiet: only a rim shows on the whole pen, so no label there. wall: where a leader meets its cut face
       if (o.flat) { const q = M ? M.hull.attributes.position : null, st = q ? Math.ceil(q.count / 160) : 1; p.hp = [[m, q ? Array.from({ length: Math.floor(q.count / st) }, (_, i) => new THREE.Vector3().fromBufferAttribute(q, i * st)) : []]]; }
       else p.hp = [[m, pf.flatMap(([t, r]) => Array.from({ length: 16 }, (_, i) => new THREE.Vector3(Math.cos(i * PI / 8) * r, t, Math.sin(i * PI / 8) * r))), 16]];
       if (M && !o.noclip) {
@@ -339,7 +339,7 @@ function Builder(pen) {
       api.open = true;   // what is inside is always there, for when a cap or a hood comes off
       api.layout = {}; api.rowGap = gap; api.rows = rows.length; api.fit = [1, 1, 0.9, 0.82][rows.length];
       rows.forEach((row, n) => {
-        const set = row.map((x) => [].concat(x)), ends = set.map((x) => { const q = x.filter((id) => by[id].pf).map((id) => by[id].pf); return [Math.min(...q.map((f) => f[0][0])), Math.max(...q.map((f) => f[f.length - 1][0]))]; });
+        const set = row.map((x) => [].concat(x)), ends = set.map((x) => { const q = x.filter((id) => by[id].pf || by[id].ends).map((id) => by[id].pf || by[id].ends.map((t) => [t])); return [Math.min(...q.map((f) => f[0][0])), Math.max(...q.map((f) => f[f.length - 1][0]))]; });
         const sum = ends.reduce((m, e) => m + e[1] - e[0], 0), space = Math.min(9, (198 - sum) / Math.max(1, set.length - 1));
         // seen from the left of square, a row in front looks further to the right, so it is set back by as much
         let at = api.L / 2 - (sum + space * (set.length - 1)) / 2 + (0.5 * (rows.length - 1) - n) * gap * 0.36;
@@ -374,11 +374,39 @@ function Builder(pen) {
       p.mid = [g.children[0], Array.from({ length: 21 }, (_, i) => at(i / 20, 0)[0])];   // the sheet's midline, where its leader lands
       return p;
     },
-    slit(id, pf, t0, t1) {
-      const f = featGroup(), pts = [];
-      for (let i = 0; i <= 12; i++) { const t = t0 + (t1 - t0) * i / 12; pts.push(new THREE.Vector3(rAt(pf, t) + 0.06, t, 0)); }
-      f.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat({ hot: true, noclip: true })));
-      return add(id, f, { host: 'body', hot: true }, (t0 + t1) / 2, 4);
+    // the slit, drawn over the model's own cut so that it reads at arm's length. at: [along, height] on the pen's upper side
+    mark(id, at, host) {
+      const f = new THREE.Group(), v = at.map(([t, h]) => new THREE.Vector3(-Math.cos(PHI) * (h + 0.05), t, Math.sin(PHI) * (h + 0.05)));
+      f.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(v), lineMat({ hot: true, noclip: true })));
+      return add(id, f, { host, hot: true }, at[at.length - 1][0] / 2, 4);
+    },
+    // One side of the feather, barb by barb. The barbs hook together into locks, and part where a lock ends.
+    // They follow the shaft of the model: solid from 62 to 200, bending down 15 and aside 7
+    feather(id, side, o) {
+      const T0 = 74, T1 = 198, LONG = side > 0 ? 25 : 14, f = new THREE.Group(), tri = [], lines = [], rim = [], rnd = (n) => { const x = Math.sin(n * 91.7 + side) * 43758.5; return x - Math.floor(x); };
+      const M3 = (x, y, z) => new THREE.Vector3(-Math.cos(PHI) * z - Math.sin(PHI) * y, x, Math.sin(PHI) * z - Math.cos(PHI) * y);
+      const root = (t) => { const u = clamp((t - 62) / 138, 0, 1), r = 2.9 * Math.pow(1 - u, 0.8) + 0.42 * u; return [7 * u * u + side * r * 0.86, -15 * u * u + r * 0.25]; };
+      const len = (t) => { const u = (t - T0) / (T1 - T0); return LONG * Math.pow(Math.sin(PI * Math.min(1, 0.1 + u * 0.88)), 0.5) * (1 - 0.25 * u); };
+      // a point on the barb that leaves the shaft at t, w of the way out: it sweeps toward the tip and droops
+      const at = (t, w, slip) => { const [y, z] = root(t), l = len(t), a = (side > 0 ? 0.72 : 0.62) - 0.18 * w; return M3(t + l * w * Math.cos(a) * 1.15 + slip * w * w, y + side * l * w * Math.sin(a) * 1.35, z + 0.9 * w - 0.13 * l * w * w); };
+      const cuts = [T0]; let c = T0, n = 0; while (c < T1 - 14) { c += 13 + 20 * rnd(++n); cuts.push(Math.min(c, T1)); } if (cuts[cuts.length - 1] < T1) cuts.push(T1);
+      cuts.slice(1).forEach((end, k) => {
+        const from = cuts[k], slip = (rnd(k + 9) - 0.5) * 3, N = Math.ceil((end - from) / 0.8), W = 9, shut = (i) => 1 - 0.1 * Math.pow(Math.abs(2 * i / N - 1), 6), g = [];
+        for (let i = 0; i <= N; i++) g.push(Array.from({ length: W + 1 }, (_, w) => at(from + (end - from) * i / N, w / W * shut(i), slip)));
+        for (let i = 0; i < N; i++) for (let w = 0; w < W; w++) tri.push(g[i][w], g[i + 1][w], g[i][w + 1], g[i + 1][w], g[i + 1][w + 1], g[i][w + 1]);
+        g.forEach((b1, i) => { if (i % 2 === 0 || i === N) for (let w = 0; w < W; w++) lines.push(b1[w], b1[w + 1]); });
+        for (let i = 0; i < N; i++) rim.push(g[i][W], g[i + 1][W]);
+        for (const e of [0, N]) for (let w = 0; w < W; w++) rim.push(g[e][w], g[e][w + 1]);
+      });
+      // the down at the foot of the vane, too loose to hook together
+      for (let i = 0; i < 26; i++) { const t = 63 + i * 0.44, l = 0.35 + 0.65 * rnd(i + 40), q = (w) => { const [y, z] = root(t); return M3(t + l * (6 * w + 5 * w * w) + Math.sin(w * 5 + i) * 0.8 * w, y + side * l * 9 * w * (1 - 0.25 * w), z - 1.5 * w * w + Math.cos(w * 4 + i) * 0.9 * w); }; for (let w = 0; w < 7; w++) lines.push(q(w / 7), q((w + 1) / 7)); }
+      const G = (p) => new THREE.BufferGeometry().setFromPoints(p), sheet = G(tri); sheet.computeVertexNormals();
+      const m = hatchMat({ noclip: true, sheet: true }); m.side = THREE.DoubleSide; m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = 1;
+      f.add(new THREE.Mesh(sheet, m), new THREE.LineSegments(G(lines), lineMat({ noclip: true, thin: true })), new THREE.LineSegments(G(rim), lineMat({ noclip: true })));
+      const p = add(id, f, { host: null, label: side > 0 ? 'vane' : 'vane2' }, 136, 12); p.row = o.row; p.mat = m; p.casts = false; p.ends = [70, 206]; p.mid = [f.children[0], Array.from({ length: 9 }, (_, i) => at(100 + i * 8, 0.6, 0))];
+      p.shade = [[72, 2], [92, 0.2 * LONG], [170, 0.22 * LONG], [206, 0.6]];
+      p.sil = side > 0 ? [[T0, 1], ...Array.from({ length: 16 }, (_, i) => { const t = T0 + (T1 - T0) * i / 15; return [t + len(t) * 0.9, len(t) * 0.85]; }), [200, 0.5]] : [[T0, -1], ...Array.from({ length: 16 }, (_, i) => { const t = T0 + (T1 - T0) * i / 15; return [t + len(t), -len(t) * 0.7]; }), [200, -0.5]];
+      return p;
     },
     // sapphire ink that rises from t0 toward t1; squish follows a pressed sac
     ink(t0, t1, R) {
@@ -428,35 +456,45 @@ function pump(b, s, row, hot) {
   };
 }
 
+// Pieces that belong to the making of a pen, not to the pen: they show only once it is being taken apart
+const MADE = { interior: true, noclip: true, made: true, row: 1 };
+const SLIT = (to, quill) => Array.from({ length: 9 }, (_, i) => [to * i / 8, quill ? 2.8 + 0.02 * to * i / 8 : 3.95]);
+// Into the ink and out again: it climbs the point, and writing draws it back down to nothing
+function dipping(b, p, deep) {
+  b.act = (q, s) => {
+    const d = hold(q, 0.02, 0.2, 0.26, 0.42), u = p.mat.uniforms;
+    b.parts.forEach((x) => { if (!x.host) x.dt = -7 * d; });
+    u.uWash.value = 1.5 * (sstep(0.12, 0.2, q) - sstep(0.94, 1, q)); u.uWashT.value = deep * (1 - 0.8 * sstep(0.45, 1, q));
+  };
+}
+
 /* ── the thirteen ── */
 const PENS = {
+  // The three dip pens come apart into their making: the pieces the knife took, and the nib before it was a nib
   reed(b) {
-    const P = [[0, 0.5], [3, 1.5], [13, 3.8], [64, 4.0], [66, 4.15], [68, 4.0], [128, 4.1], [130, 4.25], [132, 4.1], [188, 4.2]];
-    b.L = 188; const p = b.lathe('body', P, { tone: 0.3, rings: true, washT: 16, label: 'reed' }); b.slit('slit', P, 0, 11);
-    b.act = (q, s) => { s.charge = sstep(0, 0.25, q) * (1 - 0.8 * sstep(0.35, 1, q)); p.mat.uniforms.uWash.value = s.charge * 1.6; };
+    b.L = 146;
+    const p = b.solid('body', [[0, 1.2], [15, 3.7], [34, 3.95], [86, 4], [87.4, 4.22], [89.3, 4], [146, 4.05]], { tone: 0.3, washT: 14, washE: 0.9, label: 'reed' });
+    b.mark('slit', SLIT(12, 0), 'body');
+    b.solid('scoop', [[0, 3.9], [32.7, 4]], { tone: 0.3, flat: 0.4, ...MADE, label: 'longcut' }); b.solid('cheeks', [[0, 3.7], [15.2, 3.7]], { tone: 0.3, flat: 0.4, ...MADE });
+    b.lay([[['body', 'slit']], ['scoop', 'cheeks']], 24); dipping(b, p, 16);
   },
   quill(b) {
-    const P = [[0, 0.45], [3, 1.2], [12, 2.5], [58, 2.9], [200, 0.9]]; b.L = 204;
-    const f = featGroup(), s = new THREE.Shape(), A = 60, B = 204;
-    const up = (t) => 2.5 + 15 * Math.pow(Math.sin(PI * Math.min(1, (t - A) / (B - A) * 0.93 + 0.05)), 0.55);
-    const dn = (t) => -(2 + 6.5 * Math.pow(Math.sin(PI * Math.min(1, (t - A) / (B - A) * 0.9 + 0.08)), 0.6));
-    const out = []; for (let t = A; t <= B; t += 2) out.push([up(t), t]); out.push([0, B + 3]); for (let t = B; t >= A; t -= 2) out.push([dn(t), t]);
-    s.moveTo(out[0][0], out[0][1]); out.forEach((o) => s.lineTo(o[0], o[1])); s.closePath();
-    const lm = lineMat({ noclip: true }), barbs = [];
-    for (let t = A + 1; t < B - 6; t += 1.7) { barbs.push(new THREE.Vector3(0, t, 0), new THREE.Vector3(up(t + 7) - 0.6, t + 7, 0)); if (Math.round(t * 10) % 3 === 0) barbs.push(new THREE.Vector3(0, t, 0), new THREE.Vector3(dn(t + 5) + 0.5, t + 5, 0)); }
-    f.add(new THREE.Mesh(new THREE.ShapeGeometry(s), hatchMat({ noclip: true, sheet: true })),
-      new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(out.map((o) => new THREE.Vector3(o[0], o[1], 0))), lm),
-      new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(barbs), lm));
-    const vane = new THREE.Group(); vane.add(f); b.root.add(vane); b.vaneOut = out;
-    b.parts.push(b.by.vane = { id: 'vane', g: vane, tc: 150, r: 16, host: 'body', lift: 0, label: 'vane', dt: 0, dr: 0, off: 0 });
-    const p = b.lathe('body', P, { tone: 0.25, washT: 14, label: 'shaft' }); b.slit('slit', P, 0, 9);
-    b.act = (q, s) => { s.charge = sstep(0, 0.25, q) * (1 - 0.8 * sstep(0.35, 1, q)); p.mat.uniforms.uWash.value = s.charge * 1.6; };
+    b.L = 200;
+    const p = b.solid('barrel', [[0, 0.6], [13, 2.8], [20, 3.05], [45, 3.1], [62, 2.9]], { tone: 0.25, washT: 11, washE: 0.9 });
+    b.solid('shaft', [[62, 2.9], [200, 0.45]], { tone: 0.2, flat: 1, noclip: true, host: 'barrel', sil: [[62, -2.9], [62, 2.9], [200, 0.45], [200, -0.45]] }).shade = [[62, 2.9], [200, 0.45]];
+    b.mark('slit', SLIT(8, 1), 'barrel');
+    b.feather('vane', 1, { row: 1 }); b.feather('vane2', -1, { row: 2 });
+    b.solid('membrane', [[20, 2], [54, 2]], { tone: 0.15, ...MADE, row: 2 });
+    b.solid('scoop', [[0, 2.9], [31.7, 3.1]], { tone: 0.25, flat: 0.4, ...MADE, label: 'longcut' }); b.solid('cheeks', [[0, 2.8], [12.6, 2.8]], { tone: 0.25, flat: 0.4, ...MADE });
+    b.lay([[['barrel', 'shaft', 'slit']], ['scoop', 'cheeks', 'vane'], ['membrane', 'vane2']], 23); dipping(b, p, 12);
   },
   dip(b) {
-    b.L = 172; b.lathe('holder', [[32, 4.3], [60, 5], [120, 3.6], [172, 2]], { tone: 0.35 });
-    b.lathe('ferrule', [[24, 4], [26, 4.05], [30, 4.05], [32, 4]], { rings: true });
-    const n = b.nib('nib', { t0: 0, len: 24, R: 3.5, w: 0.3 * PI, hot: true, host: 'ferrule', label: 'steelnib' });
-    b.act = (q, s) => { s.charge = sstep(0, 0.25, q) * (1 - 0.8 * sstep(0.35, 1, q)); n.mat.uniforms.uWash.value = s.charge * 1.6; };
+    b.L = 172;
+    const n = b.gold([[0, 0.3], [5, 1.3], [15, 3.45], [34, 3.4]], [[0, 2.3], [5, 2.9], [10, 3.35], [16, 3.6]], { len: 24, lift: 0, hot: true, tone: 0.35, washT: 18, washE: 0.9, label: 'steelnib' });
+    b.solid('ferrule', [[22, 3.95], [23, 4.25], [23.8, 4], [40, 4.05]], { tone: 0.2, rings: true });
+    b.solid('holder', [[22.5, 2.9], [22.9, 3.33], [36, 3.33], [40, 4.05], [52, 4.75], [66, 4.9], [110, 3.8], [150, 2.7], [169, 2.3], [172, 1.2]], { tone: 0.45, lean: -1 });
+    b.solid('strip', [[-3, 6.5], [75, 6.5]], { tone: 0.2, flat: 0.4, ...MADE }); b.solid('blank', [[0, 4.8], [34, 4.8]], { tone: 0.2, flat: 0.4, ...MADE }); b.solid('pierced', [[0, 4.8], [34, 4.8]], { tone: 0.2, flat: 0.4, ...MADE });
+    b.lay([['nib', 'ferrule', 'holder'], ['strip', 'blank', 'pierced']], 24); dipping(b, n, 16);
   },
   eyedropper(b) {
     b.L = 122; b.dur = 7;
@@ -675,7 +713,7 @@ const LABELS = {
   gripbarrel: ['grip and barrel', '首軸と胴軸'], sleeve: ['sleeve', '外筒'], socket: ['nib socket', 'ペン先ソケット'],
   rod: ['piston rod', 'ピストンロッド'], seal: ['cork seal', 'コルク栓'], guide: ['piston guide', 'ピストンガイド'], spindle: ['spindle', 'スピンドル'],
   tube: ['snorkel tube', 'スノーケル管'], cartridge: ['cartridge', 'カートリッジ'], clip: ['clip', 'クリップ'], slit: ['slit', '切り割り'],
-  vane: ['vane', '羽弁'], shaft: ['shaft', '羽軸'], reed: ['reed', '葦'], ferrule: ['ferrule', '口金'], holder: ['holder', 'ペン軸'],
+  vane: ['wide vane', '広い羽弁'], vane2: ['narrow vane', '狭い羽弁'], membrane: ['dry skin', '内側の薄皮'], longcut: ['the long cut', '斜めの大きな削ぎ'], cheeks: ['shoulder pieces', '肩の削り片'], strip: ['spent strip', '抜き残りの鋼帯'], blank: ['flat blank', '抜いた板'], pierced: ['pierced blank', '孔をあけた板'], shaft: ['shaft', '羽軸'], reed: ['reed', '葦'], ferrule: ['ferrule', '口金'], holder: ['holder', 'ペン軸'],
   steelnib: ['steel nib', '鋼のペン先'], ink: ['ink', 'インク'],
   pin: ['pivot pin', '支点ピン'], endpiece: ['end piece', '尾端金具'], springbar: ['spring bar', '板ばね'], blindcap: ['blind cap', '尾栓カバー'],
   breather: ['breather tube', 'ブリーザーチューブ'], cone: ['wedge ring', '締め輪'], bushing: ['threaded bushing', 'ねじブッシュ'], housing: ['pump tube', 'ポンプ筒'], spring: ['spring', 'ばね'],
@@ -804,7 +842,7 @@ function frame(now) {
     const h = p.host ? b.by[p.host] : p;
     const prog = clamp(S.asm * 1.7 - (h.seq || 0) * 0.7 / b.n, 0, 1);
     const e = Math.max(S.ex, (1 - ease(prog)) * 2.4);
-    p.g.visible = prog > 0 && (!p.interior || S.sec > 0.02 || (p.nest && (S.ex > 0.02 || b.open))) && !(p.whole && S.ex > 0.3);
+    p.g.visible = prog > 0 && (!p.made || S.ex > 0.02) && (!p.interior || S.sec > 0.02 || (p.nest && (S.ex > 0.02 || b.open))) && !(p.whole && S.ex > 0.3);
     const lay = b.layout && Math.min(1, e);
     p.off = (b.layout ? b.layout[p.id] * lay : (h.rank || 0) * gap * e) + (p.host ? h.dt : 0) + p.dt;
     p.lifted = p.lift * Math.max(S.ex, (1 - ease(clamp(prog * 1.5 - 0.5, 0, 1))) * 2) + p.dr;
@@ -1026,9 +1064,8 @@ function thumb(i) {
   const b = Builder(items[i].dataset.pen); PENS[items[i].dataset.pen](b);
   let d = '';
   const path = (pts, hot) => { d += `<path${hot ? ' class="hot"' : ''} d="M${pts.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')}Z"/>`; };
-  if (b.vaneOut) path(b.vaneOut.map((o) => [o[1], -o[0]]));
-  b.parts.filter((p) => p.sil).forEach((p) => path(p.sil.map((q) => [q[0], -q[1]]), p.hot));
-  b.parts.filter((p) => p.casts && !p.nest && !p.flat).sort((x, y) => y.tc - x.tc).forEach((p) => path(p.pf.map((q) => [q[0], -q[1]]).concat(p.pf.slice().reverse().map((q) => [q[0], q[1]])), p.hot));
+  b.parts.filter((p) => p.sil && !p.made).forEach((p) => path(p.sil.map((q) => [q[0], -q[1]]), p.hot));
+  b.parts.filter((p) => p.casts && !p.nest && !p.flat && p.pf).sort((x, y) => y.tc - x.tc).forEach((p) => path(p.pf.map((q) => [q[0], -q[1]]).concat(p.pf.slice().reverse().map((q) => [q[0], q[1]])), p.hot));
   b.parts.filter((p) => p.nibSpec && !p.interior).forEach((p) => { const o = p.nibSpec, w = o.R * 0.8; path([[o.t0, 0], [o.t0 + o.len * 0.5, -w], [o.t0 + o.len, -w * 0.8], [o.t0 + o.len, w * 0.8], [o.t0 + o.len * 0.5, w]], o.hot); });
   b.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   // ancestors get cells half as wide again, so one scale holds across the strip
@@ -1053,7 +1090,6 @@ function select(i, fromPlay) {
   cap.innerHTML = items[i].innerHTML; $('#pt-note').innerHTML = items[i].querySelector('.nt').innerHTML;
   const a = ACT[items[i].dataset.act]; actBtn.children[0].textContent = a[0]; actBtn.children[1].textContent = a[1]; setActing(false);
   const lone = S.pen.n < 2; exIn.disabled = lone; if (lone) { exIn.value = 0; S.exT = 0; }
-  const anc = !YEARS[i]; secBtn.disabled = anc; if (anc) setSection(false);
   const ix = document.createElement('span'); ix.className = 'ix'; ix.textContent = String(i + 1).padStart(2, '0') + ' / ' + items.length; cap.querySelector('.yr').prepend(ix);
 }
 function runAct() {

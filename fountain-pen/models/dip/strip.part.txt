@@ -1,0 +1,15 @@
+partdown 2
+part "What the punch left of the strip" {
+  material "Carbon steel" (density: 0.00785 g/mm3)
+  color "#8f959c"
+  made by stamp
+  // Two blanks gone from a strip of steel
+  sketch strip on xy(3) {
+    band = rect(78, 13, center: [36, 0])
+    one = path([0, 0.3], spline([[3, 0.8], [7, 2.0], [11, 3.7], [15, 4.7], [19, 4.75]]), line([34, 4.6]), line([34, -4.6]), line([19, -4.75]), spline([[15, -4.7], [11, -3.7], [7, -2.0], [3, -0.8], [0, -0.3]]))
+    two = path([37, 0.3], spline([[40, 0.8], [44, 2.0], [48, 3.7], [52, 4.7], [56, 4.75]]), line([71, 4.6]), line([71, -4.6]), line([56, -4.75]), spline([[52, -4.7], [48, -3.7], [44, -2.0], [40, -0.8], [37, -0.3]]))
+    strip = band - one - two
+  }
+  sheet = extrude(strip, height: 0.25)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

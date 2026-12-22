@@ -1,0 +1,15 @@
+partdown 2
+part "Quill, the long cut" {
+  material "Keratin" (density: 0.0013 g/mm3)
+  color "#e6dcc2"
+  made by cut
+  // The hollow barrel of a goose feather. Pith closes it at the top
+  sketch wall on xz { wall = path([0, 0], line([0, 2.75]), spline([[20, 3.05], [45, 3.1], [62, 2.9]]), line([62, 0])) }
+  body = revolve(wall, axis: x)
+  sketch bore on xz { inside = path([-1, 0], line([-1, 2.3]), spline([[20, 2.6], [45, 2.62], [54, 2.1], [59, 0]]), line([-1, 0])) }
+  hollow = cut(bore, axis: x)
+  // Only what the long cut took
+  sketch scoop on xz { over = path([-1, 2.15], spline([[7, 1.5], [14, 0.7], [17, -0.6], [24, -1.7], [33, -3.6]]), line([33, -5]), line([70, -5]), line([70, 5]), line([-1, 5])) }
+  long_cut = cut(scoop, both: true, depth: 20)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

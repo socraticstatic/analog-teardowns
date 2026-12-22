@@ -1,10 +1,25 @@
-# The ten reservoir pens
+# The thirteen pens
 
-Plates 04 to 13, modelled part by part in Claude 3D Builds. Each folder holds one pen's source, and `pack.py` turns its STL exports into the `.bin` of the same name that the page loads: under 250 KB, fetched only when that pen is opened.
+All thirteen plates, modelled part by part in Claude 3D Builds. Each folder holds one pen's source, and `pack.py` turns its STL exports into the `.bin` of the same name that the page loads: under 250 KB, fetched only when that pen is opened.
 
 No two parts overlap in any of the nine added after the piston filler, at rest. The rigid parts of the crescent, lever, Vacumatic, 51, Snorkel, cartridge and Capless models were also checked at points along their movement. Rubber parts and springs bend on the page, not in the model. Nothing here has been checked for strength, and none of it is a drawing to make a pen from.
 
 **Worked out, not measured, on every pen.** Wall thicknesses, bores, thread forms, nib outlines, springs, and any size not listed below.
+
+## Reed, quill and steel pen
+
+These three come apart into their making, not into parts. Each offcut is cut from the same blank by the same cuts as its pen, so the pieces fit back.
+
+- **Reed.** 146 mm long and 8 mm across, from a Roman period pen found at Oxyrhynchus. The place of the node, the wall and the cuts are worked out.
+- **Quill.** Cut to 200 mm, within the usual 6 to 8 inches. The barrel, its cuts and the skin inside are worked out. The two vanes are drawn by the page, barb by barb, and are not in the model.
+- **Steel pen.** The order (blank, pierce, raise, slit) is from Bore. Every size is worked out, and the nib is a plain one, not any maker's.
+
+Sources:
+
+- https://www.metmuseum.org/art/collection/search/568214
+- https://en.wikipedia.org/wiki/Quill
+- https://www.library.illinois.edu/rbx/?p=4808
+- Henry Bore, The Story of the Invention of Steel Pens, https://gutenberg.org/files/9954/9954-h/9954-h.htm
 
 ## Eyedropper, 1884 (Waterman)
 

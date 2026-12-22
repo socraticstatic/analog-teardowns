@@ -30,7 +30,7 @@ test('og:url matches the canonical page', () => {
   assert.match(html, new RegExp(`<meta property="og:url"\\s+content="${canon.replace(/[.]/g, '\\.')}" />`));
 });
 
-const PENS = { eyedropper: 'eyedropper', crescent: 'crescent', lever: 'lever', button: 'button', piston: 'piston-1929', vacumatic: 'vacumatic', hooded: 'hooded', snorkel: 'snorkel', cartridge: 'cartridge', capless: 'capless' };
+const PENS = { reed: 'reed', quill: 'quill', dip: 'dip', eyedropper: 'eyedropper', crescent: 'crescent', lever: 'lever', button: 'button', piston: 'piston-1929', vacumatic: 'vacumatic', hooded: 'hooded', snorkel: 'snorkel', cartridge: 'cartridge', capless: 'capless' };
 const entry = (pen) => { const a = js.indexOf(`  ${pen}(b) {`); assert.ok(a > 0, pen); return js.slice(a, js.indexOf('\n  },', a)); };
 const solids = (text) => [...text.matchAll(/b\.solid\('(\w+)'/g)].map((m) => m[1]);
 const source = (pen, file) => readFileSync(new URL(`../fountain-pen/models/${pen}/${file}.txt`, import.meta.url), 'utf8');
@@ -69,4 +69,18 @@ test('the cork moves by the difference of the two threads', () => {
   const turns = num(/TURNS = (\d+)/), steep = +src('rod').match(/param lead: length = ([\d.]+)/)[1], shallow = +src('guide').match(/param shallow: length = ([\d.]+)/)[1];
   assert.ok(Math.abs(num(/const T = (\d+)/) - turns * (steep - shallow)) < 1e-9);
   assert.ok(Math.abs(num(/BACK = (\d+)/) - turns * shallow) < 1e-9);
+});
+
+test('the three dip pens come apart into their making, and those pieces stay out of sight until then', () => {
+  assert.match(js, /const MADE = \{[^}]*made: true/);
+  assert.match(js, /\(!p\.made \|\| S\.ex > 0\.02\)/);
+  for (const [pen, ids] of Object.entries({ reed: ['scoop', 'cheeks'], quill: ['scoop', 'cheeks', 'membrane'], dip: ['strip', 'blank', 'pierced'] })) {
+    for (const id of ids) assert.match(entry(pen), new RegExp(`b\\.solid\\('${id}'[^;]*\\.\\.\\.MADE`), `${pen} ${id}`);
+  }
+});
+
+test('the feather follows the shaft it grows from', () => {
+  const shaft = source('quill', 'shaft.part'), last = shaft.match(/sketch s8 on yz\(200\.0\) .*?center: \[([\d.-]+), ([\d.-]+)\]/);
+  const [, y, z] = js.match(/return \[(\d+) \* u \* u \+ side.*?, -(\d+) \* u \* u/);
+  assert.deepEqual([+last[1], +last[2]], [+y, -z]);
 });

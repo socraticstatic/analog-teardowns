@@ -1,0 +1,17 @@
+partdown 2
+part "Reed, the long cut" {
+  material "Reed" (density: 0.0006 g/mm3)
+  color "#c9a86a"
+  made by cut
+  // A stem, hollow between its nodes. The node is a wall across it
+  sketch stem on xz { wall = path([0, 0], line([0, 3.92]), line([85.5, 4]), spline([[87.4, 4.22], [89.3, 4]]), line([146, 4.05]), line([146, 0])) }
+  body = revolve(stem, axis: x)
+  sketch bore on xz { front = rect(86.5, 3.05, center: [43, 1.525]) }
+  hollow_front = cut(bore, axis: x)
+  sketch bore_back on xz { back = rect(58, 3.1, center: [118, 1.55]) }
+  hollow_back = cut(bore_back, axis: x)
+  // Only what the long cut took
+  sketch scoop on xz { over = path([-1, 2.9], spline([[8, 2.2], [18, 0.9], [27, -1.6], [34, -4.6]]), line([34, -6]), line([150, -6]), line([150, 6]), line([-1, 6])) }
+  long_cut = cut(scoop, both: true, depth: 20)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}
