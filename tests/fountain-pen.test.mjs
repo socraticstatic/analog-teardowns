@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../fountain-pen/index.html', import.meta.url), 'utf8');
-const js = readFileSync(new URL('../fountain-pen/pen-teardown.js', import.meta.url), 'utf8');
+// the pens, and the plate that turns them
+const js = ['pens', 'pen-teardown'].map((f) => readFileSync(new URL(`../fountain-pen/${f}.js`, import.meta.url), 'utf8')).join('\n');
 
 // the list is the page's no-JavaScript and no-WebGL edition; closed, it was a single line
 test('the list of thirteen stands open until the plate can draw', () => {
@@ -83,4 +84,13 @@ test('the feather follows the shaft it grows from', () => {
   const shaft = source('quill', 'shaft.part'), last = shaft.match(/sketch s8 on yz\(200\.0\) .*?center: \[([\d.-]+), ([\d.-]+)\]/);
   const [, y, z] = js.match(/return \[(\d+) \* u \* u \+ side.*?, -(\d+) \* u \* u/);
   assert.deepEqual([+last[1], +last[2]], [+y, -z]);
+});
+
+test('the sheet that fills eight pens at once', () => {
+  const page = readFileSync(new URL('../fountain-pen/fill.html', import.meta.url), 'utf8');
+  const pens = [...page.matchAll(/<li data-pen="(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(pens, [...html.matchAll(/data-pen="(\w+)" data-year="\d+" data-act="fill"/g)].map((m) => m[1]), 'every pen the plate can fill, in the same order');
+  for (const p of pens) assert.ok(page.includes(`href="./#${p}"`), `${p} links to its own plate`);
+  assert.match(html, /href="fill\.html"/);
+  assert.match(page, /<h1>/); assert.match(page, /aria-label="The filling/); assert.match(page, /onerror="document\.documentElement\.classList\.add\('plain'\)"/);
 });

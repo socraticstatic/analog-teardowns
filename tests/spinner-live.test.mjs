@@ -99,3 +99,17 @@ test('K\u2019s old dash, seats and console are gone, so nothing sits inside the 
   assert.ok(have.includes('k_cockpit_screens') && have.includes('k_stickL') && have.includes('k_stickC'));
   assert.deepEqual(have.filter((n) => /^k_cockpit_(dash|console|seat)/.test(n)), []);
 });
+test('the flight from the seat starts on the pad, only climbs, and never comes near a tower', async () => {
+  const { flight, FLIGHT } = await import('../spinner/motion.js'), at = Array.from({ length: 201 }, (_, i) => flight(i / 200));
+  assert.deepEqual([at[0].x, at[0].y, at[0].lift], [0, 0, 0]); assert.ok(Math.abs(at[200].y - FLIGHT.up) < 0.01); assert.equal(at[200].lift, 1);
+  for (let i = 1; i < at.length; i++) { assert.ok(at[i].y >= at[i - 1].y && at[i].x >= at[i - 1].x); assert.ok(at[i].x - at[i - 1].x < 6, 'no jump'); }
+  assert.ok(at.find((a) => a.x > 3).y > 4, 'off the ground before it goes forward');
+});
+test('the towers stand clear of the avenue, are the same for everyone, and the page says the city is invented', () => {
+  // city.js needs three.js to draw, but where the towers stand is plain arithmetic
+  const js = readFileSync(new URL('../spinner/city.js', import.meta.url), 'utf8'), from = js.indexOf('export function chance'), to = js.indexOf('const NOISE');
+  const towers = new Function('FLIGHT', `${js.slice(from, to).replace(/export /g, '')}; return towers;`)({ clear: 17 }), a = towers(), b = towers();
+  assert.deepEqual(a, b); assert.ok(a.all.length > 200 && a.all.length < 700);
+  for (const t of a.all) assert.ok(Math.abs(t.z) - t.d / 2 >= 17, `${t.x} ${t.z}`); for (const s of a.signs) assert.ok(Math.abs(s.z) >= 17);
+  const live = readFileSync(new URL('../spinner/live.js', import.meta.url), 'utf8'); assert.equal(live.match(/The city is invented\./g).length, 3); assert.doesNotMatch(js, /Math\.random/);
+});

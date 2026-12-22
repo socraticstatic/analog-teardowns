@@ -51,13 +51,14 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px;
 input[type=range]::-moz-range-thumb { width: 16px; height: 24px; background: var(--magenta); border: 0; border-radius: 0; }
 #pad { margin-top: 14px; } #pad canvas { display: block; width: 100%; aspect-ratio: 2; border: 1px solid var(--rule); touch-action: none; cursor: crosshair; }
 .inks { display: flex; gap: 4px; margin-top: 8px; } .inks button { flex: 1; min-height: 34px; padding: 5px; } .inks button::before { content: ''; display: block; height: 22px; background: var(--ink); border: 1px solid var(--rule); } .inks button[aria-pressed="true"]::before { outline: 2px solid var(--bone); outline-offset: 2px; }
-.own { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; } .own label { color: var(--warm); font-size: 12px; } .own input { font: inherit; font-size: 16px; width: 5em; min-height: 34px; margin-left: 8px; padding: 0 8px; color: var(--bone); background: rgba(7, 7, 10, 0.72); border: 1px solid var(--rule); border-radius: 0; text-transform: uppercase; } .own button { min-height: 34px; padding: 0 12px; border: 1px solid var(--rule); }
+.own { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 6px; } .own label { flex: 1; min-width: 0; display: flex; align-items: center; color: var(--warm); font-size: 12px; } #panel #sent { margin: 6px 0 0; min-height: 1.5em; color: var(--cyan); font-size: 11.5px; } .own button { white-space: nowrap; } .own input { font: inherit; font-size: 16px; flex: 1; min-width: 0; width: 100%; min-height: 34px; margin-left: 8px; padding: 0 8px; color: var(--bone); background: rgba(7, 7, 10, 0.72); border: 1px solid var(--rule); border-radius: 0; text-transform: uppercase; } .own button { min-height: 34px; padding: 0 12px; border: 1px solid var(--rule); }
 nav { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--edge) env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--rule); background: rgba(7, 7, 10, 0.8); }
 nav button { min-height: 58px; text-align: left; color: var(--warm); border-top: 2px solid transparent; margin-top: -1px; padding-right: 8px; }
 nav button:hover { color: var(--bone); } nav button[aria-current] { color: var(--bone); border-top-color: var(--magenta); }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 #boot, #nogl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--bg); color: var(--warm); z-index: 3; }
 #nogl a { color: var(--cyan); }
+@media (max-height: 719px) { #panel:has(#pad:not([hidden])) .basis { display: none; } }
 @media (pointer: coarse) { .set button, #go, .inks button, .own input, .own button { min-height: 44px; } .quiet { min-height: 44px; } }
 @media (max-width: 760px) {
   #panel { left: 0; right: 0; width: auto; bottom: calc(50px + env(safe-area-inset-bottom)); padding: 14px var(--edge) 10px; background: linear-gradient(transparent, rgba(7, 7, 10, 0.86) 34px); }

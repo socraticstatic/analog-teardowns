@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 
 const at = (p) => new URL(`../grandfather-clocks/${p}`, import.meta.url), read = (p) => readFileSync(at(p), 'utf8');
-const html = read('live.html'), page = read('live.js'), clock = read('clock.js');
+const html = read('live.html'), page = read('live.js') + read('room.js'), clock = read('clock.js');
 const IDS = { amsterdam: 'dutch', london: 'clock', harborough: 'thirty', bornholm: 'bornholm', comtoise: 'comtoise', bergisch: 'german', roxbury: 'willard', connecticut: 'wooden', mora: 'mora' };
 const glb = (id) => { const b = readFileSync(at(`live/${id}.glb`)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); };
 
@@ -47,4 +47,14 @@ test('the date ring brings each day to its window, one tooth of 31 a day', async
   for (const [id, drawn] of [['london', 23], ['roxbury', 21]]) { assert.equal(dateTurn(id, drawn), 0); assert.ok(Math.abs(dateTurn(id, drawn + 1) - step) < 1e-9); assert.ok(Math.abs(dateTurn(id, 1) + (drawn - 1) * step) < 1e-9); }
   assert.equal(dateTurn('amsterdam', 5), 0);
   assert.match(read('live.js'), /dated\(c, new Date\(/);
+});
+test('nine in a row: the page lists all nine, says what is made here, and can be reached', () => {
+  const row = read('nine.html'), js = read('nine.js'), room = read('room.js');
+  assert.match(js, /from '\.\/room\.js'/); for (const [id, drawn] of Object.entries(IDS)) assert.match(room, new RegExp(`${id}: \\['[^']+, [^']+', '${drawn}'`));
+  assert.match(row, /made here, not recorded/); assert.match(row, /<label for="slide">/); assert.match(row, /<div id="nogl" role="alert" hidden>/); assert.match(js, /matches \? 1 : 0/);
+  for (const f of ['index', 'going', 'escapements', 'striking']) assert.match(read(`${f}.html`), /\["Nine in a row","nine\.html"/);
+});
+test('the French pendulum comes back into step every ten seconds', () => {
+  const period = (id) => JSON.parse(read(`live/${id}.json`)).period, odd = Object.keys(IDS).filter((id) => period(id) !== 2); assert.deepEqual(odd, ['comtoise']);
+  assert.ok(Math.abs(1 / (1 / 2 - 1 / period('comtoise')) - 10) < 0.1);
 });

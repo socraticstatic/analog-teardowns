@@ -58,8 +58,8 @@ export function stage(renderer) {
   const rain = new THREE.LineSegments(rainShape, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { time }, vertexShader: 'attribute float end; uniform float time; varying float v; void main() { vec3 p = position; p.y = mod(p.y - time * 7.5, 9.) + end * .34; v = end; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }', fragmentShader: 'varying float v; void main() { gl_FragColor = vec4(.62, .74, .9, .17 * v); }' }));
   rain.frustumCulled = false; scene.add(rain);
 
-  return { scene, key, jet, pad, rain, set({ t, target, eye, below = 0, plain = false, reach = 5, lamp: held = 0 }) {
-    time.value = t; pad.material.uniforms.eye.value.copy(eye); pad.visible = shade.visible = eye.y > 0.02 && !plain; rain.visible = !plain && eye.y > 0; under.intensity = 2.6 * below; lamp.intensity = 5 * held;
+  return { scene, key, jet, pad, rain, set({ t, target, eye, below = 0, high = 0, plain = false, reach = 5, lamp: held = 0 }) {
+    time.value = t; pad.material.uniforms.eye.value.copy(eye); pad.visible = shade.visible = eye.y > 0.02 && !plain && high < 40; rain.position.set(target.x, Math.max(0, target.y - 4), target.z); rain.visible = !plain && eye.y > 0; under.intensity = 2.6 * below; lamp.intensity = 5 * held;
     key.target.position.copy(target); key.position.copy(target).add(new Vector3(3.5, 9, -5)); const c = key.shadow.camera;
     if (c.right !== reach) { c.left = c.bottom = -reach; c.right = c.top = reach; c.near = 1; c.far = 24; c.updateProjectionMatrix(); }
   } };

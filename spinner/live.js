@@ -6,7 +6,8 @@ import { RenderPass } from '../vendor/three-0.160/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from '../vendor/three-0.160/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from '../vendor/three-0.160/postprocessing/OutputPass.js';
 import { CARS, build } from './cars.js';
-import { displacement, smooth } from './motion.js';
+import { displacement, flight, smooth } from './motion.js';
+import { city } from './city.js';
 import { stage } from './stage.js';
 
 const $ = (id) => document.getElementById(id), { Vector3 } = THREE, RAD = Math.PI / 180;
@@ -22,6 +23,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 
 const set = stage(renderer), garage = await build().catch((e) => { fail(e); throw e; });
 for (const id of CARS) set.scene.add(garage.cars[id].root);
+let town = null;   // made the first time someone sits down
 const LENS = 30, camera = new THREE.PerspectiveCamera(LENS, 1, 0.1, 200);
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
 const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.3, 0.5, 1);
@@ -72,9 +74,9 @@ const CHAPTERS = [
     marks: { 1982: [['Main console', 'three screens', on('cabin', 0.5, 0.84, -0.3), 1], ['Speakers', 'round the headrest', on('cabin', -0.5, 1.03, -0.43), 1], ['Belts', '', on('cabin', -0.5, 0.56, -0.35), 1], ['Hand control', '', on('cabin', 0.1, 0.62, -0.62), 1], ['Center console', '', on('cabin', -0.1, 0.62, 0)]], k: [['Dash', 'screens in its face', on('dash', 0.7, 0.93, 0.35), 1], ['Overhead panel', 'thirty toggles', on('over', 0.32, 1.23, 0), 1], ['Headrest', '', on('head_l', -0.52, 1.08, -0.43)], ['Cushion', 'channelled', on('cushion_l', -0.36, 0.8, -0.43), 1], ['Five-point belt', '', on('belt_l', -0.2, 0.54, -0.43), 1], ['Seat shell', '', on('shell_l', -0.42, 0.8, -0.64)], ['Seat rails', '', on('rail_l', -0.3, 0.38, -0.58)], ['Console', 'keys, lever, armrest', on('console', -0.3, 0.6, -0.08)]], 2099: [['Dash', '', on('interior', 0.75, 0.87, -0.4), 1], ['Harness seat', '', on('interior', -0.35, 0.85, -0.42), 1], ['Tablet', '', on('interior', 0.075, 0.64, 0), 1], ['Control arm', '', on('interior', 0.19, 0.69, -0.66), 1], ['Equipment', 'on the bulkhead', on('interior', -0.72, 0.9, -0.5)]] } },
   // eye: where the pilot's eyes are, in the car's own meters. From here the hand turns the head, not the car
   { id: 'seat', nav: 'Seat', pick: CARS, title: { 1982: 'The pilot\u2019s seat, 2019', k: 'K\u2019s seat, 2049', 2099: 'The pilot\u2019s seat, 2099' },
-    text: { 1982: 'You sit low, under one curved canopy, with the console between the two seats. Drag to look around.', k: 'The dash runs the full width, and the switches are over your head. Drag to look around.', 2099: 'One control stands by the door and one between the seats, with the screens straight ahead. Drag to look around.' },
-    basis: { 1982: 'The eye is set level with the headrest. The cabin follows the art department\u2019s cockpit sheet.', k: 'The eye is set level with the headrest. The seats, dash and overhead panel are worked out.', 2099: 'The eye is set level with the headrest. The cabin is a sketch from one photograph.' },
-    seat: true, view: { 1982: { eye: [-0.3, 1.0, -0.42], az: 180, el: 12 }, k: { eye: [-0.32, 1.06, -0.43], az: 180, el: 10 }, 2099: { eye: [-0.3, 1.06, -0.42], az: 180, el: 10 } },
+    text: { 1982: 'You sit low, under one curved canopy, with the console between the two seats. Press Take off, and drag to look around.', k: 'The dash runs the full width, and the switches are over your head. Press Take off, and drag to look around.', 2099: 'One control stands by the door and one between the seats, with the screens straight ahead. Press Take off, and drag to look around.' },
+    basis: { 1982: 'The eye is set level with the headrest. The cabin follows the art department\u2019s cockpit sheet. The city is invented.', k: 'The eye is set level with the headrest. The seats, dash and overhead panel are worked out. The city is invented.', 2099: 'The eye is set level with the headrest. The cabin is a sketch from one photograph. The city is invented.' },
+    seat: true, slide: ['Height', (v) => (flight(v).y < 0.5 ? 'on the pad' : `${Math.round(flight(v).y)} m up`), 0], play: 16, start: 'Take off', view: { 1982: { eye: [-0.3, 1.0, -0.42], az: 180, el: 12 }, k: { eye: [-0.32, 1.06, -0.43], az: 180, el: 10 }, 2099: { eye: [-0.3, 1.06, -0.42], az: 180, el: 10 } },
     marks: { 1982: [['Main console', 'three screens', on('cabin', 0.5, 0.84, -0.3), 1], ['Hand control', '', on('cabin', 0.1, 0.62, -0.62), 1], ['Center console', '', on('cabin', -0.1, 0.62, 0)]], k: [['Dash', 'screens in its face', on('dash', 0.7, 0.93, 0.35), 1], ['Overhead panel', 'thirty toggles', on('over', 0.32, 1.23, 0), 1], ['Console', 'keys, lever, armrest', on('console', 0, 0.6, -0.08)]], 2099: [['Dash', '', on('interior', 0.75, 0.87, -0.4), 1]] } },
 ];
 const view = () => C().view[S.car] ?? C().view;
@@ -84,7 +86,7 @@ const C = () => CHAPTERS[S.n], said = (x) => (typeof x === 'string' ? x : x[S.ca
 // ---------- controls
 const button = (parent, label, act) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = act; $(parent).append(b); return b; };
 const navs = CHAPTERS.map((c, i) => button('chapters', c.nav, () => open(i)));
-const cars = CARS.map((k) => [k, button('cars', YEAR[k], () => { S.car = k; if (C().play && !calm.matches) { S.values[C().id] = 0; S.playing = true; } sync(); measure(); })]);
+const cars = CARS.map((k) => [k, button('cars', YEAR[k], () => { S.car = k; if (C().play && !C().seat && !calm.matches) { S.values[C().id] = 0; S.playing = true; } sync(); measure(); })]);
 $('still').onclick = () => { S.still = !S.still; sync(); };
 $('slide').oninput = () => { S.playing = false; S.values[C().id] = $('slide').value / 1000; sync(); };
 $('go').onclick = () => { S.playing = !S.playing; if (S.playing && S.values[C().id] >= 1) S.values[C().id] = 0; sync(); };
@@ -96,7 +98,7 @@ function sync() {
   navs.forEach((b, i) => (i === S.n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
   $('cars').hidden = !c.pick || c.pick.length < 2; $('scrub').hidden = !c.slide; $('go').hidden = !c.play;
   cars.forEach(([k, b]) => b.setAttribute('aria-pressed', k === S.car));
-  put('still', S.still ? 'Run' : 'Pause'); $('still').setAttribute('aria-label', S.still ? 'Run the rain and the engine' : 'Pause the rain and the engine'); put('go', S.playing ? 'Pause' : 'Play');
+  put('still', S.still ? 'Run' : 'Pause'); $('still').setAttribute('aria-label', S.still ? 'Run the rain and the engine' : 'Pause the rain and the engine'); put('go', S.playing ? 'Pause' : v >= 1 ? 'Again' : v > 0 ? 'Play' : c.start ?? 'Play');
   slider(); dirty = true;
 }
 function slider() {
@@ -107,10 +109,11 @@ function slider() {
 function open(n, instantly = false) {
   if (n === S.n) { hand.az = hand.el = 0; hand.zoom = 1; dirty = true; return; }
   from = instantly ? null : { ...now, target: now.target.clone() }; travel = instantly || calm.matches ? 1 : 0;
+  if (S.n >= 0 && C().seat) { if (from) from.target.sub(away()); S.values.seat = 0; }   // back to the pad before the camera leaves the car
   S.n = n; hand.az = hand.el = 0; hand.zoom = 1;
   const c = C(); if (c.pick && !c.pick.includes(S.car)) S.car = c.pick[0];
-  S.playing = !!c.play && !calm.matches;
-  if (c.play && !calm.matches) S.values[c.id] = 0;
+  S.playing = !!c.play && !calm.matches && !c.seat;
+  if (S.playing) S.values[c.id] = 0;
   history.replaceState(null, '', `#${c.id}`);
   sync(); measure();
 }
@@ -126,7 +129,7 @@ function goal() {
   if (C().seat) {   // the eye stays put and the look turns around it; zoom narrows the view instead of moving in
     const v = view(), az = v.az + hand.az, el = clamp(v.el + hand.el, -75, 75), a = az * RAD, e = el * RAD, upright = W < H;
     const back = new Vector3(Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a));
-    return { target: new Vector3(...v.eye).sub(back), dist: 1, fov: clamp((upright ? 88 : 66) * hand.zoom, 20, 100), az, el, x: (frame.right - frame.left) / 2 * 0.6, y: (frame.bottom - frame.top) / 2 };
+    return { target: new Vector3(...v.eye).add(away()).sub(back), dist: 1, fov: clamp((upright ? 88 : 66) * hand.zoom, 20, 100), az, el, x: (frame.right - frame.left) / 2 * 0.6, y: (frame.bottom - frame.top) / 2 };
   }
   const c = C(), v = view(), w = W - frame.left - frame.right, h = Math.max(120, H - frame.top - frame.bottom), upright = w < h, tan = Math.tan(LENS * RAD / 2);
   let [vw, vh] = upright && v.tall ? v.tall : [v.w, v.h]; const target = new Vector3(...v.target);
@@ -148,7 +151,7 @@ function aim() {
   } else Object.assign(now, g);
   const a = now.az * RAD, e = now.el * RAD;
   camera.position.set(Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a)).multiplyScalar(now.dist).add(now.target);
-  camera.fov = now.fov; camera.near = Math.max(0.03, now.dist * 0.04); camera.far = now.dist + 60; camera.aspect = W / H;
+  camera.fov = now.fov; camera.near = Math.max(0.03, now.dist * 0.04); camera.far = C().seat ? 2000 : now.dist + 60; camera.aspect = W / H;
   camera.lookAt(now.target); camera.setViewOffset(W, H, now.x, now.y, W, H);
 }
 const touches = new Map(); let gap = 0;
@@ -175,7 +178,7 @@ const marks = labels($('marks'));
 let alive = false;
 function names(dt) {
   const c = C(), small = W < 760 || H < 520, list = [], v = new Vector3();
-  const showing = travel > 0.97 && !(c.id === 'apart' && S.values.apart < 0.7) && !(c.slice && S.values.cut < 0.6) && !(c.late && S.values.engine < 0.72) && !(c.cabin && S.values.cabin < 0.9);
+  const showing = travel > 0.97 && !(c.id === 'apart' && S.values.apart < 0.7) && !(c.slice && S.values.cut < 0.6) && !(c.late && S.values.engine < 0.72) && !(c.cabin && S.values.cabin < 0.9) && !(c.seat && S.values.seat > 0.02);
   const all = Array.isArray(c.marks) ? c.marks : c.marks[S.car] ?? [];
   for (const [name, note, where, phone] of showing ? all : []) {
     if (small && !phone) continue;
@@ -205,22 +208,32 @@ function resize() {
 }
 const takeOut = () => clamp(S.values.cabin * 2 - 1);
 const height = () => 1.05 * smooth(0.35, 1, S.values.lift);
+// how far the car has flown from the pad. It hangs in the air by itself, so it moves a little
+function away() {
+  const f = flight(S.values.seat), sway = S.still ? 0 : smooth(3, 20, f.y); return new Vector3(f.x, f.y + Math.sin(S.time * 0.9) * 0.12 * sway, Math.sin(S.time * 0.53) * 0.2 * sway);
+}
 function draw(dt = 0) {
   const c = C(), v = S.values, arrive = clamp(travel * 1.5 - 0.2);
   for (const id of CARS) {
     const car = garage.cars[id], [x, z] = c.all ? PLACE[id] : [0, 0]; car.root.visible = c.all || id === S.car; if (!car.root.visible) continue;
     car.root.position.set(x, 0, z);
-    const lift = c.rise ? v.lift : 0, apart = c.id === 'apart' ? v.apart * arrive : 0;
+    const lift = c.rise ? v.lift : c.seat ? flight(v.seat).lift : 0, apart = c.id === 'apart' ? v.apart * arrive : 0;
     car.body.visible = !c.solo;
     if (car.engine) car.engine.root.userData.apart = c.id === 'engine' ? v.engine : 0;
     garage.pose(car, { lift, apart, doors: c.cabin ? ease(clamp(v.cabin * 2)) : 0, out: c.cabin ? takeOut() * arrive : 0, spin: 0, steer: 0, whirl: S.whirl, crank: S.crank, height: c.rise ? height() : 0, scout: 0, inner: !c.all && !(c.cabin && (id === '2099' || takeOut() > 0)) });
     garage.skin(car, { ghost: c.ghost ? c.ghost * arrive : 0, cut: c.slice ? v.cut * arrive : 0, ...(c.cabin && { ghost: 1.08 * smooth(0, 0.5, takeOut()) * arrive, inside: 0 }) });
     for (const [k, g] of Object.entries(car.G)) g.visible = c.solo ? k === 'engine' : !(c.cabin && ['canopy', 'roof', 'k_glass', 'pilotfish'].includes(k)) && !(c.all && k === 'pilotfish');
+    if (c.seat) car.root.position.copy(away());
     if (c.rise) set.jet.position.set(0, height() * 0.5 + 0.12, 0);
   }
-  set.jet.intensity = c.rise ? 26 * smooth(0.2, 0.6, v.lift) : 0;
+  set.jet.intensity = c.rise ? 26 * smooth(0.2, 0.6, v.lift) : 0; set.jet.color.set('#5fdcff');
+  if (c.seat) {   // the light of the signs goes over the cabin as they pass
+    const at = away(), n = Math.floor(at.x / 46), side = n % 2 ? 1 : -1; set.jet.color.set(['#ff3fd8', '#38c8ff', '#ff8a3c'][n % 3]); set.jet.intensity = 34 * smooth(12, 24, at.y) * Math.sin(Math.PI * (at.x / 46 - n)) ** 2; set.jet.position.set(at.x + 23 - (at.x - n * 46), at.y + 2.2, at.z + side * 3.2);
+  }
+  if (c.seat) { if (!town) { town = city(); set.scene.add(town.root); } }
+  town?.set({ t: S.time, car: S.car, show: c.seat ? arrive : 0, tall: H * ratio });
   aim();
-  set.set({ t: S.time, target: now.target, eye: camera.position, below: camera.position.y < 0.05 ? 1 : 0, plain: !!c.solo, lamp: (c.slice ? 1 : c.cabin || c.seat ? 0.6 : 0) * (S.car === '1982' ? 0.3 : 1) * arrive, reach: c.all ? 6.5 : c.solo ? 1.7 : 4.4 });
+  set.set({ t: S.time, target: now.target, eye: camera.position, below: camera.position.y < 0.05 ? 1 : 0, high: c.seat ? flight(v.seat).y : 0, plain: !!c.solo, lamp: (c.slice ? 1 : c.cabin || c.seat ? 0.6 : 0) * (S.car === '1982' ? 0.3 : 1) * arrive, reach: c.all ? 6.5 : c.solo ? 1.7 : 4.4 });
   renderer.shadowMap.needsUpdate = true; bloom.strength = c.solo ? 0.08 : 0.26;
   composer.render(); names(dt);
 }
@@ -228,7 +241,7 @@ function loop(ms) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.1, (ms - last) / 1000 || 0.016); last = ms;
   if (travel < 1) { travel = Math.min(1, travel + dt / 1.7); dirty = true; }
-  if (!S.still) { S.time += dt; S.whirl += dt * (C().rise ? 4 + 34 * smooth(0.1, 0.5, S.values.lift) : 1.5); if (C().runs) S.crank += dt * (2.4 - 1.2 * S.values.engine); dirty = true; }
+  if (!S.still) { S.time += dt; S.whirl += dt * (C().rise ? 4 + 34 * smooth(0.1, 0.5, S.values.lift) : C().seat ? 4 + 34 * smooth(0, 0.1, S.values.seat) : 1.5); if (C().runs) S.crank += dt * (2.4 - 1.2 * S.values.engine); dirty = true; }
   if (S.playing) { const id = C().id; S.values[id] = Math.min(1, S.values[id] + dt / C().play); if (S.values[id] >= 1) { S.playing = false; sync(); } else slider(); dirty = true; }
   if (!dirty) { if (alive) names(dt); return; }
   dirty = false; draw(dt);
