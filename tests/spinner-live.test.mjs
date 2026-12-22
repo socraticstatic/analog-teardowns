@@ -86,16 +86,3 @@ test('each car goes by the year its story is set, so the first is 2019 and not t
   assert.match(page, /YEAR = \{ 1982: '2019'/); assert.match(page, /marks: \[\['2019', /);
   assert.doesNotMatch(page, /(the|The) 1982|\['1982', '/); assert.doesNotMatch(read('index.html'), /1982 (car|width|wheelbase)/);
 });
-
-test('every car has a cabin that lifts out, and stays solid while its body fades', () => {
-  assert.equal((cars.match(/pieces\.push\(\[G\.(cabin|interior)/g) ?? []).length, 2);
-  for (const k of ['dash', 'console', 'over']) assert.match(cars, new RegExp(`piece\\('${k}'`));
-  for (const k of ['shell', 'rail', 'cushion', 'head', 'belt']) assert.match(cars, new RegExp(`\\['${k}', \\[\\['s_`));
-  assert.match(cars, /\[car\.fittings, inside\]/); assert.match(page, /inside: 0/);
-});
-
-test('K\u2019s old dash, seats and console are gone, so nothing sits inside the new ones', () => {
-  const have = nodes('k').nodes.map((n) => n.name ?? '');
-  assert.ok(have.includes('k_cockpit_screens') && have.includes('k_stickL') && have.includes('k_stickC'));
-  assert.deepEqual(have.filter((n) => /^k_cockpit_(dash|console|seat)/.test(n)), []);
-});

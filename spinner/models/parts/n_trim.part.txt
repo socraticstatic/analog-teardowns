@@ -1,9 +1,0 @@
-partdown 2
-part "Pillar pad" {
-  material "Polyurethane foam" (density: 60 kg/m3)
-  color "#3a3c40"
-  made by sew
-  // worked out: the cabin is seen in the film, but not this piece up close
-  pad = tube(along: [[862, 786, 934], [530, 677, 1055], [196, 567, 1175]], d: 34, bend: 200)
-  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-}

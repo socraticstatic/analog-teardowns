@@ -22,8 +22,7 @@ export async function build() {
   const metal = (color, roughness, metalness, more) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: 0.9, ...more });
   const M = {
     frame: metal('#d8c6b2', 0.5, 0.25), steel: metal('#79828c', 0.42, 0.85), alu: metal('#b9c1c9', 0.34, 0.85), cast: metal('#8f959a', 0.62, 0.6), mag: metal('#a39c8c', 0.66, 0.45), iron: metal('#4c4f54', 0.6, 0.7),
-    copper: metal('#c77f55', 0.36, 0.9), carbon: metal('#24272c', 0.45, 0.3), rubber: metal('#1b1c1e', 0.85, 0), shroud: metal('#2c3037', 0.4, 0.5), ss: metal('#b4b3ad', 0.28, 0.9), shell: metal('#30343b', 0.38, 0.35), pad: metal('#2c2e34', 0.7, 0.05), hide: metal('#5b4738', 0.58, 0), web: metal('#a49d90', 0.9, 0), cream: metal('#a8a08a', 0.8, 0), glow: metal('#8fe6ff', 0.4, 0, { emissive: '#5fdcff', emissiveIntensity: 1.6 }), amber: metal('#ffd08a', 0.4, 0, { emissive: '#ffab3d', emissiveIntensity: 1.1 }),
-    live: metal('#e040fb', 0.4, 0.4, { emissive: '#e040fb', emissiveIntensity: 0.12 }),
+    copper: metal('#c77f55', 0.36, 0.9), carbon: metal('#24272c', 0.45, 0.3), rubber: metal('#1b1c1e', 0.85, 0), shroud: metal('#2c3037', 0.4, 0.5), ss: metal('#b4b3ad', 0.28, 0.9), live: metal('#e040fb', 0.4, 0.4, { emissive: '#e040fb', emissiveIntensity: 0.12 }),
   };
   const mesh = (name, material, parent, { at, mirror, scale } = {}) => {
     const m = new Mesh(P[name], mirror ? twin(material) : material);
@@ -50,21 +49,11 @@ export async function build() {
         }
       });
     }
-    // what is inside the cabin has materials of its own, so that it can stay solid while the body fades
-    const fittings = [], own = new Map();
-    for (const k of Object.keys(G)) if (/^(cabin|interior|k_(cockpit|stick).*)$/.test(k) && !(id === '2099' && k === 'cabin')) G[k].traverse((o) => {
-      if (!o.isMesh) return; const m = o.material; if (!own.has(m)) { const c = m.clone(); c.userData = { ...m.userData }; own.set(m, c); fittings.push(c); } o.material = own.get(m);
-    });
-    cars[id] = { id, root, body, gear, G, materials: [...seen.keys()], fittings, pieces: [], apart: APART[id], home: new Map() };
+    cars[id] = { id, root, body, gear, G, materials: [...seen.keys()], apart: APART[id], home: new Map() };
     skins.push(...seen.keys());
   });
 
   // ---------- shared pieces
-  // a new piece of the cabin, in a material that fades and is cut like the rest of that car
-  const fitting = (car) => {
-    const made = new Map();
-    return (m) => { if (!made.has(m)) { const c = m.clone(); c.userData = { opacity: 1, transparent: false, depthWrite: true, side: c.side }; made.set(m, c); car.fittings.push(c); } return made.get(m); };
-  };
   const fans = (car, scale = 1) => {
     const g = car.G.fans = group(car.gear); car.rotors = [];
     for (const at of FAN[car.id]) { mesh('lift_duct', M.carbon, g, { at, scale }); car.rotors.push(mesh('lift_rotor', M.alu, g, { at, scale })); }
@@ -95,8 +84,6 @@ export async function build() {
       const h = group(G.struts, [DOOR_82.pivot[0], DOOR_82.pivot[1], 0]); mesh('p_hinge', M.alu, group(h, [-DOOR_82.pivot[0], -DOOR_82.pivot[1], 0]), { mirror });
       doors.push({ d, h, s, strut: strut(G.struts) });
     }
-    const F = fitting(c); for (const z of [-0.43, 0.43]) { mesh('p_belt', F(M.web), G.cabin, { at: [0, 0, z] }); mesh('s_buckle', F(M.ss), G.cabin, { at: [-0.127, -0.131, z] }); }
-    c.pieces.push([G.cabin, [0, 1.15, 0], 0, 1]);
     fans(c);
     c.engine = engine(mesh, group, M); c.engine.root.position.set(-1.53, 0.47, 0); G.engine = group(gear); G.engine.add(c.engine.root);
     const home = new Map(legs.concat(arms).map((l) => [l.wheel, l.wheel.position.clone()]));
@@ -116,18 +103,6 @@ export async function build() {
   {
     const c = cars.k, { G, gear } = c, S = G.k_body.userData.inner;
     G.tub = group(c.body); for (const k of Object.keys(G)) if (/^k_(tub|cockpit|interior|stick)/.test(k)) { G.tub.add(G[k]); delete G[k]; }
-    // the cabin, piece by piece: each has a place to go when it is lifted out
-    const F = fitting(c), piece = (k, to, a = 0, b = 1) => { const g = G[k] = group(G.tub); c.pieces.push([g, to, a, b]); return g; };
-    const dash = piece('dash', [0.42, 0.8, 0]); mesh('k_dash', F(M.pad), dash); mesh('k_trim', F(M.alu), dash); mesh('k_glow', F(M.glow), dash); for (const z of [-0.34, -0.45, -0.56]) mesh('k_pedal', F(M.alu), dash, { at: [0, 0, z] });
-    const mid = piece('console', [0, 0.72, 0]); mesh('k_console', F(M.shell), mid); mesh('k_rest', F(M.hide), mid); mesh('k_keys', F(M.cream), mid); mesh('k_lever', F(M.ss), mid);
-    const over = piece('over', [0.12, 1.2, 0]); mesh('k_over', F(M.shell), over); mesh('k_lamps', F(M.amber), over);
-    for (let g = -2; g <= 2; g++) for (let i = 0; i < 6; i++) mesh('k_toggle', F(M.ss), over, { at: [0.29, 1.178, -(g * 0.1375 + (i - 2.5) * 0.02)] });
-    for (const [q, s] of [['l', -1], ['r', 1]]) for (const [k, parts, to] of [
-      ['shell', [['s_shell', M.shell], ['s_post', M.ss]], [-0.1, 0.92, 0]], ['rail', [['s_rail', M.alu]], [-0.1, 0.66, 0]], ['cushion', [['s_cushion', M.hide]], [0.12, 1.02, 0]],
-      ['head', [['s_head', M.hide]], [-0.06, 1.14, 0]], ['belt', [['s_belt', M.web], ['s_buckle', M.ss]], [0.34, 1.12, 0]]]) {
-      const g = piece(`${k}_${q}`, [to[0], to[1], s * 0.32]); for (const [part, m] of parts) mesh(part, F(m), g, { at: [0, 0, s * 0.43] });
-    }
-    dash.add(G.tub.getObjectByName('k_cockpit_screens')); for (const k of ['k_stickL', 'k_stickC']) mid.add(G.tub.getObjectByName(k));
     openWell(S);
     G.frame = group(gear); mesh('k_frame', M.frame, G.frame);
     const swing = group(G.frame, [...FORK.pivot, 0]), hold = group(swing, [-FORK.pivot[0], -FORK.pivot[1], 0]); mesh('k_fork', M.live, hold); mesh('k_axle', M.ss, hold);
@@ -152,7 +127,6 @@ export async function build() {
     const c = cars['2099'], { G, gear } = c;
     G.frame = group(gear); mesh('n_frame', M.frame, G.frame);
     G.mounts = group(gear); mesh('n_mount', M.alu, G.mounts); mesh('n_mount', M.alu, G.mounts, { mirror: true });
-    const F = fitting(c); mesh('n_trim', F(M.pad), G.interior); mesh('n_trim', F(M.pad), G.interior, { mirror: true }); c.pieces.push([G.interior, [0, 1.2, 0], 0, 1]);
     cells(c, -2.02, 0.86, 0.36, 0.85); fans(c, 0.76);
     const doors = [['door_l', 1], ['door_r', -1]].map(([k, s]) => [inner(c, k), s]);
     c.pose = ({ doors: open }) => { for (const [d, s] of doors) d.rotation.x = s * DOOR_99.open * open; };
@@ -163,22 +137,20 @@ export async function build() {
   return {
     cars, M, cutter,
     // ghost: 0 solid, 1 barely there. cut: how far across the car the skin is taken off, 0 to 1.
-    // inside: the same for what is in the cabin, which can stay solid while the body fades
-    skin(car, { ghost = 0, cut = 0, inside = ghost }) {
-      const key = `${ghost.toFixed(2)}${inside.toFixed(2)}${cut > 0}`; cutter.constant = 1.36 - cut * 1.34;
+    skin(car, { ghost = 0, cut = 0 }) {
+      const key = `${ghost.toFixed(2)}${cut > 0}`; cutter.constant = 1.36 - cut * 1.34;
       if (car.look === key) return; car.look = key;
-      for (const [list, fade] of [[car.materials, ghost], [car.fittings, inside]]) for (const m of list) {
+      for (const m of car.materials) {
         const u = m.userData, was = m.transparent, clip = m.clippingPlanes?.length ?? 0;
-        m.transparent = u.transparent || fade > 0; m.opacity = u.opacity * (1 - fade * 0.86); m.depthWrite = fade > 0.3 ? false : u.depthWrite;
+        m.transparent = u.transparent || ghost > 0; m.opacity = u.opacity * (1 - ghost * 0.86); m.depthWrite = ghost > 0.3 ? false : u.depthWrite;
         m.clippingPlanes = cut > 0 ? [cutter] : null; m.side = cut > 0 ? THREE.DoubleSide : u.side;
         if (was !== m.transparent || clip !== (cut > 0 ? 1 : 0)) m.needsUpdate = true;
       }
     },
-    pose(car, { lift = 0, apart = 0, doors = 0, spin = 0, steer = 0, scout = 0, whirl = 0, crank = 0, height = 0, out = 0, inner: innards = true }) {
+    pose(car, { lift = 0, apart = 0, doors = 0, spin = 0, steer = 0, scout = 0, whirl = 0, crank = 0, height = 0, inner: innards = true }) {
       car.pose({ lift, doors, spin, steer, scout });
       car.root.position.y = height;
       for (const [k, [x, y, z, a, b]] of Object.entries(car.apart)) { const t = smooth(a, b, apart); car.G[k]?.position.set(x * t, y * t, z * t); }
-      for (const [g, [x, y, z], a, b] of car.pieces) { const t = smooth(a, b, out); if (g.parent === car.body && apart > 0) continue; g.position.set(x * t, y * t, z * t); }
       // the wheels are part of the body files, but they go with the arms that carry them
       const go = (k, with_) => { if (car.G[k]) car.G[k].position.copy(car.G[with_].position); };
       if (car.id === '1982') { go('wheel_fl', 'front'); go('wheel_fr', 'front'); go('wheel_rl', 'rear'); go('wheel_rr', 'rear'); } else if (car.id === 'k') { go('k_wheelFL', 'arms'); go('k_wheelFR', 'arms'); }
