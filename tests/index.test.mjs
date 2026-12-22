@@ -1,7 +1,7 @@
 // The index page, read as text. Run: node --test tests/index.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
@@ -13,18 +13,19 @@ test('no title, intro or description leaves one word alone on its last line', ()
   assert.match(css, /main>p,li\{[^}]*text-wrap:pretty/);
 });
 
-test('each row link is tall enough for a thumb', () => {
-  const a = css.match(/li a\{([^}]*)\}/);
-  assert.ok(a, 'a rule for the row links');
-  assert.match(a[1], /display:block/);
-  assert.match(a[1], /padding:1rem 0 0/);
-  assert.match(css, /\nli\{[^}]*padding:0[;}]/);
-  assert.match(css, /li span\{[^}]*padding-bottom:1rem/);
+test('each teardown is one large picture to press, described, with room held for it while it loads', () => {
+  assert.match(css.match(/li a\{([^}]*)\}/)?.[1] ?? '', /display:block/);
+  const pictures = [...html.matchAll(/<li[^>]*><a href="[^"]+"><img src="([^"]+)" width="(\d+)" height="(\d+)" alt="([^"]*)"/g)];
+  assert.equal(pictures.length, 4);
+  for (const [, src, w, h, alt] of pictures) {
+    assert.ok(existsSync(new URL('../' + src, import.meta.url)), src);
+    assert.ok(alt.length > 40, `${src}: ${alt}`);
+    assert.ok(h / w * 340 > 44, `${src} is a thin strip on a phone`);
+  }
 });
 
-test('every teardown folder on the page exists', async () => {
-  const { existsSync } = await import('node:fs');
-  const hrefs = [...html.matchAll(/<li><a href="([^"]+)"/g)].map((m) => m[1]);
+test('every teardown folder on the page exists', () => {
+  const hrefs = [...html.matchAll(/<li[^>]*><a href="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(hrefs.length, 4);
   for (const h of hrefs) assert.ok(existsSync(new URL('../' + h + 'index.html', import.meta.url)), h);
 });

@@ -85,6 +85,6 @@ test('real controls, a visible focus ring, and lights that wait where less motio
 
 test('each chapter says what is published and what is not', () => {
   const basis = [...page.matchAll(/basis: '([^']+)'/g)].map((m) => m[1]);
-  assert.equal(basis.length, 6);
+  assert.equal(basis.length, 7);
   for (const b of basis) assert.match(b, /published/);
 });

@@ -1,0 +1,20 @@
+partdown 2
+part "Belt buckle" {
+  material "304 stainless"
+  color "#a7acb0"
+  made by stamp then grind
+  // worked out: the cabin is seen in the film, but not this piece up close
+  sketch disc_plan on xy(518) { outline = circle(d: 76, center: [-196, 0]) }
+  disc = extrude(disc_plan, 14)
+  sketch knob_plan on xy(532) { outline = circle(d: 46, center: [-196, 0]) }
+  knob = extrude(knob_plan, 10)
+  sketch slots_plan on xy(542) { outline = repeat(rect(5, 30), at: [[-206, 0], [-196, 0], [-186, 0]]) }
+  slots = cut(slots_plan, depth: 4)
+  sketch clip_l_plan on xy(521.5) { outline = rect(38, 54, center: [-203, 85], corner: 4) }
+  clip_l = extrude(clip_l_plan, 4.5)
+  sketch clip_r_plan on xy(521.5) { outline = rect(38, 54, center: [-203, -85], corner: 4) }
+  clip_r = extrude(clip_r_plan, 4.5)
+  sketch bridge_plan on xy(521.5) { outline = rect(14, 170, center: [-196, 0]) }
+  bridge = extrude(bridge_plan, 4.5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -20,28 +20,30 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"CollectionPage","name":"Analog teardowns","url":"https://socraticstatic.github.io/analog-teardowns/","description":"Things worth understanding, drawn and taken apart piece by piece.","author":{"@type":"Person","name":"Micah Boswell","url":"https://conscious-shell.com"},"mainEntity":{"@type":"ItemList","itemListElement":[
 {"@type":"ListItem","position":1,"name":"Grandfather clocks, taken apart","url":"https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/"},
-{"@type":"ListItem","position":2,"name":"The fountain pen, in every incarnation","url":"https://socraticstatic.github.io/analog-teardowns/fountain-pen/"},
-{"@type":"ListItem","position":3,"name":"Reunion Tower, taken apart","url":"https://socraticstatic.github.io/analog-teardowns/reunion-tower/"},
+{"@type":"ListItem","position":2,"name":"Reunion Tower, taken apart","url":"https://socraticstatic.github.io/analog-teardowns/reunion-tower/"},
+{"@type":"ListItem","position":3,"name":"The fountain pen, in every incarnation","url":"https://socraticstatic.github.io/analog-teardowns/fountain-pen/"},
 {"@type":"ListItem","position":4,"name":"The police spinners, taken apart","url":"https://socraticstatic.github.io/analog-teardowns/spinner/"}]}}
 </script>
 <style>
 @font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:normal;font-display:swap;src:url(grandfather-clocks/assets/cormorant-garamond-latin-wght-normal.woff2) format('woff2')}
 @font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:italic;font-display:swap;src:url(grandfather-clocks/assets/cormorant-garamond-latin-wght-italic.woff2) format('woff2')}
 html{background:#f4efe4;color:#2a241c}
-body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:'Cormorant Garamond',Georgia,serif}
-main{max-width:34rem;padding:3rem 1.5rem}
-h1{font-weight:500;font-size:2.6rem;margin:0 0 .4rem}
-p{font-size:1.3rem;line-height:1.45;margin:0 0 2rem}
+body{margin:0;font-family:'Cormorant Garamond',Georgia,serif}
+main{max-width:70rem;margin:0 auto;padding:clamp(2.2rem,6vw,5rem) clamp(1.1rem,4vw,3rem) 3rem}
+h1{font-weight:500;font-size:clamp(2.6rem,6vw,4.2rem);line-height:1.05;margin:0 0 .5rem}
+main>p{font-size:clamp(1.3rem,2vw,1.6rem);line-height:1.4;margin:0 0 clamp(1.8rem,4vw,3rem)}
 main>p,li{text-wrap:pretty}
-ul{list-style:none;padding:0;margin:0;border-top:1px solid #2a241c55}
-li{border-bottom:1px solid #2a241c55;padding:0}
-a{color:inherit;font-size:1.6rem;text-decoration:none}
-li a{display:block;padding:1rem 0 0}
-a:hover,a:focus{text-decoration:underline}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,4vw,3.4rem) clamp(1.2rem,3vw,2.4rem)}
+.wide{grid-column:1/-1}
+li a{display:block;color:inherit;text-decoration:none}
+img{display:block;width:100%;height:auto;outline:1px solid #2a241c22;outline-offset:-1px}
+b{display:block;font-weight:500;font-size:clamp(1.55rem,2.4vw,1.95rem);line-height:1.2;margin-top:.8rem;text-wrap:balance}
+li span{display:block;font-style:italic;font-size:1.25rem;line-height:1.35;margin-top:.2rem;max-width:46rem}
+a:hover b,a:focus b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
 a:focus-visible{outline:1.5px solid #7a1f22;outline-offset:4px}
-li span{display:block;font-style:italic;font-size:1.15rem;margin-top:.2rem;padding-bottom:1rem}
-footer{margin-top:2rem;font-size:1.1rem}
-footer a{font-size:inherit;text-decoration:underline;text-underline-offset:.15em}
+@media (max-width:640px){ul{grid-template-columns:1fr}}
+footer{margin-top:3.4rem;border-top:1px solid #2a241c55;padding-top:1rem;font-size:1.1rem}
+footer a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
 </style>
 </head>
 <body>
@@ -49,10 +51,10 @@ footer a{font-size:inherit;text-decoration:underline;text-underline-offset:.15em
 <h1>Analog teardowns</h1>
 <p>Things worth understanding, drawn and taken apart piece by piece.</p>
 <ul>
-<li><a href="grandfather-clocks/">Grandfather clocks, taken apart</a><span>Weight-driven longcase clocks from nine places, drawn at one scale. Best on a desktop screen.</span></li>
-<li><a href="fountain-pen/">The fountain pen, in every incarnation</a><span>Three ancestors and ten filling mechanisms, from the reed to the Pilot Capless, drawn at one scale.</span></li>
-<li><a href="reunion-tower/">Reunion Tower, taken apart</a><span>How the lights on the ball work: 259 nodes, each sampling a picture wrapped around the sphere.</span></li>
-<li><a href="spinner/">The police spinners, taken apart</a><span>The police spinners of Blade Runner, 2019, 2049 and 2099: a film and three cars to open, x-ray and fly.</span></li>
+<li><a href="grandfather-clocks/"><img src="front/clocks.webp" width="1280" height="960" alt="The going train of a London clock of about 1705: brass wheels, a barrel wound with gut and a steel anchor, throwing a shadow on paper."><b>Grandfather clocks, taken apart</b></a><span>Nine tall clocks from nine places, running, and set to your own time.</span></li>
+<li><a href="reunion-tower/"><img src="front/tower.webp" width="1280" height="960" alt="The ball of Reunion Tower cut open at night, with three floors and a stair inside a cage of lit joints."><b>Reunion Tower, taken apart</b></a><span>How 259 lights show one picture, and what happens when you draw it yourself.</span></li>
+<li class="wide"><a href="fountain-pen/"><img src="front/pens.webp" width="1600" height="523" alt="A piston filling pen cut lengthwise and laid out in pieces, engraved in black, with the piston in red." loading="lazy"><b>The fountain pen, in every incarnation</b></a><span>Three ancestors and ten filling mechanisms, from the reed to the Pilot Capless, drawn at one scale.</span></li>
+<li class="wide"><a href="spinner/"><img src="front/spinners.webp" width="1600" height="680" alt="Three police cars from Blade Runner side by side on wet ground at night, the nearest one blue." loading="lazy"><b>The police spinners, taken apart</b></a><span>The cars of Blade Runner from 2019, 2049 and 2099, to open, sit in and fly.</span></li>
 </ul>
 <footer>By <a href="https://conscious-shell.com" rel="author">Micah Boswell</a>. The pages are on <a href="https://github.com/socraticstatic/analog-teardowns">GitHub</a>.</footer>
 </main>

@@ -1,0 +1,18 @@
+partdown 2
+part "Dash trim" {
+  material "6061-T6"
+  color "#aeb6bd"
+  made by machine
+  // worked out: the cabin is seen in the film, but not this piece up close
+  sketch vent_frames_plan on yz(686) { outline = rect(420, 104, center: [-445, 794], corner: 12) }
+  vent_frames = extrude(vent_frames_plan, 5.5)
+  sketch vent_hole_plan on yz(692) { outline = rect(404, 88, center: [-445, 794], corner: 8) }
+  vent_hole = cut(vent_hole_plan, depth: 7)
+  sketch handle_plan on yz(672) { outline = rect(110, 16, center: [-446, 706], corner: 6) }
+  handle = extrude(handle_plan, 10)
+  sketch handle_feet_plan on yz(680) { outline = repeat(rect(12, 12), at: [[-486, 706], [-406, 706]]) }
+  handle_feet = extrude(handle_feet_plan, 11.5)
+  sketch link_plan on yz(686) { outline = repeat(rect(10, 60), at: [[-446, 735]]) }
+  link = extrude(link_plan, 5.5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

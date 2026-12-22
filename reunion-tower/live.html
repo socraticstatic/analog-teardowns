@@ -23,7 +23,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #marks { position: absolute; inset: 0; pointer-events: none; }
 #marks svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #marks line { stroke: var(--cyan); stroke-opacity: 0.55; } #marks circle { fill: var(--cyan); }
-.mark { position: absolute; left: 0; top: 0; white-space: nowrap; padding: 1px 6px; margin: -1px 0 0; font-size: 12px; line-height: 1.35; background: rgba(7, 7, 10, 0.74); }
+.mark { position: absolute; left: 0; top: 0; will-change: transform, opacity; white-space: nowrap; padding: 1px 6px; margin: -1px 0 0; font-size: 12px; line-height: 1.35; background: rgba(7, 7, 10, 0.74); }
 .mark small { display: block; font-size: 11px; color: var(--warm); }
 .mark.left { text-align: right; }
 header::before { content: ''; position: absolute; z-index: -1; inset: calc(-18px - env(safe-area-inset-top)) calc(-1 * var(--edge)) -26px; background: linear-gradient(rgba(7, 7, 10, 0.88) 45%, transparent); }
@@ -49,13 +49,16 @@ header h1 a { color: var(--bone); } header h1 span { color: var(--magenta); text
 input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 36px; background: linear-gradient(var(--rule), var(--rule)) center / 100% 2px no-repeat; cursor: pointer; }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 24px; background: var(--magenta); border: 0; border-radius: 0; }
 input[type=range]::-moz-range-thumb { width: 16px; height: 24px; background: var(--magenta); border: 0; border-radius: 0; }
-nav { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--edge) env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--rule); background: rgba(7, 7, 10, 0.8); }
+#pad { margin-top: 14px; } #pad canvas { display: block; width: 100%; aspect-ratio: 2; border: 1px solid var(--rule); touch-action: none; cursor: crosshair; }
+.inks { display: flex; gap: 4px; margin-top: 8px; } .inks button { flex: 1; min-height: 34px; padding: 5px; } .inks button::before { content: ''; display: block; height: 22px; background: var(--ink); border: 1px solid var(--rule); } .inks button[aria-pressed="true"]::before { outline: 2px solid var(--bone); outline-offset: 2px; }
+.own { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; } .own label { color: var(--warm); font-size: 12px; } .own input { font: inherit; font-size: 16px; width: 5em; min-height: 34px; margin-left: 8px; padding: 0 8px; color: var(--bone); background: rgba(7, 7, 10, 0.72); border: 1px solid var(--rule); border-radius: 0; text-transform: uppercase; } .own button { min-height: 34px; padding: 0 12px; border: 1px solid var(--rule); }
+nav { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--edge) env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--rule); background: rgba(7, 7, 10, 0.8); }
 nav button { min-height: 58px; text-align: left; color: var(--warm); border-top: 2px solid transparent; margin-top: -1px; padding-right: 8px; }
 nav button:hover { color: var(--bone); } nav button[aria-current] { color: var(--bone); border-top-color: var(--magenta); }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 #boot, #nogl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--bg); color: var(--warm); z-index: 3; }
 #nogl a { color: var(--cyan); }
-@media (pointer: coarse) { .set button, #go { min-height: 44px; } .quiet { min-height: 44px; } }
+@media (pointer: coarse) { .set button, #go, .inks button, .own input, .own button { min-height: 44px; } .quiet { min-height: 44px; } }
 @media (max-width: 760px) {
   #panel { left: 0; right: 0; width: auto; bottom: calc(50px + env(safe-area-inset-bottom)); padding: 14px var(--edge) 10px; background: linear-gradient(transparent, rgba(7, 7, 10, 0.86) 34px); }
   header h1 { font-size: 16px; }
@@ -67,6 +70,7 @@ nav button:hover { color: var(--bone); } nav button[aria-current] { color: var(-
   .mark { font-size: 11px; } .mark small { font-size: 10.5px; }
 }
 @media (max-height: 520px) and (min-width: 600px) {
+  #panel:has(#pad:not([hidden])) p { display: none; } #pad { margin-top: 8px; } #pad canvas { width: 280px; } .inks, .own { width: 280px; margin-top: 4px; }
   #panel::before { display: block; }
   #panel { left: var(--edge); right: auto; width: 44vw; max-width: 400px; bottom: 48px; background: none; padding: 0; } #panel p { font-size: 12px; margin-top: 4px; line-height: 1.45; } #panel .basis { display: none; }
   .set { margin-top: 8px; flex-wrap: nowrap; } .set button { min-height: 36px; padding: 0 8px; font-size: 12px; } #scrub { margin-top: 4px; } header { top: 8px; } nav button { min-height: 44px; }
@@ -85,6 +89,7 @@ nav button:hover { color: var(--bone); } nav button[aria-current] { color: var(-
   <div aria-live="polite"><h2 id="title"></h2><p id="text"></p><p id="basis" class="basis"></p></div>
   <div class="set" id="shows" role="group" aria-label="Light show"></div>
   <div class="set" id="eras" role="group" aria-label="Which lights"></div>
+  <div id="pad" hidden></div>
   <div id="scrub"><label for="slide"><span id="what"></span><output id="value" for="slide"></output></label><button id="go" type="button">Play</button><input id="slide" type="range" min="0" max="1000" step="1"></div>
 </main>
 <nav id="chapters" aria-label="Parts of the teardown"></nav>
