@@ -1,0 +1,83 @@
+// The spinners taken apart: the page read as text, and its movements checked. Run: node --test tests/spinner-live.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { CYLINDERS, DOOR_82, DOOR_K, FORK, LINK, RAD, REAR_82, ROD, CRANK, STRUT, cylinder, displacement, gap, legShift, turned } from '../spinner/motion.js';
+
+const at = (p) => new URL(`../spinner/${p}`, import.meta.url), read = (p) => readFileSync(at(p), 'utf8');
+const html = read('live.html'), page = read('live.js'), cars = read('cars.js');
+const nodes = (id) => { const b = readFileSync(at(`bodies/${id}.glb`)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); };
+
+test('the front wheels go in and up by the same amount, ten inches', () => {
+  const { inward, up } = legShift(90 * RAD);
+  assert.ok(Math.abs(inward - LINK) < 1e-9 && Math.abs(up - LINK) < 1e-9);
+  assert.equal(Math.round(LINK / 0.0254), 10);
+});
+
+test('the rear wheels rise when they fold', () => {
+  for (const { pivot, hub, up } of [REAR_82, FORK]) assert.ok(turned(hub, pivot, up)[1] - hub[1] > 0.1);
+});
+
+test('every gas strut stays inside its own travel, from shut to open', () => {
+  const span = (car, f) => { for (let i = 0; i <= 50; i++) { const l = f(i / 50); assert.ok(l > STRUT.shut - 0.003 && l < STRUT.out, `${car}: ${l} m`); } };
+  span('1982 door', (t) => gap(DOOR_82.body, turned(DOOR_82.door, DOOR_82.pivot, DOOR_82.open * t)));
+  span('K door', (t) => gap(DOOR_K.body, turned(DOOR_K.door, DOOR_K.pivot, DOOR_K.open * t)));
+  span('K fork', (t) => gap(FORK.body, turned(FORK.lug, FORK.pivot, FORK.up * t)));
+});
+
+test('the flat four: published displacement, rods that keep their length, and pistons that move out in pairs', () => {
+  assert.equal(Math.round(displacement * 1e6), 1585);
+  for (let a = 0; a < 6.3; a += 0.1) {
+    const p = CYLINDERS.map((c) => cylinder(c, a));
+    for (const c of p) assert.ok(Math.abs(Math.hypot(c.piston - c.out, c.high) - ROD) < 1e-9);
+    const left = CYLINDERS.map((c, i) => [c.side, p[i].piston]);
+    const reach = (s) => left.filter(([k]) => k === s).map(([, v]) => v).sort();
+    reach(1).forEach((v, i) => assert.ok(Math.abs(v - reach(-1)[i]) < 1e-9, 'each piston has a twin opposite'));
+  }
+  assert.ok(Math.abs(CRANK * 2 - 0.069) < 1e-9);
+});
+
+test('every file the page asks for is in the repository', () => {
+  for (const f of ['live.js', 'cars.js', 'stage.js', 'models.js']) for (const [, src] of read(f).matchAll(/from '(\.[^']+)'/g)) assert.ok(existsSync(at(src)), `${f}: ${src}`);
+  for (const f of ['models/parts.bin', 'bodies/1982.glb', 'bodies/k.glb', 'bodies/2099.glb', 'fly.html']) assert.ok(existsSync(at(f)), f);
+});
+
+test('every part the cars use is in the file, and every one has its source', () => {
+  const file = readFileSync(at('models/parts.bin')), head = JSON.parse(file.subarray(4, 4 + file.readUInt32LE(0)).toString());
+  const source = readdirSync(at('models/parts')).filter((f) => f.endsWith('.part.txt')).map((f) => f.slice(0, -9));
+  assert.deepEqual(Object.keys(head).sort(), source.sort());
+  for (const [, part] of cars.matchAll(/mesh\('([a-z]\w+)'/g)) assert.ok(head[part], part);
+});
+
+test('the bodies are cut into the pieces the page moves', () => {
+  for (const [id, names] of [['1982', ['door_l', 'door_r', 'hull', 'canopy', 'roof', 'cabin', 'pod_l', 'wheel_fl', 'cover_l']], ['k', ['k_body', 'k_door', 'k_glass', 'pilotfish']], ['2099', ['cabin', 'door_l', 'door_r', 'interior', 'tail', 'pods', 'underside']]]) {
+    const have = nodes(id).nodes.map((n) => n.name);
+    for (const n of names) assert.ok(have.includes(n), `${id}: ${n}`);
+  }
+});
+
+test('the equipment left off the roofs stays off: nothing on the 1982 roof reaches ahead of its lights', () => {
+  const g = nodes('1982'), ahead = (i, x) => { const n = g.nodes[i], s = n.scale?.[0] ?? 1, t = x + (n.translation?.[0] ?? 0); let m = -9; if (n.mesh != null) for (const p of g.meshes[n.mesh].primitives) { const a = g.accessors[p.attributes.POSITION], k = a.normalized ? { 5120: 127, 5122: 32767 }[a.componentType] : 1; m = Math.max(m, a.max[0] / k * s + t); } for (const c of n.children ?? []) m = Math.max(m, ahead(c, t)); return m; };
+  assert.ok(ahead(g.nodes.findIndex((n) => n.name === 'roof'), 0) < -0.4);
+  assert.match(page, /Equipment on the roofs of the first and third is left off/);
+});
+
+test('a real title, a way back to the film, the flight, and words for when it cannot run', () => {
+  assert.match(html, /<title>[^<]*spinners[^<]*· conscious_shell<\/title>/i);
+  assert.match(html, /<meta name="description" content="[^"]{40,}">/);
+  assert.match(html, /<a class="home" href="\.\/" title="Back to the film and notes">/);
+  assert.match(html, /href="fly\.html"/);
+  assert.match(html, /<div id="nogl" role="alert" hidden>.*<a href="\.\/">Watch the film instead<\/a>/);
+  assert.match(html, /<noscript><style>#nogl\[hidden\]/);
+});
+
+test('real controls, a visible focus ring, and motion that waits where less is asked for', () => {
+  assert.match(html, /<input id="slide" type="range"/); assert.match(html, /<label for="slide">/);
+  assert.match(html, /:focus-visible \{ outline: 2px solid var\(--cyan\)/);
+  assert.match(page, /still: calm\.matches/); assert.match(page, /S\.playing = !!c\.play && !calm\.matches/);
+});
+
+test('what is worked out is said to be, and the maker of K\u2019s body is named', () => {
+  assert.ok((page.match(/worked out/g) ?? []).length >= 8);
+  assert.match(page, /Lor\.Hang\.Chuan/);
+});

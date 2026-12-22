@@ -1,0 +1,14 @@
+partdown 2
+part "Gas strut rod" {
+  material "304 stainless"
+  color "#a7acb0"
+  made by turn then grind
+  // a stock pattern; its length is worked out
+  sketch rod_plan on yz(-232) { outline = circle(d: 10, center: [0, 0]) }
+  rod = extrude(rod_plan, 219)
+  sketch eye_plan on xz(-7) { outline = circle(d: 30, center: [0, 0]) }
+  eye = extrude(eye_plan, 14)
+  sketch eye_hole_plan on xz(8) { outline = circle(d: 12, center: [0, 0]) }
+  eye_hole = cut(eye_hole_plan, depth: 16)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

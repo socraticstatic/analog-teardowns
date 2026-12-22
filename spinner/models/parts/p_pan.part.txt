@@ -1,0 +1,26 @@
+partdown 2
+part "Floor pan" {
+  material "1018 steel"
+  color "#6f767e"
+  made by stamp then weld
+  // the built car stood on a Volkswagen floor; this one keeps its central tunnel and is cut to the measured body
+  sketch sheet_plan on xy(214) { outline = polygon([[-760, -560], [700, -560], [1150, -330], [1150, 330], [700, 560], [-760, 560]], corner: 30) }
+  sheet = extrude(sheet_plan, 4)
+  sketch tunnel_plan on xy(214) { outline = rect(1910, 160, center: [195, 0], corner: 8) }
+  tunnel = extrude(tunnel_plan, 48)
+  sketch rail_l_plan on xy(214) { outline = rect(1430, 26, center: [-25, 543]) }
+  rail_l = extrude(rail_l_plan, 36)
+  sketch rail_r_plan on xy(214) { outline = rect(1430, 26, center: [-25, -543]) }
+  rail_r = extrude(rail_r_plan, 36)
+  sketch ribs_plan on xy(214) { outline = repeat(rect(24, 1080), at: [[-700, 0], [-400, 0], [130, 0], [350, 0], [850, 0]]) }
+  ribs = extrude(ribs_plan, 22)
+  sketch trim_l_plan on xy(262) { outline = polygon([[700, 560], [1150, 330], [1150, 600], [700, 600]]) }
+  trim_l = cut(trim_l_plan, depth: 48)
+  sketch trim_r_plan on xy(262) { outline = polygon([[700, -560], [1150, -330], [1150, -600], [700, -600]]) }
+  trim_r = cut(trim_r_plan, depth: 48)
+  sketch hollow_plan on xy(258) { outline = rect(1880, 132, center: [195, 0]) }
+  hollow = cut(hollow_plan, depth: 58)
+  sketch fan_holes_plan on xy(262) { outline = repeat(circle(d: 404), at: [[600, 300], [600, -300], [-130, 300], [-130, -300]]) }
+  fan_holes = cut(fan_holes_plan, depth: 62)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

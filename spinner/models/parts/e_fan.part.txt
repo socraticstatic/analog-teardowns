@@ -1,0 +1,12 @@
+partdown 2
+part "Cooling fan" {
+  material "6061-T6"
+  color "#aeb6bd"
+  made by stamp
+  // turns with the generator
+  sketch plate_plan on yz(46) { outline = circle(d: 206, center: [0, 215]) }
+  plate = extrude(plate_plan, 4)
+  sketch blade_plan on yz(49) { blades = move(spin(rect(26, 2.4, center: [88, 0], turn: 25 deg), count: 28), by: [0, 215]) }
+  blades = extrude(blade_plan, 55)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

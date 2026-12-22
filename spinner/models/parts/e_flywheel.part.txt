@@ -1,0 +1,12 @@
+partdown 2
+part "Flywheel" {
+  material "Gray iron" (density: 7200 kg/m3)
+  color "#55585b"
+  made by cast then machine
+  // drawn from the usual pattern
+  sketch rim on yz(151.5) { outline = gear(130, module: 2.1) }
+  wheel = extrude(rim, 22)
+  sketch dish on yz(173.5) { ring = circle(d: 220) - circle(d: 90) }
+  dish_cut = cut(dish, depth: 8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

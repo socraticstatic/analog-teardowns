@@ -1,0 +1,14 @@
+partdown 2
+part "Rear torsion tube" {
+  material "1018 steel"
+  color "#6f767e"
+  made by weld
+  // a Volkswagen carries its rear arms on a cross tube like this one; the sizes are worked out
+  sketch cross_plan on xz(-540) { outline = circle(d: 64, center: [-790, 377]) }
+  cross = extrude(cross_plan, 1080)
+  sketch leg_l_plan on xy(218) { outline = rect(50, 60, center: [-790, 310]) }
+  leg_l = extrude(leg_l_plan, 159)
+  sketch leg_r_plan on xy(218) { outline = rect(50, 60, center: [-790, -310]) }
+  leg_r = extrude(leg_r_plan, 159)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

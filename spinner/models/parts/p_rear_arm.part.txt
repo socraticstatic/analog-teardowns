@@ -1,0 +1,18 @@
+partdown 2
+part "Rear trailing arm" {
+  material "1018 steel"
+  color "#6f767e"
+  made by stamp then weld
+  // swings the wheel up the 140 mm that the published page gives it
+  sketch sleeve_plan on xz(-588) { outline = circle(d: 84, center: [-790, 377]) }
+  sleeve = extrude(sleeve_plan, 46)
+  sketch blade_plan on xz(-584) { outline = polygon([[-790, 405], [-1098, 340], [-1098, 274], [-790, 349]]) }
+  blade = extrude(blade_plan, 34)
+  sketch boss_plan on xz(-590) { outline = circle(d: 120, center: [-1098, 307]) }
+  boss = extrude(boss_plan, 50)
+  sketch drum_plan on xz(-611) { outline = circle(d: 206, center: [-1098, 307]) }
+  drum = extrude(drum_plan, 21)
+  sketch axle_plan on xz(-690) { outline = circle(d: 34, center: [-1098, 307]) }
+  axle = extrude(axle_plan, 79)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,8 @@
+partdown 2
+assembly "Gas strut, shut" {
+  use strut_body_0 = part("strut_body.part")
+  use strut_rod_1 = part("strut_rod.part")
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint place_0 = fixed(origin, strut_body_0.datum, same_way: true)
+  joint place_1 = fixed(origin, strut_rod_1.datum, same_way: true, offset_a: place(origin: [280, 0, 0], z: [0, 0, 1], x: [1, 0, 0]))
+}

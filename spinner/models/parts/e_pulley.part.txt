@@ -1,0 +1,16 @@
+partdown 2
+part "Crank pulley" {
+  material "1018 steel"
+  color "#6f767e"
+  made by turn
+  // drawn plain
+  sketch a_plan on yz(-182) { outline = circle(d: 150, center: [0, 0]) }
+  a = extrude(a_plan, 4)
+  sketch b_plan on yz(-168) { outline = circle(d: 150, center: [0, 0]) }
+  b = extrude(b_plan, 4)
+  sketch core_plan on yz(-180) { outline = circle(d: 128, center: [0, 0]) }
+  core = extrude(core_plan, 14)
+  sketch bore_plan on yz(-160) { outline = circle(d: 55.4, center: [0, 0]) }
+  bore = cut(bore_plan, depth: 30)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

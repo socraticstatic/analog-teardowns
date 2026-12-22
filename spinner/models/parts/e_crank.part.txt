@@ -1,0 +1,34 @@
+partdown 2
+part "Crankshaft" {
+  material "1018 steel"
+  color "#6f767e"
+  made by forge then machine
+  // 69 mm of stroke is published; two throws point each way, so the pistons of a pair move apart together
+  sketch main_a_plan on yz(-190) { outline = circle(d: 55, center: [0, 0]) }
+  main_a = extrude(main_a_plan, 96)
+  sketch main_b_plan on yz(-18) { outline = circle(d: 55, center: [0, 0]) }
+  main_b = extrude(main_b_plan, 36)
+  sketch main_c_plan on yz(94) { outline = circle(d: 55, center: [0, 0]) }
+  main_c = extrude(main_c_plan, 57)
+  sketch pin_0_plan on yz(63) { outline = circle(d: 50, center: [34.5, 0]) }
+  pin_0 = extrude(pin_0_plan, 24)
+  sketch pin_1_plan on yz(25) { outline = circle(d: 50, center: [-34.5, 0]) }
+  pin_1 = extrude(pin_1_plan, 24)
+  sketch pin_2_plan on yz(-49) { outline = circle(d: 50, center: [-34.5, 0]) }
+  pin_2 = extrude(pin_2_plan, 24)
+  sketch pin_3_plan on yz(-87) { outline = circle(d: 50, center: [34.5, 0]) }
+  pin_3 = extrude(pin_3_plan, 24)
+  sketch web_0_plan on yz(86) { outline = slot(from: [34.5, 0], to: [-24, 0], width: 54) }
+  web_0 = extrude(web_0_plan, 8)
+  sketch web_1_plan on yz(48) { outline = slot(from: [-34.5, 0], to: [34.5, 0], width: 54) }
+  web_1 = extrude(web_1_plan, 16)
+  sketch web_2_plan on yz(18) { outline = slot(from: [-34.5, 0], to: [24, 0], width: 54) }
+  web_2 = extrude(web_2_plan, 8)
+  sketch web_3_plan on yz(-26) { outline = slot(from: [-34.5, 0], to: [24, 0], width: 54) }
+  web_3 = extrude(web_3_plan, 8)
+  sketch web_4_plan on yz(-64) { outline = slot(from: [-34.5, 0], to: [34.5, 0], width: 54) }
+  web_4 = extrude(web_4_plan, 16)
+  sketch web_5_plan on yz(-94) { outline = slot(from: [34.5, 0], to: [-24, 0], width: 54) }
+  web_5 = extrude(web_5_plan, 8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

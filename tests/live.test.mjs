@@ -1,4 +1,4 @@
-// The spinner's live model, read as text; the tower's has its own test. Run: node --test tests/live.test.mjs
+// The spinners' canyon flight, read as text; the tower and the new spinner page have their own tests. Run: node --test tests/live.test.mjs
 // Built bundles: these pin the hand changes a rebuild of the kit would have to carry. The short names in a bundle are
 // the minifier's and change with any rebuild, so they are matched as any name, never by their letters.
 import { test } from 'node:test';
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const pages = [['spinner', read('spinner/live.html')]];
+const pages = [['spinner', read('spinner/fly.html')]];
 
 for (const [name, html] of pages) {
   test(`${name}: a real title and description, not the build's file name`, () => {

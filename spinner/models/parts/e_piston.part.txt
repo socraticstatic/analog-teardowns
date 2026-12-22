@@ -1,0 +1,20 @@
+partdown 2
+part "Piston" {
+  material "6061-T6"
+  color "#aeb6bd"
+  made by cast then machine
+  // 85.5 mm of bore is published
+  sketch body_plan on xz(-38) { outline = circle(d: 85, center: [0, 0]) }
+  body = extrude(body_plan, 67)
+  sketch hollow_plan on xz(30) { outline = circle(d: 72, center: [0, 0]) }
+  hollow = cut(hollow_plan, depth: 58)
+  sketch boss_a_plan on yz(12) { outline = circle(d: 34, center: [0, 0]) }
+  boss_a = extrude(boss_a_plan, 26)
+  sketch boss_b_plan on yz(-38) { outline = circle(d: 34, center: [0, 0]) }
+  boss_b = extrude(boss_b_plan, 26)
+  sketch pin_hole_plan on yz(45) { outline = circle(d: 22.2, center: [0, 0]) }
+  pin_hole = cut(pin_hole_plan, depth: 90)
+  sketch ring_plan on xy { grooves = repeat(rect(4, 2.4), at: [[42.5, 32], [42.5, 26], [42.5, 20]]) }
+  grooves = cut(ring_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

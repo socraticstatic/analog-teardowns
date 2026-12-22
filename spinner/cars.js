@@ -1,0 +1,214 @@
+// The three cars: the traced bodies from bodies/, the new parts from models/, and the poses that move them.
+import * as THREE from 'three';
+import { GLTFLoader } from '../vendor/three-0.160/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from '../vendor/three-0.160/libs/meshopt_decoder.module.js';
+import { load } from './models.js';
+import { CYLINDERS, DOOR_82, DOOR_99, DOOR_K, FORK, LINK, LINK_PIVOTS, REAR_82, clamp, cylinder, legShift, smooth, turned } from './motion.js';
+
+const { Group, Mesh, Vector3 } = THREE, X = new Vector3(1, 0, 0);
+export const CARS = ['1982', 'k', '2099'];
+const FAN = { '1982': [[0.6, 0.196, 0.3], [0.6, 0.196, -0.3], [-0.13, 0.196, 0.3], [-0.13, 0.196, -0.3], [-1.85, 0.226, 0.3], [-1.85, 0.226, -0.3]], k: [[0.92, 0.232, 0.33], [0.92, 0.232, -0.33]], 2099: [[-1.22, 0.34, 0.34], [-1.22, 0.34, -0.34], [-1.8, 0.4, 0.34], [-1.8, 0.4, -0.34]] };
+
+// Taken apart: how far each piece goes, in metres, and when it leaves and arrives along the slider
+const APART = {
+  1982: { canopy: [0, 1.75, 0, 0, 0.5], roof: [0, 2.2, 0, 0, 0.45], door_l: [0, 0.15, -1.05, 0.05, 0.55], door_r: [0, 0.15, 1.05, 0.05, 0.55], hull: [0, 1.3, 0, 0.2, 0.8], cabin: [0, 0.62, 0, 0.35, 0.95], nose: [1.0, 0.75, 0, 0.15, 0.7], pod_l: [0.35, 0.75, -0.5, 0.15, 0.7], pod_r: [0.35, 0.75, 0.5, 0.15, 0.7], cover_l: [0.35, 0.75, -0.5, 0.15, 0.7], cover_r: [0.35, 0.75, 0.5, 0.15, 0.7], front: [0.3, 0, 0, 0.5, 1], engine: [-0.35, 0, 0, 0.5, 1], fans: [0, -0.16, 0, 0.6, 1], rear: [0, 0, 0, 0.6, 1], struts: [0, 0.15, 0, 0.05, 0.55] },
+  k: { k_body: [0, 1.45, 0, 0.1, 0.75], k_glass: [0, 2.0, 0, 0, 0.6], k_glassLow: [0, 1.45, 0, 0.1, 0.75], k_door: [0, 0.35, -0.95, 0.05, 0.55], pilotfish: [0, 2.05, 0, 0, 0.5], tub: [0, 0.72, 0, 0.3, 0.95], dock: [0, 0.42, 0, 0.4, 1], cells: [-0.4, 0, 0, 0.5, 1], arms: [0.35, 0, 0, 0.5, 1], fans: [0, -0.12, 0, 0.6, 1], hinge: [0, 0.35, -0.35, 0.05, 0.55] },
+  2099: { cabin: [0, 1.35, 0, 0.05, 0.7], door_l: [0, 1.35, -0.75, 0, 0.6], door_r: [0, 1.35, 0.75, 0, 0.6], interior: [0, 0.6, 0, 0.25, 0.9], tail: [-0.75, 0.95, 0, 0.15, 0.8], nose: [0.7, 0.25, 0, 0.2, 0.8], pods: [0.35, 0, 0, 0.3, 0.9], underside: [0, -0.14, 0, 0.4, 1], cells: [-0.4, 0, 0, 0.5, 1], mounts: [0.1, 0, 0, 0.4, 1] },
+};
+
+export async function build() {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const [P, ...bodies] = await Promise.all([load('models/parts.bin', 0.001), ...CARS.map((c) => loader.loadAsync(`bodies/${c}.glb`))]);
+  const metal = (color, roughness, metalness, more) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: 0.9, ...more });
+  const M = {
+    frame: metal('#d8c6b2', 0.5, 0.25), steel: metal('#79828c', 0.42, 0.85), alu: metal('#b9c1c9', 0.34, 0.85), cast: metal('#8f959a', 0.62, 0.6), mag: metal('#a39c8c', 0.66, 0.45), iron: metal('#4c4f54', 0.6, 0.7),
+    copper: metal('#c77f55', 0.36, 0.9), carbon: metal('#24272c', 0.45, 0.3), rubber: metal('#1b1c1e', 0.85, 0), shroud: metal('#2c3037', 0.4, 0.5), ss: metal('#b4b3ad', 0.28, 0.9), live: metal('#e040fb', 0.4, 0.4, { emissive: '#e040fb', emissiveIntensity: 0.12 }),
+  };
+  const mesh = (name, material, parent, { at, mirror, scale } = {}) => {
+    const m = new Mesh(P[name], mirror ? twin(material) : material);
+    if (!P[name]) throw new Error(`no part named ${name}`);
+    if (at) m.position.set(...at); if (scale) m.scale.setScalar(scale); if (mirror) m.scale.z = -1;
+    m.castShadow = m.receiveShadow = true; m.name = name; parent.add(m); return m;
+  };
+  const twin = (m) => m;   // three.js flips the winding itself for a mirrored mesh
+  const group = (parent, at) => { const g = new Group(); if (at) g.position.set(...at); parent.add(g); return g; };
+  const skins = [], cars = {};
+
+  CARS.forEach((id, n) => {
+    const root = new Group(), G = {}, body = new Group(), gear = new Group(), seen = new Map();
+    root.add(body, gear); root.name = id;
+    for (const c of [...bodies[n].scene.children[0].children]) {
+      const shell = new Group(); shell.add(c); body.add(shell); G[c.name] = shell; shell.userData.inner = c;
+      c.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = o.receiveShadow = true;
+        if (!seen.has(o.material)) {
+          const m = o.material; seen.set(m, m); m.envMapIntensity = 1.15;
+          m.userData = { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite, side: m.side };
+          if (m.transparent) o.castShadow = false;
+        }
+      });
+    }
+    cars[id] = { id, root, body, gear, G, materials: [...seen.keys()], apart: APART[id], home: new Map() };
+    skins.push(...seen.keys());
+  });
+
+  // ---------- shared pieces
+  const fans = (car, scale = 1) => {
+    const g = car.G.fans = group(car.gear); car.rotors = [];
+    for (const at of FAN[car.id]) { mesh('lift_duct', M.carbon, g, { at, scale }); car.rotors.push(mesh('lift_rotor', M.alu, g, { at, scale })); }
+  };
+  const strut = (parent, scale = 1) => {
+    const a = mesh('strut_body', M.iron, parent, { scale }), b = mesh('strut_rod', M.ss, parent, { scale });
+    return (from, to, z) => { const t = Math.atan2(to[1] - from[1], to[0] - from[0]); a.position.set(from[0], from[1], z); b.position.set(to[0], to[1], z); a.rotation.z = b.rotation.z = t; };
+  };
+  const cells = (car, x, y, z, scale = 1) => { const g = car.G.cells = group(car.gear); for (const s of [-1, 1]) { mesh('cell_case', M.cast, g, { at: [x, y, s * z], scale }); mesh('cell_core', M.copper, g, { at: [x, y, s * z], scale }); } };
+  const inner = (car, name) => car.G[name]?.userData.inner;
+
+  // ---------- 1982
+  {
+    const c = cars['1982'], { G, gear } = c;
+    G.pan = group(gear); mesh('p_pan', M.steel, G.pan);
+    G.front = group(gear); mesh('p_nose_frame', M.frame, G.front);
+    G.rear = group(gear); mesh('p_rear_tube', M.frame, G.rear);
+    G.struts = group(gear);
+    const legs = [], arms = [], doors = [];
+    for (const s of [-1, 1]) {   // -1 is the car's left
+      const mirror = s > 0, set = group(G.front); if (mirror) set.scale.z = -1;
+      const links = LINK_PIVOTS.map(([y, z]) => { const p = group(set, [0, y, -z]); mesh('p_link', M.live, p); return p; });
+      const leg = group(set); mesh('p_leg', M.steel, leg); const hub = mesh('p_hub', M.iron, leg);
+      legs.push({ s, links, leg, hub, wheel: inner(c, s < 0 ? 'wheel_fl' : 'wheel_fr'), cover: inner(c, s < 0 ? 'cover_l' : 'cover_r') });
+      const swing = group(G.rear, [REAR_82.pivot[0], REAR_82.pivot[1], 0]), hold = group(swing, [-REAR_82.pivot[0], -REAR_82.pivot[1], 0]);
+      mesh('p_rear_arm', M.steel, hold, { mirror }); arms.push({ swing, wheel: inner(c, s < 0 ? 'wheel_rl' : 'wheel_rr') });
+      const d = inner(c, s < 0 ? 'door_l' : 'door_r'); mesh('p_bracket', M.steel, G.struts, { mirror });
+      const h = group(G.struts, [DOOR_82.pivot[0], DOOR_82.pivot[1], 0]); mesh('p_hinge', M.alu, group(h, [-DOOR_82.pivot[0], -DOOR_82.pivot[1], 0]), { mirror });
+      doors.push({ d, h, s, strut: strut(G.struts) });
+    }
+    fans(c);
+    c.engine = engine(mesh, group, M); c.engine.root.position.set(-1.53, 0.47, 0); G.engine = group(gear); G.engine.add(c.engine.root);
+    const home = new Map(legs.concat(arms).map((l) => [l.wheel, l.wheel.position.clone()]));
+    c.pose = ({ lift, doors: open, spin, steer }) => {
+      const fold = smooth(0.12, 0.62, lift) * Math.PI / 2, { inward, up } = legShift(fold), cover = smooth(0.55, 0.85, lift), rise = REAR_82.up * smooth(0.12, 0.62, lift);
+      for (const l of legs) {
+        for (const p of l.links) p.rotation.x = fold; l.leg.position.set(0, up, inward);
+        l.wheel.position.copy(home.get(l.wheel)).add(new Vector3(0, up, -l.s * inward)); l.wheel.rotation.set(0, -steer * (1 - cover), -spin, 'YXZ'); l.cover.rotation.x = l.s * Math.PI / 2 * cover;
+      }
+      const hub = turned(REAR_82.hub, REAR_82.pivot, rise);
+      for (const a of arms) { a.swing.rotation.z = -rise; a.wheel.position.copy(home.get(a.wheel)).add(new Vector3(hub[0] - REAR_82.hub[0], hub[1] - REAR_82.hub[1], 0)); a.wheel.rotation.z = -spin; }
+      const t = DOOR_82.open * open, to = turned(DOOR_82.door, DOOR_82.pivot, t);
+      for (const { d, h, s, strut: aim } of doors) { d.rotation.set(s * -0.12 * open, 0, -t); h.rotation.z = -t; aim(DOOR_82.body, to, s * 0.79); }
+    };
+  }
+  // ---------- K's car
+  {
+    const c = cars.k, { G, gear } = c, S = G.k_body.userData.inner;
+    G.tub = group(c.body); for (const k of Object.keys(G)) if (/^k_(tub|cockpit|interior|stick)/.test(k)) { G.tub.add(G[k]); delete G[k]; }
+    openWell(S);
+    G.frame = group(gear); mesh('k_frame', M.frame, G.frame);
+    const swing = group(G.frame, [...FORK.pivot, 0]), hold = group(swing, [-FORK.pivot[0], -FORK.pivot[1], 0]); mesh('k_fork', M.live, hold); mesh('k_axle', M.ss, hold);
+    const legs = [-0.241, 0.241].map((z) => [z, strut(G.frame, 1.3)]);
+    G.arms = group(gear); mesh('k_cross', M.frame, G.arms); mesh('k_front_arm', M.alu, G.arms); mesh('k_front_arm', M.alu, G.arms, { mirror: true });
+    G.dock = group(gear); mesh('k_dock', M.alu, G.dock);
+    G.hinge = group(gear); mesh('k_bracket', M.steel, G.hinge); const h = group(G.hinge, [...DOOR_K.pivot, 0]); mesh('k_hinge', M.alu, group(h, [-DOOR_K.pivot[0], -DOOR_K.pivot[1], 0])); const hold2 = strut(G.hinge);
+    cells(c, -1.64, 0.82, 0.6); fans(c);
+    const rear = inner(c, 'k_wheelRear'), fronts = ['k_wheelFL', 'k_wheelFR'].map((w) => inner(c, w)), door = inner(c, 'k_door'), fish = inner(c, 'pilotfish');
+    const pivots = new Map([rear, ...fronts].map((w) => [w, hubbed(w)])), doorSpin = about(door, new Vector3(...DOOR_K.pivot, 0)), fishHome = fish.position.clone();
+    c.pose = ({ lift, doors: open, spin, steer, scout }) => {
+      const rise = FORK.up * smooth(0.15, 0.7, lift), hub = turned(FORK.hub, FORK.pivot, rise), lug = turned(FORK.lug, FORK.pivot, rise);
+      swing.rotation.z = -rise; for (const [z, aim] of legs) aim(FORK.body, lug, z);
+      const r = pivots.get(rear); r.position.copy(r.userData.home).add(new Vector3(hub[0] - FORK.hub[0], hub[1] - FORK.hub[1], 0)); r.rotation.z = -spin;
+      for (const w of fronts) { const p = pivots.get(w); p.rotation.set(0, -steer * 0.5, -spin * 1.2, 'YXZ'); }
+      const t = DOOR_K.open * open; doorSpin.rotation.z = -t; h.rotation.z = -t; hold2(DOOR_K.body, turned(DOOR_K.door, DOOR_K.pivot, t), -0.88);
+      fish.position.copy(fishHome).add(new Vector3(0.3 * scout, 0.1 + 1.1 * scout, 0));
+    };
+  }
+  // ---------- the 2099 car
+  {
+    const c = cars['2099'], { G, gear } = c;
+    G.frame = group(gear); mesh('n_frame', M.frame, G.frame);
+    G.mounts = group(gear); mesh('n_mount', M.alu, G.mounts); mesh('n_mount', M.alu, G.mounts, { mirror: true });
+    cells(c, -2.02, 0.86, 0.36, 0.85); fans(c, 0.76);
+    const doors = [['door_l', 1], ['door_r', -1]].map(([k, s]) => [inner(c, k), s]);
+    c.pose = ({ doors: open }) => { for (const [d, s] of doors) d.rotation.x = s * DOOR_99.open * open; };
+  }
+
+  // ---------- one call a frame
+  const cutter = new THREE.Plane(new Vector3(0, 0, 1), 2);
+  return {
+    cars, M, cutter,
+    // ghost: 0 solid, 1 barely there. cut: how far across the car the skin is taken off, 0 to 1.
+    skin(car, { ghost = 0, cut = 0 }) {
+      const key = `${ghost.toFixed(2)}${cut > 0}`; cutter.constant = 1.36 - cut * 1.34;
+      if (car.look === key) return; car.look = key;
+      for (const m of car.materials) {
+        const u = m.userData, was = m.transparent, clip = m.clippingPlanes?.length ?? 0;
+        m.transparent = u.transparent || ghost > 0; m.opacity = u.opacity * (1 - ghost * 0.86); m.depthWrite = ghost > 0.3 ? false : u.depthWrite;
+        m.clippingPlanes = cut > 0 ? [cutter] : null; m.side = cut > 0 ? THREE.DoubleSide : u.side;
+        if (was !== m.transparent || clip !== (cut > 0 ? 1 : 0)) m.needsUpdate = true;
+      }
+    },
+    pose(car, { lift = 0, apart = 0, doors = 0, spin = 0, steer = 0, scout = 0, whirl = 0, crank = 0, height = 0, inner: innards = true }) {
+      car.pose({ lift, doors, spin, steer, scout });
+      car.root.position.y = height;
+      for (const [k, [x, y, z, a, b]] of Object.entries(car.apart)) { const t = smooth(a, b, apart); car.G[k]?.position.set(x * t, y * t, z * t); }
+      // the wheels are part of the body files, but they go with the arms that carry them
+      const go = (k, with_) => { if (car.G[k]) car.G[k].position.copy(car.G[with_].position); };
+      if (car.id === '1982') { go('wheel_fl', 'front'); go('wheel_fr', 'front'); go('wheel_rl', 'rear'); go('wheel_rr', 'rear'); } else if (car.id === 'k') { go('k_wheelFL', 'arms'); go('k_wheelFR', 'arms'); }
+      car.rotors.forEach((r, i) => { r.rotation.y = whirl * (i % 2 ? -1 : 1); });
+      car.gear.visible = innards; car.engine?.turn(crank);
+    },
+  };
+}
+
+// Wheels and doors of K's car come with their origin at the car's middle: hang each one on its own centre or hinge
+function hubbed(o) {
+  o.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(o).getCenter(new Vector3());
+  const g = about(o, c); g.userData.home = c.clone(); return g;
+}
+function about(o, at) { const g = new Group(), p = o.parent; p.add(g); g.position.copy(at); g.add(o); o.position.sub(at); return g; }
+// The model's rear wheel well has a roof that the folding wheel would pass through, so it is opened
+function openWell(node) {
+  node.updateWorldMatrix(true, true); const v = [new Vector3(), new Vector3(), new Vector3()];
+  node.traverse((o) => {
+    if (!o.isMesh || !o.geometry.index) return; const ix = o.geometry.index, p = o.geometry.attributes.position, keep = [];
+    for (let i = 0; i < ix.count; i += 3) {
+      v.forEach((q, k) => q.fromBufferAttribute(p, ix.getX(i + k)).applyMatrix4(o.matrixWorld));
+      if (!v.every((q) => Math.abs(q.z) < 0.312 && q.x > -1.95 && q.x < -0.98 && q.y > 0.44 && q.y < 0.66)) keep.push(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2));
+    }
+    o.geometry.setIndex(keep);
+  });
+}
+
+// ---------- the flat four, about the middle of its crank. It takes itself apart along x (the crank) and out to both sides.
+function engine(mesh, group, M) {
+  const root = new Group(), g = {}, put = (k, name, m, o) => { g[k] ??= group(root); return mesh(name, m, g[k], o); };
+  put('case_l', 'e_case_l', M.mag); put('case_r', 'e_case_r', M.mag);
+  g.crank = group(root); mesh('e_crank', M.steel, g.crank); g.wheel = group(root); const fly = mesh('e_flywheel', M.iron, g.wheel), pulley = put('belt', 'e_pulley', M.steel);
+  put('belt', 'e_belt', M.rubber); put('gearbox', 'e_gearbox', M.mag); put('shroud', 'e_shroud', M.shroud);
+  const axis = group(g.fan = group(root), [0, 0.215, 0]), hold = group(axis, [0, -0.215, 0]); mesh('e_fan', M.alu, hold); put('dynamo', 'e_generator', M.iron);
+  put('header_l', 'e_header_l', M.ss); put('header_r', 'e_header_r', M.ss);
+  for (const [k, s] of [['l', 1], ['r', -1]]) {
+    for (const [part, m] of [['head', M.alu], ['cover', M.shroud]]) { const h = put(`${part}_${k}`, `e_${part}`, m, { at: [s * 0.019, 0, 0] }); if (s < 0) h.rotation.y = Math.PI; }
+    put(`carb_${k}`, 'e_carb', M.cast, { at: [-0.024, 0, -s * 0.251] }); put(`drum_${k}`, 'e_drum', M.ss, { at: [0, 0.01, -s * 0.59] });
+  }
+  const sets = CYLINDERS.map((c) => {
+    const arm = group(root), rod = group(arm); arm.position.x = c.x; mesh('e_rod', M.steel, rod);
+    const piston = group(arm); mesh('e_piston', M.alu, piston); mesh('e_pin', M.ss, piston);
+    const barrel = group(arm); mesh('e_barrel', M.iron, barrel); if (c.side < 0) arm.rotation.y = Math.PI;
+    return { c, rod, piston, barrel };
+  });
+  const out = (k, x, y, z) => { g[k].position.set(x, y, z); };
+  return { root, g, sets, turn(t) {
+    const e = root.userData.apart ?? 0, a = smooth(0, 0.6, e), b = smooth(0.35, 1, e); root.userData.b = b;
+    g.crank.rotation.x = g.wheel.rotation.x = pulley.rotation.x = t; axis.rotation.x = t * 1.62; fly.visible = true;
+    for (const { c, rod, piston, barrel } of sets) {
+      const k = cylinder(c, t); rod.position.set(0, k.high, -k.out); rod.rotation.x = -k.tilt; piston.position.set(0, 0, -k.piston - 0.17 * b); barrel.position.set(0, 0, -0.33 * b);
+    }
+    for (const [k, s] of [['l', -1], ['r', 1]]) {
+      out(`case_${k}`, 0, 0, s * 0.02 * b); g[`case_${k}`].visible = true; out(`head_${k}`, 0, 0, s * (0.12 * a + 0.4 * b)); out(`cover_${k}`, 0, 0, s * (0.26 * a + 0.4 * b));
+      out(`carb_${k}`, 0, 0.3 * a, s * 0.4 * b); out(`header_${k}`, -0.05 * a, -0.3 * a, s * 0.1 * b); out(`drum_${k}`, -0.45 * a, 0, s * 0.12 * b);
+    }
+    out('gearbox', 0.42 * a + 0.1 * b, 0, 0); out('wheel', 0.2 * a, 0, 0); out('shroud', 0.12 * a, 0.5 * a, 0); out('fan', 0.0, 0.32 * a, 0); g.fan.position.x = -0.02 * a; out('dynamo', -0.28 * a, 0.32 * a, 0); out('belt', -0.4 * a, 0, 0);
+  } };
+}
+export { clamp };

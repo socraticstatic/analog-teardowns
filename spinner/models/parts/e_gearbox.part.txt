@@ -1,0 +1,17 @@
+partdown 2
+part "Gearbox and final drive" {
+  material "AZ91 magnesium" (density: 1810 kg/m3)
+  color "#9a9688"
+  made by cast then machine
+  // sits ahead of the engine, as in the Volkswagen; its insides are not drawn
+  sketch half on xz { shape = polygon([[152, 146], [152, 160], [166, 160], [180, 150], [250, 104], [330, 92], [530, 80], [600, 58], [612, 40], [612, 0], [178, 0], [178, 146]]) }
+  bell = revolve(half, axis: x)
+  sketch final_drive_plan on xz(-118) { outline = circle(d: 210, center: [432, 0]) }
+  final_drive = extrude(final_drive_plan, 236)
+  sketch flange_plan on xz(-140) { outline = circle(d: 110, center: [432, 0]) }
+  flange = extrude(flange_plan, 280)
+  sketch rib_plan on xz { ribs = polygon([[182, 40], [240, 128], [600, 92], [600, 40]]) }
+  rib = extrude(rib_plan, 8, both: true)
+  ribs = spin(rib, count: 8, about: x)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,20 @@
+partdown 2
+part "Generator" {
+  material "1018 steel"
+  color "#6f767e"
+  made by turn
+  // drives the fan, and is driven by the belt
+  sketch body_plan on yz(-140) { outline = circle(d: 92, center: [0, 215]) }
+  body = extrude(body_plan, 170)
+  sketch shaft_plan on yz(-190) { outline = circle(d: 18, center: [0, 215]) }
+  shaft = extrude(shaft_plan, 234)
+  sketch pulley_a_plan on yz(-182) { outline = circle(d: 96, center: [0, 215]) }
+  pulley_a = extrude(pulley_a_plan, 4)
+  sketch pulley_b_plan on yz(-168) { outline = circle(d: 96, center: [0, 215]) }
+  pulley_b = extrude(pulley_b_plan, 4)
+  sketch pulley_core_plan on yz(-180) { outline = circle(d: 76, center: [0, 215]) }
+  pulley_core = extrude(pulley_core_plan, 14)
+  sketch strap on yz(-90) { foot = rect(70, 75, center: [0, 133.5]) }
+  stand = extrude(strap, 70)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

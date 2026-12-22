@@ -1,0 +1,22 @@
+partdown 2
+part "Cylinder head" {
+  material "A356 aluminium" (density: 2680 kg/m3)
+  color "#8d9398"
+  made by cast then machine
+  // one head for two cylinders, finned
+  sketch core_plan on xy(-42) { outline = rect(208, 77.5, center: [0, 251.25], corner: 10) }
+  core = extrude(core_plan, 84)
+  sketch fin_plan on xy(-56) { fins = repeat(rect(222, 3), at: row(from: [0, 218], to: [0, 282], count: 9)) }
+  fins = extrude(fin_plan, 112)
+  sketch chambers_plan on xz(-212.5) { outline = repeat(circle(d: 86), at: [[56, 0], [-56, 0]]) }
+  chambers = cut(chambers_plan, depth: 14)
+  sketch port_a_plan on xy(40) { outline = circle(d: 44, center: [56, 251]) }
+  port_a = extrude(port_a_plan, 18)
+  sketch port_b_plan on xy(40) { outline = circle(d: 44, center: [-56, 251]) }
+  port_b = extrude(port_b_plan, 18)
+  sketch out_a_plan on xy(-58) { outline = circle(d: 44, center: [56, 251]) }
+  out_a = extrude(out_a_plan, 18)
+  sketch out_b_plan on xy(-58) { outline = circle(d: 44, center: [-56, 251]) }
+  out_b = extrude(out_b_plan, 18)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

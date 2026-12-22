@@ -1,0 +1,11 @@
+partdown 2
+part "Rocker cover" {
+  material "1018 steel"
+  color "#6f767e"
+  made by stamp
+  // drawn plain
+  sketch lid_plan on xy(-38) { outline = rect(196, 51.5, center: [0, 316.25], corner: 16) }
+  lid = extrude(lid_plan, 76)
+  hollow = shell(open: lid.front, wall: 2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,17 @@
+partdown 2
+part "Front leg" {
+  material "1018 steel"
+  color "#6f767e"
+  made by forge then machine
+  // worked out: not seen in the films, sized to fit the measured body
+  sketch plate_plan on yz(1531) { outline = polygon([[865, 355], [935, 355], [978, 455], [978, 495], [938, 495], [865, 450]], corner: 12) }
+  plate = extrude(plate_plan, 20)
+  sketch pin_a_plan on yz(1503) { outline = circle(d: 13.6, center: [913, 375]) }
+  pin_a = extrude(pin_a_plan, 28)
+  sketch pin_b_plan on yz(1503) { outline = circle(d: 13.6, center: [958, 475]) }
+  pin_b = extrude(pin_b_plan, 28)
+  arm = tube(along: [[1541, 886, 410], [1640, 886, 380], [1840, 886, 320], [1950, 886, 307]], d: 40, bend: 60)
+  sketch kingpin_plan on xy(262) { outline = circle(d: 38, center: [1950, 886]) }
+  kingpin = extrude(kingpin_plan, 90)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

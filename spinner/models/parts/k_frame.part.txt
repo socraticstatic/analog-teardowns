@@ -1,0 +1,46 @@
+partdown 2
+part "Welded frame" {
+  material "4130 steel" (density: 7850 kg/m3)
+  color "#59616a"
+  made by bend then weld
+  // worked out: a tube frame inside the measured body, around the cabin tub
+  floor_l = tube(along: [[-880, 450, 271], [1250, 450, 275], [1410, 560, 455], [1500, 560, 496]], d: 38, bend: 70)
+  floor_r = tube(along: [[-880, -450, 271], [1250, -450, 275], [1410, -560, 455], [1500, -560, 496]], d: 38, bend: 70)
+  hoop_leg_l = tube(along: [[-880, 450, 271], [-960, 450, 420], [-960, 540, 1150]], d: 38, bend: 50)
+  hoop_leg_r = tube(along: [[-880, -450, 271], [-960, -450, 420], [-960, -540, 1150]], d: 38, bend: 50)
+  sketch hoop_top_plan on xz(-545) { outline = circle(d: 38, center: [-960, 1150]) }
+  hoop_top = extrude(hoop_top_plan, 1090)
+  sketch cross_0_plan on xz(-450) { outline = circle(d: 38, center: [-880, 271]) }
+  cross_0 = extrude(cross_0_plan, 900)
+  sketch cross_1_plan on xz(-450) { outline = circle(d: 38, center: [-400, 271]) }
+  cross_1 = extrude(cross_1_plan, 900)
+  sketch cross_2_plan on xz(-450) { outline = circle(d: 38, center: [100, 271]) }
+  cross_2 = extrude(cross_2_plan, 900)
+  sketch cross_3_plan on xz(-450) { outline = circle(d: 38, center: [470, 272]) }
+  cross_3 = extrude(cross_3_plan, 900)
+  low_rail_l = tube(along: [[-960, 380, 560], [-2050, 380, 640]], d: 38)
+  low_rail_r = tube(along: [[-960, -380, 560], [-2050, -380, 640]], d: 38)
+  top_rail_l = tube(along: [[-960, 380, 945], [-1880, 380, 945], [-2050, 380, 640]], d: 38, bend: 60)
+  top_rail_r = tube(along: [[-960, -380, 945], [-1880, -380, 945], [-2050, -380, 640]], d: 38, bend: 60)
+  sketch hoop_low_plan on xz(-480) { outline = circle(d: 38, center: [-960, 560]) }
+  hoop_low = extrude(hoop_low_plan, 960)
+  sketch hoop_mid_plan on xz(-522) { outline = circle(d: 38, center: [-960, 945]) }
+  hoop_mid = extrude(hoop_mid_plan, 1044)
+  sketch tail_cross_plan on xz(-380) { outline = circle(d: 38, center: [-2050, 640]) }
+  tail_cross = extrude(tail_cross_plan, 760)
+  sketch strut_cross_plan on xz(-380) { outline = circle(d: 38, center: [-1250, 945]) }
+  strut_cross = extrude(strut_cross_plan, 760)
+  brace_l = tube(along: [[-960, 380, 945], [-1500, 380, 600]], d: 26)
+  brace_r = tube(along: [[-960, -380, 945], [-1500, -380, 600]], d: 26)
+  brace_b_l = tube(along: [[-1880, 380, 945], [-1500, 380, 600]], d: 26)
+  brace_b_r = tube(along: [[-1880, -380, 945], [-1500, -380, 600]], d: 26)
+  sketch pivot_tube_l_plan on xz(-380) { outline = circle(d: 34, center: [-1040, 566]) }
+  pivot_tube_l = extrude(pivot_tube_l_plan, 116)
+  sketch pivot_tube_r_plan on xz(264) { outline = circle(d: 34, center: [-1040, 566]) }
+  pivot_tube_r = extrude(pivot_tube_r_plan, 116)
+  sketch eye_l_plan on xz(-254) { outline = circle(d: 40, center: [-1250, 945]) }
+  eye_l = extrude(eye_l_plan, 26)
+  sketch eye_r_plan on xz(228) { outline = circle(d: 40, center: [-1250, 945]) }
+  eye_r = extrude(eye_r_plan, 26)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

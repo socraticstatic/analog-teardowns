@@ -1,0 +1,16 @@
+partdown 2
+part "Gas strut cylinder" {
+  material "1018 steel"
+  color "#6f767e"
+  made by turn then weld
+  // a stock pattern; its length is worked out
+  sketch barrel_plan on yz(14) { outline = circle(d: 22, center: [0, 0]) }
+  barrel = extrude(barrel_plan, 236)
+  sketch eye_plan on xz(-7) { outline = circle(d: 30, center: [0, 0]) }
+  eye = extrude(eye_plan, 14)
+  sketch eye_hole_plan on xz(8) { outline = circle(d: 12, center: [0, 0]) }
+  eye_hole = cut(eye_hole_plan, depth: 16)
+  sketch bore_plan on yz(250) { outline = circle(d: 10.4, center: [0, 0]) }
+  bore = cut(bore_plan, depth: 210)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

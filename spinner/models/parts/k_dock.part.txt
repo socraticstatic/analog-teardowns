@@ -1,0 +1,14 @@
+partdown 2
+part "Pilotfish dock" {
+  material "6061-T6"
+  color "#aeb6bd"
+  made by laser then weld
+  // the small camera drone rides in the roof in the film; how it is held is worked out
+  sketch tray_plan on xy(966) { outline = rect(900, 620, center: [-1465, 0], corner: 20) - repeat(rect(180, 240, corner: 16), at: [[-1690, 150], [-1465, 150], [-1240, 150], [-1690, -150], [-1465, -150], [-1240, -150]]) }
+  tray = extrude(tray_plan, 8)
+  sketch lip_a_plan on xy(966) { outline = rect(10, 600, center: [-1910, 0]) }
+  lip_a = extrude(lip_a_plan, 26)
+  sketch lip_b_plan on xy(966) { outline = rect(10, 600, center: [-1020, 0]) }
+  lip_b = extrude(lip_b_plan, 26)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

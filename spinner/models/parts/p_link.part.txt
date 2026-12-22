@@ -1,0 +1,14 @@
+partdown 2
+part "Folding link" {
+  material "6061-T6"
+  color "#aeb6bd"
+  made by machine
+  // two on each front leg; the wheel travels as far as the published page has it: 258 mm in and 258 mm up
+  sketch bar_plan on yz(1503) { outline = slot(from: [0, 0], to: [258, 0], width: 30) }
+  bar = extrude(bar_plan, 26)
+  sketch eyes_plan on yz(1529) { outline = repeat(circle(d: 14), at: [[0, 0], [258, 0]]) }
+  eyes = cut(eyes_plan, depth: 26)
+  sketch light_plan on yz(1529) { outline = slot(from: [40, 0], to: [218, 0], width: 14) }
+  light = cut(light_plan, depth: 8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,16 @@
+partdown 2
+part "Pod mount" {
+  material "6061-T6"
+  color "#aeb6bd"
+  made by machine then weld
+  // how the pods are carried is worked out
+  sketch beam_plan on xy(256) { outline = rect(902, 60, center: [1799, 530], corner: 8) }
+  beam = extrude(beam_plan, 48)
+  sketch foot_plan on xy(256) { outline = rect(18, 72, center: [1355, 530], corner: 8) }
+  foot = extrude(foot_plan, 184)
+  sketch pads_plan on xy(262) { outline = repeat(rect(90, 24, corner: 4), at: [[1640, 567], [1920, 567], [2190, 567]]) }
+  pads = extrude(pads_plan, 36)
+  sketch light_plan on xz(-500) { outline = repeat(slot(from: [-50, 0], to: [50, 0], width: 24), at: [[1480, 280], [1780, 280], [2060, 280]]) }
+  light = cut(light_plan, depth: 60)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

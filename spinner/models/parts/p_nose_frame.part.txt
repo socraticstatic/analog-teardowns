@@ -1,0 +1,38 @@
+partdown 2
+part "Front frame head" {
+  material "4130 steel" (density: 7850 kg/m3)
+  color "#59616a"
+  made by bend then weld
+  // worked out: not seen in the films, sized to fit the measured body
+  rail_l = tube(along: [[1152, 150, 240], [1240, 150, 250], [1400, 150, 470], [1450, 150, 530]], d: 44, bend: 50)
+  rail_r = tube(along: [[1152, -150, 240], [1240, -150, 250], [1400, -150, 470], [1450, -150, 530]], d: 44, bend: 50)
+  sketch low_tube_plan on xz(-606) { outline = circle(d: 50, center: [1450, 480]) }
+  low_tube = extrude(low_tube_plan, 1212)
+  sketch high_tube_plan on xz(-606) { outline = circle(d: 50, center: [1450, 580]) }
+  high_tube = extrude(high_tube_plan, 1212)
+  sketch foot_l_plan on xy(214) { outline = rect(24, 100, center: [1163, 150]) }
+  foot_l = extrude(foot_l_plan, 48)
+  sketch foot_r_plan on xy(214) { outline = rect(24, 100, center: [1163, -150]) }
+  foot_r = extrude(foot_r_plan, 48)
+  sketch plate_l_plan on yz(1430) { outline = rect(124, 267, center: [660, 478.5], corner: 12) }
+  plate_l = extrude(plate_l_plan, 14)
+  sketch arm_l_plan on xy(430) { outline = rect(64, 124, center: [1468, 660]) }
+  arm_l = extrude(arm_l_plan, 17)
+  sketch head_l_plan on yz(1484) { outline = rect(124, 155, center: [660, 422.5], corner: 12) }
+  head_l = extrude(head_l_plan, 16)
+  sketch pin_a_l_plan on yz(1500) { outline = circle(d: 13.6, center: [655, 375]) }
+  pin_a_l = extrude(pin_a_l_plan, 31)
+  sketch pin_b_l_plan on yz(1500) { outline = circle(d: 13.6, center: [700, 475]) }
+  pin_b_l = extrude(pin_b_l_plan, 31)
+  sketch plate_r_plan on yz(1430) { outline = rect(124, 267, center: [-660, 478.5], corner: 12) }
+  plate_r = extrude(plate_r_plan, 14)
+  sketch arm_r_plan on xy(430) { outline = rect(64, 124, center: [1468, -660]) }
+  arm_r = extrude(arm_r_plan, 17)
+  sketch head_r_plan on yz(1484) { outline = rect(124, 155, center: [-660, 422.5], corner: 12) }
+  head_r = extrude(head_r_plan, 16)
+  sketch pin_a_r_plan on yz(1500) { outline = circle(d: 13.6, center: [-655, 375]) }
+  pin_a_r = extrude(pin_a_r_plan, 31)
+  sketch pin_b_r_plan on yz(1500) { outline = circle(d: 13.6, center: [-700, 475]) }
+  pin_b_r = extrude(pin_b_r_plan, 31)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

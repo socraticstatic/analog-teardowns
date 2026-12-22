@@ -1,0 +1,14 @@
+partdown 2
+part "Fan belt" {
+  material "Rubber" (density: 1150 kg/m3)
+  color "#1d1f21"
+  made by mold
+  // drawn plain
+  sketch loop on yz(-177.5) {
+    outer = path([72.961, 8.888], line([47.151, 220.744]), arc([-47.151, 220.744], through: [0, 262.5]), line([-72.961, 8.888]), arc([72.961, 8.888], through: [0, -73.5]))
+    inner = path([64.027, 7.8], line([38.217, 219.656]), arc([-38.217, 219.656], through: [0, 253.5]), line([-64.027, 7.8]), arc([64.027, 7.8], through: [0, -64.5]))
+    band = outer - inner
+  }
+  belt = extrude(loop, 9)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Third wheel axle" {
+  material "1018 steel"
+  color "#6f767e"
+  made by turn
+  // worked out
+  sketch axle_plan on xz(-272) { outline = circle(d: 29.6, center: [-1533, 355]) }
+  axle = extrude(axle_plan, 544)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
