@@ -38,7 +38,7 @@ const bit = (piece, x, y, z) => () => garage.cars['1982'].engine.g[piece].localT
 const CHAPTERS = [
   { id: 'cars', nav: 'Cars', title: 'Three police cars, eighty years of rain',
     text: 'Syd Mead drew the first for Blade Runner, set in 2019. K flies the second in 2049. The third belongs to the series set in 2099.',
-    basis: 'The 2019 car follows two sheets from the art department. K\u2019s follows a licensed kit. Nothing about the size of the 2099 car is published, so it is traced from photographs. Equipment on the roofs of the first and third is left off. A fan study, not affiliated with the films\u2019 owners.',
+    basis: 'The 2019 car follows two sheets from the art department. K\u2019s follows a licensed kit, and its color a photograph. Nothing about the size of the 2099 car is published, so it is traced from photographs. Equipment on the roofs of the first and third is left off. A fan study, not affiliated with the films\u2019 owners.',
     view: { target: [0.1, 0.75, 0], w: 10.6, h: 4.4, tall: [8.2, 7.5], az: 56, el: 17 }, all: true,
     marks: [['2019', '15 ft 5 in long', [0.2, 1.3, -2.75], 1], ['2049', '16 ft 10 in, from the kit', [-0.5, 1.36, 0], 1], ['2099', 'about 18 ft, from photographs', [-0.9, 1.33, 2.75], 1]] },
   { id: 'lift', nav: 'Lift off', pick: CARS, title: { 1982: 'The wheels fold up into their covers', k: 'The third wheel swings up under the tail', 2099: 'Nothing folds. It just leaves' },
@@ -57,14 +57,14 @@ const CHAPTERS = [
       2099: [['Cabin shell', '', on('cabin', -0.2, 1.3, 0), 1], ['Door', 'opens from the roof', on('door_l', 0, 0.9, -0.85)], ['Tail', '', on('tail', -2.1, 1.1, -0.4), 1], ['Cabin', 'from one photograph', on('interior', 0, 0.8, -0.3), 1], ['Pod', '', on('pods', 2.3, 0.7, -0.95), 1], ['Pod mount', '', on('mounts', 1.8, 0.28, -0.53)], ['Tail frame', '', on('frame', -1.0, 0.24, -0.6), 1], ['Underside', 'a guess', on('underside', 0.6, 0.17, -0.7)]] } },
   { id: 'cut', nav: 'Cut open', pick: CARS, title: { 1982: 'Sliced to the middle', k: 'Everything behind the seats', 2099: 'A long tail with room to fill' },
     text: { 1982: 'The skin comes off one side a slice at a time. The parts inside were drawn to the space it leaves, and checked against it.', k: 'The cabin ends halfway along. The wheel, its struts, the power cells and the pilotfish\u2019s dock share the rest.', 2099: 'The frame stands behind the bulkhead, with four fans and two power cells inside it.' },
-    basis: { 1982: 'The body is within an inch of the sheets over most of its surface. What is inside is worked out.', k: 'The body is Lor.Hang.Chuan\u2019s model (CC BY 4.0), fitted to the kit. What is inside it here is worked out.', 2099: 'The body is good to about ten per cent. What is inside is worked out.' },
+    basis: { 1982: 'The body is within an inch of the sheets over most of its surface. What is inside is worked out.', k: 'The body is Lor.Hang.Chuan\u2019s model (CC BY 4.0), fitted to the kit. What is inside it here is worked out.', 2099: 'The body is good to about ten per cent, and its color is not checked, so it stands bare. What is inside is worked out.' },
     slide: ['Skin taken off', percent, 1], view: { target: [0, 0.68, 0], w: 5.7, h: 2.2, tall: [5.5, 3.6], az: 74, el: 9 }, slice: true,
     marks: { 1982: [['Flat four', '', on('engine', -1.55, 0.78, 0), 1], ['Exhaust drum', '', on('engine', -1.8, 0.5, -0.6)], ['Floor pan', '', on('pan', 0.2, 0.235, -0.55), 1], ['Folding links', '', on('front', 1.52, 0.44, -0.8), 1]],
       k: [['Dock', 'for the pilotfish', on('dock', -1.5, 0.985, -0.3), 1], ['Power cell', '', on('cells', -1.4, 0.95, -0.6)], ['Third wheel', '', on('frame', -1.53, 0.36, -0.25), 1], ['Tube frame', '', on('frame', 0.2, 0.28, -0.45), 1], ['Front arm', '', on('arms', 1.75, 0.47, -0.78)]],
       2099: [['Lift fans', '', on('fans', -1.22, 0.39, -0.34), 1], ['Power cell', '', on('cells', -1.8, 0.95, -0.36), 1], ['Tail frame', '', on('frame', -0.93, 0.8, -0.7)], ['Pod mount', '', on('mounts', 1.5, 0.3, -0.53), 1]] } },
   { id: 'engine', nav: 'Engine', pick: ['1982'], solo: true, title: 'Under the jets, a flat four',
     text: 'The film\u2019s press kit gave the car three kinds of engine: combustion, jet and anti-gravity. A Volkswagen chassis carries only the first. Its pistons move out in pairs, so it runs smoothly with no balance shaft.',
-    basis: `Bore, stroke and rod length are Volkswagen\u2019s published figures, ${Math.round(displacement * 1e6).toLocaleString('en')} cc. The castings are simplified.`,
+    basis: `Which Volkswagen engine the car had is not recorded. This is a 1600, by its published bore, stroke and rod: ${Math.round(displacement * 1e6).toLocaleString('en')} cc. The castings are simplified. Two metals are on record and no shade is, so it stands bare.`,
     slide: ['Taken apart', percent, 0], runs: true, view: { target: [-1.42, 0.56, 0], w: 1.95, h: 1.05, tall: [1.75, 1.6], az: 128, el: 20 }, spread: [-1.5, 0.62, 0, 2.75, 1.65, 2.6, 2.5], late: true,
     marks: { 1982: [['Crankshaft', '69 mm stroke', bit('crank', -0.03, 0.03, 0), 1], ['Case', 'splits down the middle', bit('case_l', -0.1, 0.09, -0.06)], ['Cylinder', '85.5 mm bore', () => garage.cars['1982'].engine.sets[2].barrel.localToWorld(new Vector3(0, 0.05, -0.16)), 1], ['Head', 'one for two cylinders', bit('head_l', 0, 0.05, -0.25), 1], ['Rocker cover', '', bit('cover_l', 0, 0.03, -0.34)], ['Fan housing', 'air cooled', bit('shroud', 0.08, 0.34, 0), 1], ['Generator', 'turns the fan', bit('dynamo', -0.1, 0.26, 0)], ['Flywheel', '', bit('wheel', 0.16, 0.13, 0)], ['Gearbox', 'ahead of the engine', bit('gearbox', 0.45, 0.1, 0), 1], ['Carburettor', 'one a side', bit('carb_l', -0.02, 0.23, -0.25)], ['Exhaust drum', '', bit('drum_l', -0.25, 0.12, -0.59)]] } },
   { id: 'cabin', nav: 'Cabin', pick: CARS, title: { 1982: 'Two seats and no steering wheel', k: 'Two sticks and old screens', 2099: 'A cabin from one photograph' },
@@ -75,7 +75,7 @@ const CHAPTERS = [
   // eye: where the pilot's eyes are, in the car's own meters. From here the hand turns the head, not the car
   { id: 'seat', nav: 'Seat', pick: CARS, title: { 1982: 'The pilot\u2019s seat, 2019', k: 'K\u2019s seat, 2049', 2099: 'The pilot\u2019s seat, 2099' },
     text: { 1982: 'You sit low, under one curved canopy, with the console between the two seats. Press Take off, and drag to look around.', k: 'The dash runs the full width, and the switches are over your head. Press Take off, and drag to look around.', 2099: 'One control stands by the door and one between the seats, with the screens straight ahead. Press Take off, and drag to look around.' },
-    basis: { 1982: 'The eye is set level with the headrest. The cabin follows the art department\u2019s cockpit sheet. The city is invented.', k: 'The eye is set level with the headrest. The seats, dash and overhead panel are worked out. The city is invented.', 2099: 'The eye is set level with the headrest. The cabin is a sketch from one photograph. The city is invented.' },
+    basis: { 1982: 'The eye is set level with the headrest. The cabin follows the art department\u2019s cockpit sheet. The city is invented.', k: 'The eye is set level with the headrest. The seats, dash and overhead panel are worked out. The car in the Petersen museum has a steering wheel; the model has sticks. The city is invented.', 2099: 'The eye is set level with the headrest. The cabin is a sketch from one photograph. The city is invented.' },
     seat: true, slide: ['Height', (v) => (flight(v).y < 0.5 ? 'on the pad' : `${Math.round(flight(v).y)} m up`), 0], play: 16, start: 'Take off', view: { 1982: { eye: [-0.3, 1.0, -0.42], az: 180, el: 12 }, k: { eye: [-0.32, 1.06, -0.43], az: 180, el: 10 }, 2099: { eye: [-0.3, 1.06, -0.42], az: 180, el: 10 } },
     marks: { 1982: [['Main console', 'three screens', on('cabin', 0.5, 0.84, -0.3), 1], ['Hand control', '', on('cabin', 0.1, 0.62, -0.62), 1], ['Center console', '', on('cabin', -0.1, 0.62, 0)]], k: [['Dash', 'screens in its face', on('dash', 0.7, 0.93, 0.35), 1], ['Overhead panel', 'thirty toggles', on('over', 0.32, 1.23, 0), 1], ['Console', 'keys, lever, armrest', on('console', 0, 0.6, -0.08)]], 2099: [['Dash', '', on('interior', 0.75, 0.87, -0.4), 1]] } },
 ];
@@ -94,7 +94,7 @@ $('go').onclick = () => { S.playing = !S.playing; if (S.playing && S.values[C().
 const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 function sync() {
   const c = C(), v = S.values[c.id];
-  $('panel').classList.toggle('inside', !!c.seat); put('title', said(c.title)); put('text', said(c.text)); put('basis', said(c.basis));
+  $('panel').classList.toggle('inside', !!c.seat); put('title', said(c.title)); put('text', said(c.text)); const basis = `${said(c.basis)} <a href="../sources.html#spinner">Sources</a>`; if ($('basis').innerHTML !== basis) $('basis').innerHTML = basis;
   navs.forEach((b, i) => (i === S.n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
   $('cars').hidden = !c.pick || c.pick.length < 2; $('scrub').hidden = !c.slide; $('go').hidden = !c.play;
   cars.forEach(([k, b]) => b.setAttribute('aria-pressed', k === S.car));
@@ -175,6 +175,12 @@ addEventListener('keydown', (e) => {
 
 // ---------- names, each on a line to its part (../shared/labels.js keeps them from blinking)
 const marks = labels($('marks'));
+// what no source shows is marked on the piece itself
+const OURS = {
+  1982: ['Folding links', 'Trailing arm', 'Lift fan', 'Floor pan', 'Exhaust drum', 'Belts', 'Case', 'Head', 'Rocker cover', 'Fan housing', 'Generator', 'Flywheel', 'Gearbox', 'Carburettor'],
+  k: ['Fork', 'Gas strut', 'Tube frame', 'Front arm', 'Dock', 'Power cell', 'Dash', 'Overhead panel', 'Headrest', 'Cushion', 'Five-point belt', 'Seat shell', 'Seat rails', 'Console'],
+  2099: ['Lift fan', 'Lift fans', 'Tail frame', 'Pod mount', 'Power cell', 'Underside'],
+};
 let alive = false;
 function names(dt) {
   const c = C(), small = W < 760 || H < 520, list = [], v = new Vector3();
@@ -186,7 +192,7 @@ function names(dt) {
     p.project(camera); if (p.z > 1) continue;
     const key = `${c.id} ${S.car} ${name}`, x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H, s = marks.slack(key);
     if (x < frame.left - s || x > W + s || y < frame.top - s || y > H - frame.bottom + s) continue;
-    list.push({ key, name, note: small && (c.all || c.id === 'apart') ? '' : note, x, y });
+    list.push({ key, name, note: OURS[S.car].includes(name) ? 'worked out' : small && (c.all || c.id === 'apart') ? '' : note, x, y });
   }
   const wide = (m) => Math.max(m.name.length * (small ? 6.7 : 7.3), m.note.length * (small ? 6.4 : 6.7)) + 12;
   const lay = (ms) => {
@@ -233,7 +239,7 @@ function draw(dt = 0) {
   if (c.seat) { if (!town) { town = city(); set.scene.add(town.root); } }
   town?.set({ t: S.time, car: S.car, show: c.seat ? arrive : 0, tall: H * ratio });
   aim();
-  set.set({ t: S.time, target: now.target, eye: camera.position, below: camera.position.y < 0.05 ? 1 : 0, high: c.seat ? flight(v.seat).y : 0, plain: !!c.solo, lamp: (c.slice ? 1 : c.cabin || c.seat ? 0.6 : 0) * (S.car === '1982' ? 0.3 : 1) * arrive, reach: c.all ? 6.5 : c.solo ? 1.7 : 4.4 });
+  set.set({ t: S.time, target: now.target, eye: camera.position, below: camera.position.y < 0.05 ? 1 : 0, high: c.seat ? flight(v.seat).y : 0, plain: !!c.solo, even: c.solo || c.cabin || c.seat ? arrive : 0, lamp: (c.slice ? 1 : c.cabin || c.seat ? 0.1 : 0) * (S.car === '1982' ? 0.3 : 1) * arrive, reach: c.all ? 6.5 : c.solo ? 1.7 : 4.4 });
   renderer.shadowMap.needsUpdate = true; bloom.strength = c.solo ? 0.08 : 0.26;
   composer.render(); names(dt);
 }

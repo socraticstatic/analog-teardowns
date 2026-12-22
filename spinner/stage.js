@@ -22,6 +22,7 @@ export function stage(renderer) {
   scene.add(key, key.target, rim, side, fill);
   const under = new THREE.DirectionalLight('#dfe9ff', 0); under.position.set(1, -6, -2); scene.add(under);
   const lamp = new THREE.DirectionalLight('#dfe8ff', 0); lamp.position.set(6, 3.2, -8); scene.add(lamp);   // held low at the open side, for black paint
+  const PINK = rim.color.clone(), CYAN = side.color.clone(), WHITE = new Color('#f1f1ee');
   const jet = new THREE.PointLight('#5fdcff', 0, 7, 1.6); scene.add(jet);
 
   // ---------- the pad
@@ -58,7 +59,9 @@ export function stage(renderer) {
   const rain = new THREE.LineSegments(rainShape, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { time }, vertexShader: 'attribute float end; uniform float time; varying float v; void main() { vec3 p = position; p.y = mod(p.y - time * 7.5, 9.) + end * .34; v = end; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }', fragmentShader: 'varying float v; void main() { gl_FragColor = vec4(.62, .74, .9, .17 * v); }' }));
   rain.frustumCulled = false; scene.add(rain);
 
-  return { scene, key, jet, pad, rain, set({ t, target, eye, below = 0, high = 0, plain = false, reach = 5, lamp: held = 0 }) {
+  return { scene, key, jet, pad, rain, set({ t, target, eye, below = 0, high = 0, plain = false, reach = 5, lamp: held = 0, even = 0 }) {
+    // bare plaster has to look bare: where it fills the view, the colored lights turn white and drop
+    rim.color.lerpColors(PINK, WHITE, even); side.color.lerpColors(CYAN, WHITE, even); rim.intensity = 2.4 - 1.5 * even; side.intensity = 1.2 - 0.6 * even; key.intensity = 2.6 - 0.8 * even; fill.intensity = 1.1 - 0.5 * even;
     time.value = t; pad.material.uniforms.eye.value.copy(eye); pad.visible = shade.visible = eye.y > 0.02 && !plain && high < 40; rain.position.set(target.x, Math.max(0, target.y - 4), target.z); rain.visible = !plain && eye.y > 0; under.intensity = 2.6 * below; lamp.intensity = 5 * held;
     key.target.position.copy(target); key.position.copy(target).add(new Vector3(3.5, 9, -5)); const c = key.shadow.camera;
     if (c.right !== reach) { c.left = c.bottom = -reach; c.right = c.top = reach; c.near = 1; c.far = 24; c.updateProjectionMatrix(); }

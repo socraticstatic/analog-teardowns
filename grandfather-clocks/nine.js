@@ -1,7 +1,7 @@
 // The page: all nine clocks on one floor, at one scale and at the reader's own time, each at its own beat.
 import * as THREE from 'three';
-import { CLOCKS, light, toll } from './room.js';
-import { dated, going, read, shown, still, striking } from './clock.js';
+import { CLOCKS, light } from './room.js';
+import { dated, going, read, shown, still } from './clock.js';
 
 const $ = (id) => document.getElementById(id), { Box3, Vector3 } = THREE, RAD = Math.PI / 180, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t) => t * t * (3 - 2 * t);
@@ -20,7 +20,7 @@ floor.rotation.x = -Math.PI / 2; floor.position.z = 29.9; wall.position.z = -0.1
 // A clock comes as some four hundred pieces. Seen from across the room, pieces that move together and are made of
 // the same thing can be drawn as one, which is what lets a phone draw nine clocks.
 function gather(clock, saw) {
-  const { root, data } = clock, movers = new Set([...Object.keys(data.go), ...Object.keys(data.strike.tracks), ...Object.keys(data.strike.from)].map((i) => clock.nodes[i])), sets = new Map(), old = [];
+  const { root, data } = clock, movers = new Set([...Object.keys(data.go)].map((i) => clock.nodes[i])), sets = new Map(), old = [];
   if (clock.ring) movers.add(clock.ring); root.updateMatrixWorld(true);
   root.traverse((o) => {
     if (!o.isMesh) return; old.push(o); let with_ = root, seen = true;
@@ -60,8 +60,10 @@ function setTime(c) { const t = new Date(), day = 43200, late = t.getHours() * 3
 async function bring(id, i) {
   const clock = await read(id), box = new Box3(), c = { id, clock, swings: 0, set: 0, shown0: shown(clock).seconds, name: names[i] };
   clock.root.traverse((o) => { if (o.isMesh && o.visible && o.userData.group === 'case') box.union(new Box3().setFromObject(o)); });
-  const size = box.getSize(new Vector3()), x = width + (row.length ? GAP : 0) + size.x / 2, holder = new THREE.Group(); width = x + size.x / 2; tall = Math.max(tall, size.y);
-  const saw = clock.middle.z - 0.35; c.crest = gather(clock, saw); holder.add(clock.root, clock.cap); holder.position.set(x - (box.min.x + box.max.x) / 2, -box.min.y, -box.min.z);
+  // two have no case of their own and hang on the wall, at the height their model was measured for
+  const hung = box.isEmpty(); if (hung) for (const b of clock.bodies) box.union(b.box);
+  const size = box.getSize(new Vector3()), x = width + (row.length ? GAP : 0) + size.x / 2, holder = new THREE.Group(); width = x + size.x / 2; tall = Math.max(tall, hung ? box.max.y : size.y);
+  const saw = clock.middle.z - 0.35; c.crest = gather(clock, saw); holder.add(clock.root, clock.cap); holder.position.set(x - (box.min.x + box.max.x) / 2, hung ? 0 : -box.min.y, -box.min.z);
   // the saw runs in the clock's own depth, and stops in front of the movement
   Object.assign(c, { x, depth: [box.max.z, saw], push: holder.position.z, half: size.x / 2 }); setTime(c);
   // the boards were marked where the clock was built; carry them to where it stands
@@ -90,13 +92,13 @@ const p = new Vector3();
 function label() { for (const c of row) { p.set(c.x, 0, c.depth[0] + c.push).project(camera); const x = (p.x + 1) / 2 * W; c.name.style.transform = `translate(${x.toFixed(1)}px, ${(H - frame.bottom + 8).toFixed(1)}px) translateX(-50%)`; c.name.style.width = `${Math.max(W < 900 ? 58 : 64, (c.half * 2 + GAP) * look.px - 4)}px`; } }
 
 function resize() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); measure(); dirty = true; shade = true; }
-let ratio = Math.min(devicePixelRatio, 2), slow = 0, last = 0, shade = true, sound = null, struck = -1;
+let ratio = Math.min(devicePixelRatio, 2), slow = 0, last = 0, shade = true;
 
 function draw() {
   const cut = ease(open);
   for (const c of row) {
-    const k = c.clock, s = k.data.strike;
-    if (struck >= 0) striking(k, Math.min(1, struck * s.hz / s.n)); else { going(k, c.swings, c.swings + c.set, false, c.set); if (dated(k, new Date().getDate())) shade = true; }
+    const k = c.clock;
+    going(k, c.swings, c.swings + c.set, false, c.set); if (dated(k, new Date().getDate())) shade = true;
     const z = c.depth[0] + (c.depth[1] - c.depth[0]) * cut + 0.02; k.clip.constant = cut > 0 ? z + c.push : 1e4;
     k.cap.visible = cut > 0; for (const m of c.crest) m.visible = cut < 0.97; if (k.cap.userData.sheet) k.cap.userData.sheet.position.z = z - 0.002;
   }
@@ -112,12 +114,6 @@ function draw() {
 const words = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
 function sync() { $('slide').value = Math.round(open * 1000); const t = open < 0.02 ? 'shut' : open > 0.98 ? 'open' : `${Math.round(open * 100)}%`; words('value', t); $('slide').setAttribute('aria-valuetext', t); }
 $('slide').oninput = () => { opening = false; open = $('slide').value / 1000; sync(); dirty = shade = true; };
-const longest = () => Math.max(...row.map((c) => c.clock.data.strike.n / c.clock.data.strike.hz));
-function rest() { struck = -1; words('go', 'Strike three'); for (const c of row) { still(c.clock); setTime(c); } dirty = shade = true; }
-$('go').onclick = () => {
-  if (struck >= 0) { rest(); return; }
-  sound ??= window.AudioContext ? new AudioContext() : null; sound?.resume(); struck = 0; words('go', 'Stop'); for (const c of row) still(c.clock); dirty = shade = true;
-};
 let held = null, drift = 0;
 $('view').onpointerdown = (e) => { $('view').setPointerCapture(e.pointerId); held = e.clientX; drift = 0; };
 $('view').onpointermove = (e) => {
@@ -134,17 +130,14 @@ names.forEach((a, i) => { a.onfocus = () => { if (look && !look.fits && row[i]) 
 
 function loop(ms) {
   requestAnimationFrame(loop); if (!row.length) return; const dt = Math.min(0.1, (ms - last) / 1000 || 0.016); last = ms;
-  if (struck >= 0) {
-    const was = struck; struck += dt; for (const c of row) { const s = c.clock.data.strike; for (const [f, which] of s.blows) { const at = f / s.hz; if (was < at && struck >= at && sound) toll(sound, c.id, which, 0.4); } }
-    if (struck > longest() + 0.5) rest(); dirty = true;
-  } else if (!calm.matches) { for (const c of row) c.swings += dt / c.clock.period; dirty = true; }
+  if (!calm.matches) { for (const c of row) c.swings += dt / c.clock.period; dirty = true; }
   if (opening) { open = Math.min(1, open + dt / 2.6); sync(); if (open >= 1) opening = false; dirty = shade = true; }
   if (held == null && Math.abs(drift) > 0.002) { pan.x += drift; drift *= Math.exp(-dt * 4); dirty = shade = true; }
   if (!dirty) return; dirty = false; draw();
   slow = dt > 0.034 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 24 && ratio > 1) { ratio = Math.max(1, ratio - 0.35); slow = 0; resize(); }
 }
 addEventListener('resize', resize);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && struck < 0) for (const c of row) setTime(c); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) for (const c of row) setTime(c); });
 sync(); resize(); requestAnimationFrame(loop);
 let missing = 0;
 for (const [i, id] of IDS.entries()) { try { await bring(id, i); } catch (e) { console.error(e); missing++; continue; } $('boot').hidden = true; words('count', row.length < 9 ? `${row.length} of 9 are in` : ''); }

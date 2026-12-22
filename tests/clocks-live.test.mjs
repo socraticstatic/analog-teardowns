@@ -12,7 +12,7 @@ for (const [id, drawn] of Object.entries(IDS)) {
   const d = JSON.parse(read(`live/${id}.json`)), g = glb(id), names = new Set(g.nodes.map((n) => n.name));
   test(`${id}: every piece and every motion names a node in the model, and it is light enough for a phone`, () => {
     for (const [i] of d.bodies) assert.ok(names.has(`n${i}`), `n${i}`);
-    for (const i of [...Object.keys(d.go), ...Object.keys(d.strike.tracks)]) assert.ok(names.has(`n${i}`), `n${i}`);
+    for (const i of Object.keys(d.go)) assert.ok(names.has(`n${i}`), `n${i}`);
     assert.ok(statSync(at(`live/${id}.glb`)).size < 1.05e6);
   });
   test(`${id}: every material in the model has a real one on the page`, () => {
@@ -22,8 +22,7 @@ for (const [id, drawn] of Object.entries(IDS)) {
     const turns = Object.values(d.go).map((m) => Math.abs(m.h ?? 0) * 3600 / d.period / (2 * Math.PI)), has = (n) => turns.some((t) => Math.abs(t - n) < n * 0.002);
     assert.ok(has(1 / 12), 'an hour hand'); if (!['harborough', 'bornholm'].includes(id)) assert.ok(has(1), 'a minute hand');   // those two tell the time with one hand
   });
-  test(`${id}: strikes three, and the pieces come away in the drawn page's steps`, () => {
-    assert.equal(d.strike.blows.filter(([, which]) => which === 0).length, 3);
+  test(`${id}: the pieces come away in the drawn page's steps`, () => {
     const steps = new Set(d.bodies.map(([, p]) => d.parts[p]?.[1]).filter((n) => n != null)); for (const n of steps) assert.ok(d.steps[n], `step ${n}`);
   });
   test(`${id}: the drawn page leads here from a phone, and this page leads back`, () => {
@@ -32,16 +31,16 @@ for (const [id, drawn] of Object.entries(IDS)) {
     assert.match(page, new RegExp(`${id}: \\['[^']+', '${drawn}'`));
   });
 }
-test('Mora has two hammers on two bells', () => assert.deepEqual([...new Set(JSON.parse(read('live/mora.json')).strike.blows.map((b) => b[1]))], [0, 1]));
+test('no clock is made to strike, and no bell sound is made up', () => {
+  for (const id of Object.keys(IDS)) assert.equal(JSON.parse(read(`live/${id}.json`)).strike, undefined);
+  for (const f of ['live.js', 'nine.js', 'room.js', 'clock.js', 'live.html', 'nine.html']) assert.doesNotMatch(read(f), /AudioContext|createOscillator|toll\(|striking\(|Strike three|id: 'strike'/, f);
+});
 test('the front page and the three comparisons list it', () => { for (const f of ['index', 'going', 'escapements', 'striking']) assert.match(read(`${f}.html`), /\["All nine, running","live\.html"/); });
 test('a real title, words for when it cannot run, real controls and a visible focus ring', () => {
   assert.match(html, /<title>[^<]{10,}<\/title>/); assert.match(html, /<meta name="description" content="[^"]{40,}">/); assert.match(html, /<div id="nogl" role="alert" hidden>/); assert.match(html, /<noscript>/);
   assert.match(html, /<label for="slide">/); assert.match(html, /<select id="which" aria-label=/); assert.match(html, /:focus-visible \{ outline: 2px solid/);
 });
-test('motion waits where less is asked for, and sound waits for a press', () => {
-  assert.match(page, /still: calm\.matches/); assert.match(page, /if \(!sound\) return/); assert.equal((page.match(/new AudioContext/g) ?? []).length, 1);
-  assert.match(page, /\$\('go'\)\.onclick = \(\) => \{[^\n]*new AudioContext/);
-});
+test('motion waits where less is asked for', () => assert.match(page, /still: calm\.matches/));
 test('the date ring brings each day to its window, one tooth of 31 a day', async () => {
   const { dateTurn } = await import('../grandfather-clocks/dates.js'), step = Math.PI * 2 / 31;
   for (const [id, drawn] of [['london', 23], ['roxbury', 21]]) { assert.equal(dateTurn(id, drawn), 0); assert.ok(Math.abs(dateTurn(id, drawn + 1) - step) < 1e-9); assert.ok(Math.abs(dateTurn(id, 1) + (drawn - 1) * step) < 1e-9); }
@@ -51,10 +50,22 @@ test('the date ring brings each day to its window, one tooth of 31 a day', async
 test('nine in a row: the page lists all nine, says what is made here, and can be reached', () => {
   const row = read('nine.html'), js = read('nine.js'), room = read('room.js');
   assert.match(js, /from '\.\/room\.js'/); for (const [id, drawn] of Object.entries(IDS)) assert.match(room, new RegExp(`${id}: \\['[^']+, [^']+', '${drawn}'`));
-  assert.match(row, /made here, not recorded/); assert.match(row, /<label for="slide">/); assert.match(row, /<div id="nogl" role="alert" hidden>/); assert.match(js, /matches \? 1 : 0/);
+  assert.match(row, /<label for="slide">/); assert.match(row, /<div id="nogl" role="alert" hidden>/); assert.match(js, /matches \? 1 : 0/);
   for (const f of ['index', 'going', 'escapements', 'striking']) assert.match(read(`${f}.html`), /\["Nine in a row","nine\.html"/);
 });
 test('the French pendulum comes back into step every ten seconds', () => {
   const period = (id) => JSON.parse(read(`live/${id}.json`)).period, odd = Object.keys(IDS).filter((id) => period(id) !== 2); assert.deepEqual(odd, ['comtoise']);
   assert.ok(Math.abs(1 / (1 / 2 - 1 / period('comtoise')) - 10) < 0.1);
+});
+
+test('every color on a clock is graded, cited and used, and what rests on practice alone is bare', async () => {
+  const { SOURCES, rests } = await import('../grandfather-clocks/sources.js');
+  for (const id of Object.keys(IDS)) {
+    const { refs, colors } = SOURCES[id], kinds = new Set(glb(id).materials.map((m) => m.name));
+    for (const [kind, [grade, ref, covers, material, hex]] of Object.entries(colors)) {
+      assert.ok(kinds.has(kind), `${id} ${kind} is in the model`); assert.match(grade, /^(seen|named)$/); assert.match(refs[ref][1], /^https:/, `${id} ${kind} has a link`); assert.ok(covers && material);
+      if (grade === 'seen') assert.match(hex, /^#[0-9a-f]{6}$/, `${id} ${kind} has a sampled shade`);
+    }
+    for (const kind of kinds) if (!/^(ink|glass)$/.test(kind)) { assert.equal(rests(id, kind, 'x', 'practice').grade, 'bare'); if (!colors[kind]) assert.equal(rests(id, kind, 'x', 'photo').grade, 'bare'); }
+  }
 });

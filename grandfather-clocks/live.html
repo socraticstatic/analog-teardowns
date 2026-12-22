@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nine tall clocks, running · Grandfather clocks, taken apart</title>
-<meta name="description" content="Nine tall clocks from 1690 to 1835, running in brass, steel and oak. Slice the case open, follow the train, hold one swing of the pendulum, and hear three o’clock counted out.">
+<meta name="description" content="Nine tall clocks from 1690 to 1835, running. Every color has a source, and what has none is left bare. Slice the case open, follow the train, hold one swing of the pendulum.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%23f3ead9%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%238b1e2d%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M16%2010v6l4%203%22%20fill%3D%22none%22%20stroke%3D%22%2316213a%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E">
 <meta name="theme-color" content="#f3ead9">
 <script type="importmap">{ "imports": { "three": "../vendor/three-0.160/three.module.js" } }</script>
@@ -21,6 +21,7 @@ button, select { font: inherit; color: inherit; background: none; border: 0; bor
 #view:active { cursor: grabbing; }
 #marks { position: absolute; inset: 0; pointer-events: none; }
 #marks svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mark small { display: block; font-size: 0.8em; line-height: 1; opacity: 0.75; }
 #marks line { stroke: var(--red); stroke-opacity: 0.6; } #marks circle { fill: var(--red); }
 .mark { position: absolute; left: 0; top: 0; will-change: transform, opacity; white-space: nowrap; font-size: 17px; font-style: italic; line-height: 1.15; padding: 0 4px; background: rgba(243, 234, 217, 0.82); }
 .mark.left { text-align: right; }
@@ -37,6 +38,8 @@ header a { color: var(--ink); text-decoration: none; font-size: 14px; font-weigh
 #panel .basis { font-size: 16px; color: var(--soft); } #panel a { color: var(--red); text-underline-offset: 3px; }
 #scrub { margin-top: 18px; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
 #scrub label { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; font-size: 17px; } #scrub output { font-style: italic; color: var(--red); text-align: right; }
+#list { margin-top: 12px; max-height: min(46vh, 430px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border-top: 1px solid var(--rule); font-size: 16.5px; line-height: 1.3; } #list ul { list-style: none; }
+#list li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--rule); } #list i { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--rule); } #list a { display: inline-block; padding: 4px 0; margin: -4px 0; }
 #go { min-width: 84px; min-height: 44px; color: var(--paper); background: var(--ink); font-weight: 600; } #go:hover { background: var(--red); }
 #go[hidden] + input { grid-column: 1 / -1; }
 input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; background: linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat; cursor: pointer; }
@@ -54,14 +57,14 @@ nav button:hover { color: var(--ink); } nav button[aria-current] { color: var(--
   header { top: 0; left: 0; right: 0; padding: calc(6px + env(safe-area-inset-top)) 6px 4px 14px; background: var(--paper); } header a { font-size: 12.5px; letter-spacing: 0.08em; } header > a { padding: 0; margin: 0; }
   #panel { left: 0; right: 0; width: auto; bottom: calc(52px + env(safe-area-inset-bottom)); padding: 26px var(--edge) 6px; background: linear-gradient(transparent, var(--paper) 26px); }
   #panel h1 { font-size: 13px; } #panel h2 { font-size: 26px; margin-top: 1px; } #panel p { margin-top: 6px; } #panel .basis { font-size: 15px; }
-  #scrub { margin-top: 6px; } #scrub label { font-size: 16px; }
+  #list { max-height: 27vh; margin-top: 8px; font-size: 16px; } #scrub { margin-top: 6px; } #scrub label { font-size: 16px; }
   nav { padding-left: 4px; padding-right: 4px; } nav button { min-height: 52px; text-align: center; font-size: 15.5px; }
   .mark { font-size: 15.5px; }
 }
 @media (max-height: 520px) and (min-width: 600px) {
   body { font-size: 16px; line-height: 1.28; } header { top: 2px; }
   #panel { left: var(--edge); right: auto; width: 42vw; bottom: 46px; background: none; padding: 0; } #panel h1 { font-size: 12.5px; } #panel h2 { font-size: 24px; margin-top: 0; } #panel p { margin-top: 4px; } #panel .basis { display: none; }
-  #scrub { margin-top: 2px; } nav button { min-height: 44px; } .mark { font-size: 15px; }
+  #list { max-height: 34vh; } #scrub { margin-top: 2px; } nav button { min-height: 44px; } .mark { font-size: 15px; }
 }
 </style>
 <noscript><style>#nogl[hidden]{display:flex !important} #boot{display:none !important}</style></noscript>
@@ -75,6 +78,7 @@ nav button:hover { color: var(--ink); } nav button[aria-current] { color: var(--
 </header>
 <main id="panel">
   <div aria-live="polite"><h1 id="place"></h1><h2 id="title"></h2><p id="text"></p><p id="basis" class="basis"></p></div>
+  <div id="list" tabindex="0" role="region" aria-label="Sources" hidden></div>
   <div id="scrub"><label for="slide"><span id="what"></span><output id="value" for="slide"></output></label><button id="go" type="button">Play</button><input id="slide" type="range" min="0" max="1000" step="1"></div>
 </main>
 <nav id="chapters" aria-label="Ways to look at the clock"></nav>
