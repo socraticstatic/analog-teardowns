@@ -1,0 +1,14 @@
+partdown 2
+part "Pierced blank" {
+  material "Carbon steel" (density: 0.00785 g/mm3)
+  color "#8f959c"
+  made by stamp
+  // The hole the slit will run to is punched while the blank is still flat
+  sketch leaf on xy(3) {
+    outer = path([0, 0.3], spline([[3, 0.8], [7, 2.0], [11, 3.7], [15, 4.7], [19, 4.75]]), line([34, 4.6]), line([34, -4.6]), line([19, -4.75]), spline([[15, -4.7], [11, -3.7], [7, -2.0], [3, -0.8], [0, -0.3]]))
+    hole_shape = circle(d: 1.7, center: [13.4, 0])
+    leaf = outer - hole_shape
+  }
+  sheet = extrude(leaf, height: 0.25)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

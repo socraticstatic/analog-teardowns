@@ -14,7 +14,7 @@ import glob, json, os, struct, sys
 import numpy as np
 import fast_simplification as fs
 
-SCALE = 220   # a 146 mm pen still fits an int16
+SCALE = 220   # steps a millimetre; a pen longer than 146 mm gets fewer, so that it still fits an int16
 BENDS = {'sac': 760, 'bar': 300, 'shutter': 1200}   # triangles for parts the page bends, before they are cut into short lengths
 LIMIT = 245000   # bytes a pen
 FINE = {'collector': 8500}   # its fins need more than their share
@@ -90,7 +90,7 @@ def main(folder, out):
 
 
 def pack(parts, targets, out):
-    head, blob = {}, b''
+    head, blob, scale = {}, b'', min(SCALE, int(32000 / max(np.abs(v).max() for v, f in parts.values())))
     for name, (v, f) in parts.items():
         # now and then thinning pinches a fine edge shut; a slightly different target gets past it
         for nudge in (1, 1.06, 0.94, 1.13, 0.88, 1.25, 1.5):
@@ -99,7 +99,7 @@ def pack(parts, targets, out):
                 u, g = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=target)
             if name in BENDS:
                 u, g = slice_long(np.asarray(u, float), g, 4)
-            u, g = weld(np.round(np.asarray(u, float) * SCALE).astype(np.int64), g)
+            u, g = weld(np.round(np.asarray(u, float) * scale).astype(np.int64), g)
             if closed(g):
                 break
         else:
@@ -107,7 +107,7 @@ def pack(parts, targets, out):
         f = g
         head[name] = [len(blob), len(u), len(blob) + len(u) * 6, int(f.size)]
         blob += u.astype('<i2').tobytes() + f.astype('<u2').tobytes()
-    h = json.dumps({'scale': SCALE, 'parts': head}, separators=(',', ':')).encode()
+    h = json.dumps({'scale': scale, 'parts': head}, separators=(',', ':')).encode()
     h += b' ' * (-(4 + len(h)) % 4)
     return struct.pack('<I', len(h)) + h + blob
 
