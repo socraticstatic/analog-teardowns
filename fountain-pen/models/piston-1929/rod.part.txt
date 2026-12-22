@@ -1,0 +1,18 @@
+partdown 2
+part "Piston rod" {
+  material "Ebonite" (density: 0.0012 g/mm3)
+  color "#8a2f33"
+  made by turn then mill
+  or made by print(process: "SLA"), material "Resin" (density: 0.00118 g/mm3)
+  param lead: length = 5.2 in 4..7 "Steep thread, mm per turn"
+  // Hollow, so that the spindle can disappear inside it
+  sketch profile on xz { wall = path([59, 0], line([59, 3.8]), line([59.4, 4.2]), line([60, 4.2]), line([60, 2.2]), line([64, 2.2]), line([64, 4.2]), line([65, 4.2]), line([66, 3.25]), line([102, 3.25]), line([102, 2.4]), line([94, 2.4]), line([94, 2.5]), line([68, 2.5]), line([68, 0])) }
+  body = revolve(profile, axis: x)
+  // The guide's lug runs in this groove, so the rod can slide but not turn
+  sketch key_plan on xy(-2.75) { groove = rect(29, 1.3, center: [89.5, 0]) }
+  key_groove = cut(key_plan, depth: 2)
+  // The steep thread inside the back end, which the turning spindle drives
+  sketch ridge_plan on xz { ridge = polygon([[92.4 - 0.8, 2.55], [92.4 - 0.3, 1.8], [92.4 + 0.3, 1.8], [92.4 + 0.8, 2.55]]) }
+  steep_thread = sweep(ridge_plan, along: helix(pitch: lead, turns: 1.6, about: x))
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

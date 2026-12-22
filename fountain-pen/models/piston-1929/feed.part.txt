@@ -1,0 +1,22 @@
+partdown 2
+part "Feed" {
+  material "Ebonite" (density: 0.0012 g/mm3)
+  color "#6a6460"
+  made by turn then mill
+  or made by print(process: "SLA"), material "Resin" (density: 0.00118 g/mm3)
+  sketch profile on xz { half = path([2.5, 0], line([2.5, 2.13]), spline([[5, 2.42], [10, 2.68], [14, 2.76]], smooth: end), line([36.5, 2.76]), line([36.5, 0])) }
+  body = revolve(profile, axis: x)
+  // The underside sweeps up so that only the nib touches the paper
+  sketch under on xz { sweep_up = path([1, 1.9], line([2.5, 1.5]), spline([[5, 0.6], [8, -1.2], [11.5, -2.9]]), line([11.5, -5]), line([1, -5])) }
+  underside = cut(under)
+  // The slanted tail reaches for the last drop
+  sketch tail on xz { slant = polygon([[32.5, 3.5], [37, 3.5], [37, -3.1], [36.6, -3.1]]) }
+  tail_cut = cut(tail)
+  // Slots leave three thin fins that hold back spare ink when the hand warms the pen
+  sketch fin_slots on xz { slots = repeat(rect(0.55, 3, center: [12.9, -2.2]), at: row(from: [0, 0], to: [3.3, 0], count: 4)) }
+  fins = cut(fin_slots)
+  // The channel under the slit brings ink forward
+  sketch channel_plan on xy(4) { channel = rect(33, 0.5, center: [20.5, 0]) }
+  channel = cut(channel_plan, depth: 2.2)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

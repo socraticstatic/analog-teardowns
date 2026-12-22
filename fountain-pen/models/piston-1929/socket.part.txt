@@ -1,0 +1,11 @@
+partdown 2
+part "Nib socket" {
+  material "Ebonite" (density: 0.0012 g/mm3)
+  color "#6a6460"
+  made by turn
+  or made by print(process: "SLA"), material "Resin" (density: 0.00118 g/mm3)
+  // Holds the nib and feed together, so all three pull out as one unit
+  sketch profile on xz { wall = polygon([[18, 3.08], [35, 3.08], [35, 3.5], [34.6, 3.68], [18, 3.68]]) }
+  tube_wall = revolve(profile, axis: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

@@ -1,0 +1,25 @@
+partdown 2
+part "Nib" {
+  material "14 ct gold" (density: 0.0135 g/mm3)
+  color "#d9b04a"
+  made by stamp then form then grind
+  or made by print(process: "SLM"), material "304 stainless"
+  // A thin curved sheet: a cone at the point, a cylinder where the socket grips it
+  sketch sheet on xz { wall = path([0, 1.9], line([0, 2.2]), spline([[5, 2.72], [10, 2.98], [14, 3.06]], smooth: end), line([26, 3.06]), line([26, 2.78]), line([14, 2.78]), spline([[10, 2.7], [5, 2.44], [0, 1.9]], smooth: start)) }
+  shell_form = revolve(sheet, axis: x)
+  // The planform: shoulders, then a narrower tail
+  sketch plan on xy(6) {
+    leaf = path([-0.2, 0.32], spline([[3, 0.75], [7, 1.7], [11, 2.7], [13.5, 2.95]]), line([16, 2.8]), line([26.5, 2.6]), line([26.5, -2.6]), line([16, -2.8]), line([13.5, -2.95]), spline([[11, -2.7], [7, -1.7], [3, -0.75], [-0.2, -0.32]]))
+  }
+  trimmed = cut(plan, depth: 12, outside: true)
+  sketch lower on xy(0.2) { all = rect(80, 20) }
+  upper_half = cut(lower, depth: 10)
+  // The slit carries the ink to the point, and the heart-shaped vent ends it
+  sketch vent on xy(6) {
+    slit = rect(11.2, 0.12, center: [5, 0])
+    heart = polygon([[10, 0], [11.5, 0.95], [11.5, -0.95]]) + circle(d: 1.05, center: [11.6, 0.48]) + circle(d: 1.05, center: [11.6, -0.48])
+    opening = slit + heart
+  }
+  slit_and_vent = cut(vent, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

@@ -1,0 +1,22 @@
+partdown 2
+part "Barrel and grip" {
+  material "Bakelite" (density: 0.0013 g/mm3)
+  color "#b98f52"
+  made by turn then drill then thread
+  or made by print(process: "SLA"), material "Clear resin" (density: 0.00118 g/mm3)
+  param bore: length = 9 in 8.4..9.2 "Ink chamber bore"
+  param barrel_d: length = 11 in 10.8..11 "Barrel diameter"
+  // The grip and the barrel are one piece in the 1929 pen, turned with a lip at the nib end
+  sketch profile on xz {
+    outline = path([18, 3.7], line([18, 4.6]), line([18.6, 5]), line([19.6, 5]), spline([[22, 4.6], [24, 4.55], [27, 4.7], [33, 5.1]]), line([40.5, 5.1]), line([41, barrel_d / 2]), line([97, barrel_d / 2]), line([97, 4.7]), line([87, 4.7]), line([87, bore / 2]), line([35, bore / 2]), line([35, 3.7]))
+  }
+  body = revolve(profile, axis: x)
+  // The guide screws in here, left-handed so that filling never loosens it
+  sketch guide_groove on xz { vee = polygon([[87.015, 4.67], [87.330, 5.12], [87.470, 5.12], [87.785, 4.67]]) }
+  guide_thread = cut(guide_groove, along: helix(pitch: 0.8, turns: 12.5, about: x, hand: left))
+  // The cap screws on with a four-start thread, so it closes in part of a turn
+  sketch cap_groove on xz { vee = polygon([[33.6, 5.3], [34.2, 5.3], [33.9, 4.8]]) }
+  cap_thread = cut(cap_groove, along: helix(pitch: 3.2, turns: 1.9, about: x))
+  cap_starts = spin(cap_thread, count: 4, about: x)
+  frame datum = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}
