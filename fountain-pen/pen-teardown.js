@@ -902,6 +902,10 @@ function frame(now) {
   SLOTS.sort((a, z) => a.cost - z.cost);
   // a part laid out between two rows of others has no way out sideways: its label goes off one end of it
   const ENDS = b.layout && S.ex > 0.9 ? [1, 2, 3].flatMap((k) => [{ end: 1, k }, { end: -1, k }]) : [];
+  // failing that, its leader starts nearer one end and slips out through a gap between its neighbours
+  const GAPS = [];
+  if (ENDS.length && S.w >= 600) for (let r = 34; r <= 230; r += 14) for (const u of [0.9, -0.9, 0.6, -0.6, 0.3, -0.3]) for (const side of [1, -1]) for (const w of [0, 0.3, -0.3, 0.6, -0.6]) GAPS.push({ gap: r, u, side, w, cost: r + Math.abs(w) * 40 });
+  GAPS.sort((a, z) => a.cost - z.cost);
   const shows = (p) => p.el && p.g.visible && S.asm > 0.9 && (p.hot && !p.interior && !p.quiet || (p.quiet && S.sec > 0.5) || S.ex > 0.3 || (p.interior && S.sec > 0.5));
   const labelled = b.parts.some(shows);
   const centre = (p) => { if (p.foot && p.foot.length > 2) { let x = 0, y = 0; p.foot.forEach((v) => { x += v[0]; y += v[1]; }); p.fc = [x / p.foot.length, y / p.foot.length]; } else p.foot = null; };
@@ -936,6 +940,12 @@ function frame(now) {
     const reach = (d) => { let m = 0; [p, ...into].forEach((o) => o.foot.forEach((v) => { m = Math.max(m, ((v[0] - C[0]) * nx + (v[1] - C[1]) * ny) * d); })); return m; };
     const base = pxmm + (p.hot ? 34 : 20);
     const place = (sl) => {
+      if (sl.gap) {
+        const d = sl.u < 0 ? -1 : 1, m = Math.max(...p.foot.map((v) => ((v[0] - C[0]) * sx + (v[1] - C[1]) * sy) * d)) * sl.u * d;
+        const x0 = C[0] + sx * m, y0 = C[1] + sy * m, x1 = x0 + (nx * sl.side + sx * sl.w) * sl.gap, y1 = y0 + (ny * sl.side + sy * sl.w) * sl.gap;
+        const top = sl.side > 0 ? y1 - p.lh : y1;
+        return { side: sl.side, l: [x0, y0, x1, y1], q: [x1 - p.lw / 2, top, x1 + p.lw / 2, top + p.lh] };
+      }
       if (sl.end) {
         const d = sl.end, m = Math.max(...p.foot.map((v) => ((v[0] - C[0]) * sx + (v[1] - C[1]) * sy) * d)), g = m + 8 * sl.k, h = d * (sx < 0 ? -1 : 1);
         const x1 = C[0] + sx * d * g, y1 = C[1] + sy * d * g, x = x1 + h * (p.lw / 2 + 3);
@@ -956,7 +966,7 @@ function frame(now) {
     // first choice: clear of everything; then a leader may cross a label; then the label may sit
     // on its own part's drawing. Never on another part, never across one: a label with nowhere
     // to go is left off.
-    const tries = [SLOTS[0], ...(p.slot && !p.slot.end ? [p.slot] : []), ...SLOTS, ...ENDS];
+    const tries = [SLOTS[0], ...(p.slot && !p.slot.end && !p.slot.gap ? [p.slot] : []), ...SLOTS, ...ENDS];
     let slot = null, second = null, third = null;
     for (const t of tries) {
       const g = place(t);
@@ -966,6 +976,7 @@ function frame(now) {
       if (bare) second = second || t;
       else if (!others.some((o) => onInk(g.q, o))) third = third || t;
     }
+    if (!slot) slot = GAPS.find((t) => { const g = place(t); return inside(g.q) && apart(g.q) && unlined(g.q, g.l) && !others.some((o) => pierce(g.l, o) > 1) && !feet.some((o) => onInk(g.q, o)); }) || null;
     // with this many parts on a phone, a label that would cross another is left off too
     if (!(b.layout && S.w < 600)) slot = slot || second || third;
     if (!slot) return hide();
