@@ -1,0 +1,14 @@
+partdown 2
+part "Front cross tube" {
+  material "4130 steel" (density: 7850 kg/m3)
+  color "#59616a"
+  made by weld
+  // worked out: joins the two front pods behind the nose
+  sketch cross_plan on xz(-738) { outline = circle(d: 64, center: [1500, 551]) }
+  cross = extrude(cross_plan, 1476)
+  sketch collar_l_plan on xz(-738) { outline = circle(d: 84, center: [1500, 551]) }
+  collar_l = extrude(collar_l_plan, 48)
+  sketch collar_r_plan on xz(690) { outline = circle(d: 84, center: [1500, 551]) }
+  collar_r = extrude(collar_r_plan, 48)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

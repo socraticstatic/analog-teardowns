@@ -1,0 +1,34 @@
+partdown 2
+part "Tail frame" {
+  material "4130 steel" (density: 7850 kg/m3)
+  color "#59616a"
+  made by bend then weld
+  // worked out: not seen in the films, sized to fit the measured body
+  low_l = tube(along: [[-930, 660, 240], [-1500, 660, 250], [-2090, 660, 420]], d: 40, bend: 80)
+  low_r = tube(along: [[-930, -660, 240], [-1500, -660, 250], [-2090, -660, 420]], d: 40, bend: 80)
+  high_l = tube(along: [[-930, 540, 1240], [-1500, 540, 1240], [-2090, 540, 1140]], d: 40, bend: 80)
+  high_r = tube(along: [[-930, -540, 1240], [-1500, -540, 1240], [-2090, -540, 1140]], d: 40, bend: 80)
+  post_0_l = tube(along: [[-930, 660, 240], [-930, 740, 740], [-930, 540, 1240]], d: 34, bend: 60)
+  post_0_r = tube(along: [[-930, -660, 240], [-930, -740, 740], [-930, -540, 1240]], d: 34, bend: 60)
+  sketch low_cross_0_plan on xz(-660) { outline = circle(d: 34, center: [-930, 240]) }
+  low_cross_0 = extrude(low_cross_0_plan, 1320)
+  sketch high_cross_0_plan on xz(-540) { outline = circle(d: 34, center: [-930, 1240]) }
+  high_cross_0 = extrude(high_cross_0_plan, 1080)
+  post_1_l = tube(along: [[-1500, 660, 250], [-1500, 740, 745], [-1500, 540, 1240]], d: 34, bend: 60)
+  post_1_r = tube(along: [[-1500, -660, 250], [-1500, -740, 745], [-1500, -540, 1240]], d: 34, bend: 60)
+  sketch low_cross_1_plan on xz(-660) { outline = circle(d: 34, center: [-1500, 250]) }
+  low_cross_1 = extrude(low_cross_1_plan, 1320)
+  sketch high_cross_1_plan on xz(-540) { outline = circle(d: 34, center: [-1500, 1240]) }
+  high_cross_1 = extrude(high_cross_1_plan, 1080)
+  post_2_l = tube(along: [[-2090, 660, 420], [-2090, 740, 780], [-2090, 540, 1140]], d: 34, bend: 60)
+  post_2_r = tube(along: [[-2090, -660, 420], [-2090, -740, 780], [-2090, -540, 1140]], d: 34, bend: 60)
+  sketch low_cross_2_plan on xz(-660) { outline = circle(d: 34, center: [-2090, 420]) }
+  low_cross_2 = extrude(low_cross_2_plan, 1320)
+  sketch high_cross_2_plan on xz(-540) { outline = circle(d: 34, center: [-2090, 1140]) }
+  high_cross_2 = extrude(high_cross_2_plan, 1080)
+  brace_l = tube(along: [[-930, 660, 240], [-1500, 0, 250]], d: 26)
+  brace_r = tube(along: [[-930, -660, 240], [-1500, 0, 250]], d: 26)
+  brace_b_l = tube(along: [[-1500, 540, 1240], [-930, 0, 1240]], d: 26)
+  brace_b_r = tube(along: [[-1500, -540, 1240], [-930, 0, 1240]], d: 26)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

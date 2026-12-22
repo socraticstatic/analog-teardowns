@@ -1,0 +1,19 @@
+partdown 2
+part "Exhaust drum" {
+  material "304 stainless"
+  color "#a7acb0"
+  made by form then weld
+  // the two drums are in the published model; the core inside is worked out
+  sketch half on xz { shape = polygon([[-500, 121], [-500, 125], [10, 125], [30, 90], [30, 0], [26, 0], [26, 88], [8, 121]]) }
+  shell_wall = revolve(half, axis: x)
+  sketch core on yz(-485) { ring = circle(d: 120) - circle(d: 112) }
+  core_tube = extrude(core, 511)
+  sketch disc on yz { ring = circle(d: 244) - circle(d: 118) }
+  sketch disc_0 on yz(-485) { ring = circle(d: 244) - circle(d: 118) }
+  baffle_0 = extrude(disc_0, 4)
+  sketch disc_1 on yz(-320) { ring = circle(d: 244) - circle(d: 118) }
+  baffle_1 = extrude(disc_1, 4)
+  sketch disc_2 on yz(-155) { ring = circle(d: 244) - circle(d: 118) }
+  baffle_2 = extrude(disc_2, 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

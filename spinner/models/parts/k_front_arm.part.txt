@@ -1,0 +1,20 @@
+partdown 2
+part "Front wheel arm" {
+  material "6061-T6"
+  color "#aeb6bd"
+  made by machine
+  // worked out: not seen in the films, sized to fit the measured body
+  sketch sleeve_plan on xz(-800) { outline = circle(d: 90, center: [1500, 551]) }
+  sleeve = extrude(sleeve_plan, 60)
+  sketch blade_plan on xz(-798) { outline = polygon([[1500, 590], [1760, 500], [2040, 402], [2040, 328], [1740, 420], [1500, 512]], corner: 14) }
+  blade = extrude(blade_plan, 36)
+  sketch boss_plan on xz(-804) { outline = circle(d: 110, center: [2040, 365]) }
+  boss = extrude(boss_plan, 48)
+  sketch disc_plan on xz(-820) { outline = circle(d: 230, center: [2040, 365]) }
+  disc = extrude(disc_plan, 14)
+  sketch axle_plan on xz(-880) { outline = circle(d: 34, center: [2040, 365]) }
+  axle = extrude(axle_plan, 76)
+  sketch light_plan on xz(-762) { outline = slot(from: [1620, 505], to: [1900, 406], width: 26) }
+  light = cut(light_plan, depth: 36)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

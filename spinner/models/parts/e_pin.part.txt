@@ -1,0 +1,12 @@
+partdown 2
+part "Gudgeon pin" {
+  material "1018 steel"
+  color "#6f767e"
+  made by turn then grind
+  // stock pattern
+  sketch pin_plan on yz(-37) { outline = circle(d: 22, center: [0, 0]) }
+  pin = extrude(pin_plan, 74)
+  sketch bore_plan on yz(38) { outline = circle(d: 12, center: [0, 0]) }
+  bore = cut(bore_plan, depth: 76)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

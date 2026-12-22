@@ -1,0 +1,18 @@
+partdown 2
+part "Connecting rod" {
+  material "1018 steel"
+  color "#6f767e"
+  made by forge then machine
+  // 137 mm between centres is published
+  sketch big_plan on yz(-10) { outline = circle(d: 65, center: [0, 0]) }
+  big = extrude(big_plan, 20)
+  sketch small_plan on yz(-10) { outline = circle(d: 32, center: [137, 0]) }
+  small = extrude(small_plan, 20)
+  sketch beam_plan on yz(-6) { outline = polygon([[20, -14], [130, -9], [130, 9], [20, 14]]) }
+  beam = extrude(beam_plan, 12)
+  sketch big_hole_plan on yz(11) { outline = circle(d: 50.4, center: [0, 0]) }
+  big_hole = cut(big_hole_plan, depth: 22)
+  sketch small_hole_plan on yz(11) { outline = circle(d: 22.2, center: [137, 0]) }
+  small_hole = cut(small_hole_plan, depth: 22)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

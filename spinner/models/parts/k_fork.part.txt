@@ -1,0 +1,22 @@
+partdown 2
+part "Third wheel fork" {
+  material "6061-T6"
+  color "#aeb6bd"
+  made by machine then weld
+  // the third wheel folds up on the published page; the fork and its struts are worked out
+  sketch sleeve_plan on xz(-262) { outline = circle(d: 60, center: [-1040, 566]) }
+  sleeve = extrude(sleeve_plan, 524)
+  sketch blade_l_plan on xz(-258) { outline = path([-1040, 594], line([-1533, 385]), arc([-1533, 325], through: [-1563, 355]), line([-1040, 538])) }
+  blade_l = extrude(blade_l_plan, 44)
+  sketch lug_l_plan on xz(-258) { outline = circle(d: 56, center: [-1300, 470]) }
+  lug_l = extrude(lug_l_plan, 44)
+  sketch blade_r_plan on xz(214) { outline = path([-1040, 594], line([-1533, 385]), arc([-1533, 325], through: [-1563, 355]), line([-1040, 538])) }
+  blade_r = extrude(blade_r_plan, 44)
+  sketch lug_r_plan on xz(214) { outline = circle(d: 56, center: [-1300, 470]) }
+  lug_r = extrude(lug_r_plan, 44)
+  sketch bore_plan on xz(290) { outline = circle(d: 34.4, center: [-1040, 566]) }
+  bore = cut(bore_plan, depth: 580)
+  sketch axle_hole_plan on xz(290) { outline = circle(d: 30, center: [-1533, 355]) }
+  axle_hole = cut(axle_hole_plan, depth: 580)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

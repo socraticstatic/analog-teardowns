@@ -1,0 +1,19 @@
+partdown 2
+part "Cooling fan housing" {
+  material "1018 steel"
+  color "#6f767e"
+  made by stamp then weld
+  // the tall fan housing of the Volkswagen engine; the outline is simplified
+  sketch front on yz(36) { a = circle(d: 270, center: [0, 215])
+    b = polygon([[-262, 60], [262, 60], [262, 120], [120, 285], [-120, 285], [-262, 120]], corner: 18)
+    outline = a + b }
+  house = extrude(front, 92)
+  hollow = shell(open: house.near([80, 150, 60]), wall: 3)
+  sketch saddle_plan on xy(99) { outline = rect(100, 212, center: [80, 0]) }
+  saddle = cut(saddle_plan, depth: 44)
+  sketch inlet_plan on yz(130) { outline = circle(d: 170, center: [0, 215]) }
+  inlet = cut(inlet_plan, depth: 10)
+  sketch shaft_hole_plan on yz(42) { outline = circle(d: 40, center: [0, 215]) }
+  shaft_hole = cut(shaft_hole_plan, depth: 12)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

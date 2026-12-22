@@ -1,0 +1,12 @@
+partdown 2
+part "Front hub" {
+  material "Gray iron" (density: 7200 kg/m3)
+  color "#55585b"
+  made by cast then machine
+  // the wheel itself stays as the measured body has it
+  sketch drum_plan on xz(-934) { outline = circle(d: 210, center: [1950, 307]) }
+  drum = extrude(drum_plan, 28)
+  sketch axle_plan on xz(-1010) { outline = circle(d: 34, center: [1950, 307]) }
+  axle = extrude(axle_plan, 76)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

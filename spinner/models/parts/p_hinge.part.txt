@@ -1,0 +1,14 @@
+partdown 2
+part "Door hinge" {
+  material "6061-T6"
+  color "#aeb6bd"
+  made by machine
+  // the door turns 60 degrees on this axis on the published page; the hinge itself is worked out
+  sketch sleeve_plan on xz(-864) { outline = circle(d: 44, center: [1049, 650]) }
+  sleeve = extrude(sleeve_plan, 48)
+  sketch arm_plan on xz(-860) { outline = path([1033, 665], line([749, 690]), line([749, 640]), line([989, 630]), line([1035, 634])) }
+  arm = extrude(arm_plan, 40)
+  sketch bore_plan on xz(-815) { outline = circle(d: 16.4, center: [1049, 650]) }
+  bore = cut(bore_plan, depth: 50)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

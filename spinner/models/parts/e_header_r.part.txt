@@ -1,0 +1,16 @@
+partdown 2
+part "Right exhaust pipes" {
+  material "304 stainless"
+  color "#a7acb0"
+  made by bend then weld
+  // worked out: not seen in the films, sized to fit the measured body
+  a = tube(along: [[37, -251, -58.5], [37, -251, -141], [-70, -590, -141]], d: 38, bend: 24)
+  b = tube(along: [[-75, -251, -58.5], [-75, -251, -141], [-190, -590, -141]], d: 38, bend: 24)
+  sketch collector_plan on yz(-200) { outline = circle(d: 44, center: [-590, -141]) }
+  collector = extrude(collector_plan, 140)
+  sketch up_a_plan on xy(-155) { outline = circle(d: 44, center: [-70, -590]) }
+  up_a = extrude(up_a_plan, 38)
+  sketch up_b_plan on xy(-155) { outline = circle(d: 44, center: [-190, -590]) }
+  up_b = extrude(up_b_plan, 38)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

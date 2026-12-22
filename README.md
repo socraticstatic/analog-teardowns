@@ -12,7 +12,7 @@ View them: https://socraticstatic.github.io/analog-teardowns/
 | `grandfather-clocks/` | Nine weight-driven longcase clocks, c. 1690 to 1835, drawn at one scale and taken apart in the order a clockmaker takes them down. Also a wheel-cutting engine, a vise and a file, and three plates that set the nine going trains, escapements and striking works side by side. |
 | `fountain-pen/` | Thirteen pens at one scale, from the reed to the Pilot Capless: turn each, take it apart, cut it open, work the filler. The ten reservoir pens are solid models with working mechanisms (`fountain-pen/models/`). Editor's note 09 of Pen Paper & Ink, standing alone. |
 | `reunion-tower/` | The lights on the ball of Reunion Tower, Dallas: a film and a model to cut open, ride and take apart, built from parts (`reunion-tower/models/`). Not affiliated with Reunion Tower. |
-| `spinner/` | The police spinners of Blade Runner (1982, 2049, 2099): a film and three cars to open, x-ray, take apart and fly. Credits for the models, the references and the music are on the page. A fan study, not affiliated with the films' owners. |
+| `spinner/` | The police spinners of Blade Runner (1982, 2049, 2099): a film, three cars to take apart down to the running gear (parts in `spinner/models/`), and a canyon to fly them in. Credits for the models, the references and the music are on the page. A fan study, not affiliated with the films' owners. |
 
 More teardowns will be added as folders beside these.
 
@@ -25,4 +25,4 @@ More teardowns will be added as folders beside these.
 ## Licences of what the pages carry
 
 The pages bundle three.js (MIT), the teardown kit's runtime (MIT), and the Cormorant Garamond, Caveat and JetBrains
-Mono typefaces (SIL Open Font License 1.1). The fountain pen page loads three.js and its typefaces from public CDNs. The Reunion Tower model loads three.js from `vendor/`. The licence texts are in `licenses/`.
+Mono typefaces (SIL Open Font License 1.1). The fountain pen page loads three.js and its typefaces from public CDNs. The Reunion Tower and spinner models load three.js from `vendor/`, and the spinners also use the meshoptimizer decoder (MIT). The licence texts are in `licenses/`.

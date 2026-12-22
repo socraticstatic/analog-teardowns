@@ -1,0 +1,16 @@
+partdown 2
+part "Door hinge bracket" {
+  material "1018 steel"
+  color "#6f767e"
+  made by laser then weld
+  // the door turns 60 degrees on this axis on the published page; the hinge itself is worked out
+  sketch foot_plan on xy(588) { outline = rect(90, 80, center: [1049, 840]) }
+  foot = extrude(foot_plan, 8)
+  sketch cheeks_plan on xz(-814) { outline = polygon([[1009, 594], [1089, 594], [1069, 668], [1029, 668]], corner: 8) }
+  cheeks = extrude(cheeks_plan, 12)
+  sketch cheek_b_plan on xz(-878) { outline = polygon([[1009, 594], [1089, 594], [1069, 668], [1029, 668]], corner: 8) }
+  cheek_b = extrude(cheek_b_plan, 12)
+  sketch pin_plan on xz(-878) { outline = circle(d: 16, center: [1049, 650]) }
+  pin = extrude(pin_plan, 76)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

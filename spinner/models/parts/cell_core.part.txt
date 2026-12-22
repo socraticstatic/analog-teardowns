@@ -1,0 +1,20 @@
+partdown 2
+part "Power cell core" {
+  material "Copper" (density: 8960 kg/m3)
+  color "#b5734a"
+  made by machine
+  // worked out: not seen in the films, sized to fit the measured body
+  sketch core_plan on yz(14) { outline = circle(d: 170, center: [0, 0]) }
+  core = extrude(core_plan, 572)
+  sketch cap_a_plan on yz(2) { outline = circle(d: 214, center: [0, 0]) }
+  cap_a = extrude(cap_a_plan, 12)
+  sketch cap_b_plan on yz(586) { outline = circle(d: 214, center: [0, 0]) }
+  cap_b = extrude(cap_b_plan, 12)
+  sketch post_a_plan on yz(598) { outline = circle(d: 24, center: [40, 0]) }
+  post_a = extrude(post_a_plan, 42)
+  sketch post_b_plan on yz(598) { outline = circle(d: 24, center: [-40, 0]) }
+  post_b = extrude(post_b_plan, 42)
+  sketch slot_plan on xz(-60) { slots = repeat(rect(8, 200), at: row(from: [60, 0], to: [540, 0], count: 9)) }
+  slots = cut(slot_plan, depth: 40)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

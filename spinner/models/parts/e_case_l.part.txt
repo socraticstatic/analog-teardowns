@@ -1,0 +1,22 @@
+partdown 2
+part "Left half of the crankcase" {
+  material "AZ91 magnesium" (density: 1810 kg/m3)
+  color "#9a9688"
+  made by cast then machine
+  // the built car had a Volkswagen flat four, whose case splits down the middle; drawn from its published bore and stroke
+  sketch block_plan on xy(-100) { outline = rect(300, 100, center: [0, 50], corner: 6) }
+  block = extrude(block_plan, 196)
+  sketch front_room_plan on yz(98) { outline = circle(d: 146, center: [0, 0]) }
+  front_room = cut(front_room_plan, depth: 81)
+  sketch rear_room_plan on yz(-17) { outline = circle(d: 146, center: [0, 0]) }
+  rear_room = cut(rear_room_plan, depth: 81)
+  sketch mains_plan on yz(151) { outline = circle(d: 55.4, center: [0, 0]) }
+  mains = cut(mains_plan, depth: 302)
+  sketch spigot_0_plan on xz(-64) { outline = circle(d: 97, center: [75, 0]) }
+  spigot_0 = cut(spigot_0_plan, depth: 37)
+  sketch spigot_1_plan on xz(-64) { outline = circle(d: 97, center: [-37, 0]) }
+  spigot_1 = cut(spigot_1_plan, depth: 37)
+  sketch sump_fins_plan on xy(-116) { outline = rect(240, 72, center: [0, 56]) }
+  sump_fins = extrude(sump_fins_plan, 17)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

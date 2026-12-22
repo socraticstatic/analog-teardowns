@@ -1,0 +1,17 @@
+partdown 2
+part "Lift fan rotor" {
+  material "6061-T6"
+  color "#aeb6bd"
+  made by machine
+  // worked out: not seen in the films, sized to fit the measured body
+  sketch hub_plan on xy(18) { outline = circle(d: 100, center: [0, 0]) }
+  hub = extrude(hub_plan, 32)
+  sketch shaft_plan on xy(2) { outline = circle(d: 20, center: [0, 0]) }
+  shaft = extrude(shaft_plan, 56)
+  sketch blade_low on yz(45) { outline = move(turn(ellipse(46, 6), 32 deg), by: [0, 34]) }
+  sketch blade_mid on yz(110) { outline = move(turn(ellipse(50, 5), 24 deg), by: [0, 34]) }
+  sketch blade_tip on yz(184) { outline = move(turn(ellipse(54, 4), 16 deg), by: [0, 34]) }
+  blade = loft([blade_low, blade_mid, blade_tip])
+  blades = spin(blade, count: 11, about: z)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

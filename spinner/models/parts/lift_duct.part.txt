@@ -1,0 +1,16 @@
+partdown 2
+part "Lift fan duct" {
+  material "Carbon fibre" (density: 1600 kg/m3)
+  color "#2b2e33"
+  made by layup then machine
+  // worked out: not seen in the films, sized to fit the measured body
+  sketch ring_plan on xz { half = polygon([[190, 0], [200, 0], [200, 56], [210, 60], [210, 66], [196, 66], [190, 54]]) }
+  ring = revolve(ring_plan, axis: y)
+  sketch hub_plan on xy(0) { outline = circle(d: 104, center: [0, 0]) }
+  hub = extrude(hub_plan, 14)
+  sketch vane_plan on xy { vanes = spin(rect(144, 4, center: [120, 0]), count: 9) }
+  vanes = extrude(vane_plan, 14)
+  sketch bore_plan on xy(14) { outline = circle(d: 20.4) }
+  bore = cut(bore_plan, depth: 14)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
