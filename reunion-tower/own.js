@@ -74,7 +74,7 @@ export function pad(box, spots, changed) {
     band = c; at = 0; begun = null; move();
   }
   function move() {   // the first letters start on the side the page looks at; the line leaves on the left and comes back on the right
-    const round = band.width + 170; night(); for (let x = WIDE / 2 - 62 - at % round; x < WIDE; x += round) if (x > -band.width) pen.drawImage(band, x, 0); done();
+    const round = band.width + 170; night(); for (let x = WIDE / 2 - 44 - at % round; x < WIDE; x += round) if (x > -band.width) pen.drawImage(band, x, 0); done();
   }
   letters.oninput = () => { if (ink === 5) pick(0); if (letters.value.trim()) write(); else { band = null; night(); done(); } };
   box.querySelector('#clear').onclick = () => { letters.value = ''; band = null; night(); done(); };
