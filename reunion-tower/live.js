@@ -1,4 +1,5 @@
-// The page: six chapters over one model, one camera that travels between them, and one slider that means what the chapter needs.
+// The page: seven chapters over one model, one camera that travels between them, and one slider that means what the chapter needs.
+import { labels, columns } from '../shared/labels.js';
 import * as THREE from 'three';
 import { EffectComposer } from '../vendor/three-0.160/postprocessing/EffectComposer.js';
 import { RenderPass } from '../vendor/three-0.160/postprocessing/RenderPass.js';
@@ -6,7 +7,10 @@ import { UnrealBloomPass } from '../vendor/three-0.160/postprocessing/UnrealBloo
 import { OutputPass } from '../vendor/three-0.160/postprocessing/OutputPass.js';
 import { APART, build } from './tower.js';
 import { HEIGHT, LEVEL, RIDE, ride } from './lattice.js';
+import { own, pad } from './own.js';
 import { SHOWS } from './shows.js';
+
+SHOWS.own = own;
 
 const $ = (id) => document.getElementById(id), { Vector3 } = THREE, TAU = Math.PI * 2, RAD = Math.PI / 180, FEET = 3.28084;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -63,12 +67,20 @@ const CHAPTERS = [
     basis: 'The pad, 64 piers and the pour are published. How the piers are laid out, and the order after the pour, are worked out.',
     slide: ['Built', stage, 0.34], play: 26, view: { target: [0, 74, 0], w: 66, h: 214, az: 48, el: 8 }, bloom: 0.5, made: true,
     marks: [['64 piers', '60 ft long', [9, -14, 9], 1], ['Pad', '90 ft across, 10 ft deep', [12, -2, 6.5], 1]] },
+  { id: 'draw', nav: 'Draw', title: 'Put your own picture on it',
+    text: 'Draw on the flat picture and it wraps around the ball. Each dot is a light, and it only knows the spot it sits on, so a thin line slips between them.',
+    basis: 'The count of 259 is published. Where each one sits is worked out.', draws: true,
+    view: { target: [0, 150, 0], w: 44, h: 44, az: 60, el: 4 }, bloom: 0.42, marks: [] },
 ];
 // the spot on a ring around the light's axis that shows furthest from the point it is measured against, wherever the reader has turned to
+const kept = {};
 function outermost(radius, height, against) {
   const eye = (p) => p.clone().project(camera), mid = eye(point(0, 0, against));
-  const off = (p) => Math.hypot((eye(p).x - mid.x) * W, (eye(p).y - mid.y) * H);
-  return [30, 90, 150, 210, 270, 330].map((a) => point(radius * Math.cos(a * RAD), radius * Math.sin(a * RAD), height)).sort((a, b) => off(b) - off(a))[0];
+  const off = (a) => { const p = eye(point(radius * Math.cos(a * RAD), radius * Math.sin(a * RAD), height)); return Math.hypot((p.x - mid.x) * W, (p.y - mid.y) * H); };
+  const spots = [30, 90, 150, 210, 270, 330], best = spots.reduce((a, b) => (off(b) > off(a) ? b : a)), id = radius + '/' + height.toFixed(0);
+  // it stays where it is until another spot is clearly further out, or its label would hop about
+  if (!(id in kept) || off(best) > off(kept[id]) * 1.2) kept[id] = best;
+  const a = kept[id] * RAD; return Object.assign(point(radius * Math.cos(a), radius * Math.sin(a), height), { spot: kept[id] });
 }
 function part(name, x, y, z, eras) { return !eras || eras.includes(S.era) ? point(x, y, z + APART[name] * S.values.light) : null; }
 
@@ -80,6 +92,7 @@ const button = (parent, label, act) => { const b = document.createElement('butto
 const navs = CHAPTERS.map((c, i) => button('chapters', c.nav, () => open(i)));
 const shows = Object.entries(SHOWS).map(([k, s]) => [k, button('shows', s.name, () => { S.show = k; sync(); })]);
 const eras = [1978, 2011, 2026].map((e) => [e, button('eras', String(e), () => { S.era = e; sync(); })]);
+const redraw = pad($('pad'), tower.spots, () => { dirty = true; });
 $('still').onclick = () => { S.still = !S.still; sync(); };
 $('slide').oninput = () => { S.playing = false; S.values[C().id] = $('slide').value / 1000; sync(); };
 $('go').onclick = () => { S.playing = !S.playing; if (S.playing && S.values[C().id] >= 1) S.values[C().id] = 0; sync(); };
@@ -89,7 +102,7 @@ function sync() {
   const c = C(), v = S.values[c.id];
   put('title', c.title); put('text', typeof c.text === 'string' ? c.text : c.text[S.era]); put('basis', c.basis);
   navs.forEach((b, i) => (i === S.n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
-  $('shows').hidden = !c.shows; $('eras').hidden = !c.eras; $('scrub').hidden = !c.slide; $('go').hidden = !c.play;
+  $('shows').hidden = !c.shows; $('eras').hidden = !c.eras; $('pad').hidden = !c.draws; $('still').hidden = !!c.draws; if (c.draws) redraw(); $('scrub').hidden = !c.slide; $('go').hidden = !c.play;
   shows.forEach(([k, b]) => b.setAttribute('aria-pressed', k === S.show)); eras.forEach(([k, b]) => b.setAttribute('aria-pressed', k === S.era));
   put('still', `${S.still ? 'Run' : 'Pause'}${W < 480 ? '' : ' lights'}`); $('still').setAttribute('aria-label', S.still ? 'Run the lights' : 'Pause the lights'); put('go', S.playing ? 'Pause' : 'Play');
   slider(); dirty = true;
@@ -99,11 +112,13 @@ function slider() {
   const v = S.values[c.id]; put('what', c.slide[0]); put('value', c.slide[1](v));
   $('slide').value = Math.round(v * 1000); $('slide').setAttribute('aria-valuetext', c.slide[1](v));
 }
+let before = null;   // the show to go back to after drawing
 function open(n, instantly = false) {
   if (n === S.n) { hand.az = hand.el = 0; hand.zoom = 1; dirty = true; return; }
   from = instantly ? null : { ...now, target: now.target.clone() }; travel = instantly || calm.matches ? 1 : 0;
   S.n = n; hand.az = hand.el = 0; hand.zoom = 1;
   const c = C(); S.playing = !!c.play && !calm.matches;
+  if (c.draws) { before = S.show; S.show = 'own'; S.era = 2026; } else if (before) { S.show = before; before = null; }
   if (c.play && !calm.matches) S.values[c.id] = 0;
   history.replaceState(null, '', `#${c.id}`);
   sync(); measure();
@@ -156,9 +171,10 @@ addEventListener('keydown', (e) => {
   else if (e.key === '+' || e.key === '=') zoom(0.85); else if (e.key === '-') zoom(1 / 0.85);
 });
 
-// ---------- names, each on a line to its part, stacked so that none sit on one another
-const svg = document.querySelector('#marks svg'), pool = [];
-function names() {
+// ---------- names, each on a line to its part (../shared/labels.js keeps them from blinking)
+const marks = labels($('marks'));
+let alive = false;
+function names(dt) {
   const c = C(), small = W < 760 || H < 520, list = [], v = new Vector3();
   const showing = travel > 0.97 && (!c.made || S.values.built > 0.05) && !(c.id === 'light' && S.values.light < 0.55) && !(c.id === 'inside' && S.values.inside < 0.55);
   const all = c.follow ? riding() : c.marks;
@@ -166,46 +182,22 @@ function names() {
     if (small && !phone) continue;
     const p = typeof where === 'function' ? where() : v.set(...where).clone(); if (!p) continue;
     p.project(camera); if (p.z > 1) continue;
-    const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H;
-    if (x < frame.left || x > W || y < frame.top || y > H - frame.bottom) continue;
-    list.push({ name, note, x, y });
+    const key = `${c.id} ${name}`, x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H, s = marks.slack(key);
+    if (x < frame.left - s || x > W + s || y < frame.top - s || y > H - frame.bottom + s) continue;
+    list.push({ key, name, note, x, y, spot: p.spot });
   }
-  if (c.rows && W - frame.left > H - frame.bottom) {   // pieces strung out in a line: names above and below in turn
-    list.sort((a, b) => a.x - b.x);
-    const top = Math.max(frame.top + 40, Math.min(...list.map((m) => m.y)) - H * 0.21), foot = Math.min(H - frame.bottom - 44, Math.max(...list.map((m) => m.y)) + H * 0.21);
+  const wide = (m) => Math.max(m.name.length * (small ? 6.7 : 7.3), m.note.length * (small ? 6.4 : 6.7)) + 12;
+  const rows = c.rows && W - frame.left > H - frame.bottom, lay = (ms) => {
+    if (!rows) { columns(ms, { left: small && c.hug ? 0 : frame.left, right: W, foot: H - frame.bottom - 24, reach: small ? 20 : c.reach ?? 54, hug: small && c.hug, wide }); return; }
+    // pieces strung out in a line: names above and below in turn
+    const top = Math.max(frame.top + 40, Math.min(...ms.map((m) => m.y)) - H * 0.21), foot = Math.min(H - frame.bottom - 44, Math.max(...ms.map((m) => m.y)) + H * 0.21);
     for (const row of [0, 1]) {
-      const line = list.filter((_, i) => i % 2 === row); let at = -1e9;
-      for (const m of line) { m.side = 0; m.lx = Math.max(m.x, at); at = m.lx + Math.max(m.name.length, m.note.length) * 6.9 + 26; m.ly = row ? foot : top; }
-      const over = at - 26 - W + 16; if (over > 0) for (const m of line) m.lx -= over;
+      const line = ms.filter((m) => m.row === row); let at = -1e9;
+      for (const m of line) { m.side = 0; m.lx = Math.max(m.x, at); at = m.lx + wide(m) + 14; m.ly = row ? foot : top; }
+      const over = at - W - 10; if (over > 0) for (const m of line) m.lx -= over;
     }
-  } else columns(list, c, small);
-  while (pool.length < list.length) { const d = document.createElement('div'); $('marks').append(d); pool.push(d); }
-  let lines = '';
-  pool.forEach((d, i) => {
-    const m = list[i]; d.hidden = !m; if (!m) return;
-    const html = m.note ? `${m.name}<small>${m.note}</small>` : m.name; if (d.dataset.t !== html) { d.innerHTML = html; d.dataset.t = html; }
-    d.className = `mark${m.side < 0 ? ' left' : ''}`;
-    const up = m.side === 0 && m.ly < m.y;
-    d.style.transform = `translate(${m.lx + m.side * 8}px, ${m.ly - (up ? (m.note ? 36 : 20) : m.side ? 9 : -4)}px)${m.side < 0 ? ' translateX(-100%)' : ''}`;
-    lines += `<line x1="${m.x}" y1="${m.y}" x2="${m.lx}" y2="${m.ly}"/><circle cx="${m.x}" cy="${m.y}" r="2.2"/>`;
-  });
-  svg.innerHTML = lines;
-}
-function columns(list, c, small) {
-  const mid = frame.left + (W - frame.left) / 2;
-  for (const side of [-1, 1]) {
-    const col = list.filter((m) => (m.x < mid ? -1 : 1) === side).sort((a, b) => a.y - b.y), reach = small ? 20 : c.reach ?? 54;
-    if (!col.length) continue;
-    const hug = small && c.hug ? (side < 0 ? 0 : W) : null;
-    const edge = hug ?? (side < 0 ? Math.min(...col.map((m) => m.x)) - reach : Math.max(...col.map((m) => m.x)) + reach);
-    let last = -1e9, tall = 0;
-    for (const m of col) {
-      const width = Math.max(m.name.length * (small ? 6.7 : 7.3), m.note.length * (small ? 6.4 : 6.7)) + 12;
-      m.side = side; m.lx = side < 0 ? Math.max(edge, frame.left + width + 10) : Math.min(edge, W - width - 10);
-      m.ly = Math.max(m.y, last + tall); last = m.ly; tall = m.note ? 40 : 26;
-    }
-    const over = last - (H - frame.bottom - 24); if (over > 0) for (let i = col.length - 1, lim = H - frame.bottom - 24; i >= 0; i--) { col[i].ly = Math.min(col[i].ly, lim); lim = col[i].ly - (col[i - 1]?.note ? 40 : 26); }
-  }
+  };
+  alive = marks.step(dt, list, { mid: frame.left + (W - frame.left) / 2, width: W - frame.left, lay, now: calm.matches, ratio, along: rows ? 'x' : 'y', sides: !rows });
 }
 function riding() {
   const l = tower.lifts[0], y = l.car.position.y, w = l.weight.position.y;
@@ -219,19 +211,19 @@ function resize() {
   if (C()) sync();
   measure(); dirty = true;
 }
-function draw() {
+function draw(dt = 0) {
   const c = C(), v = S.values, r = ride((c.id === 'lift' ? v.lift : 0.32) * RIDE.seconds);
   tower.eraFace(S.era);
   tower.pose({ near: !!c.close, wedge: c.id === 'inside' ? v.inside * 120 * RAD * clamp(travel * 1.4) : 0, apart: c.id === 'light' ? ease(v.light) * clamp(travel * 1.6 - 0.6) : 0, era: S.era, height: r.height, open: v.lift <= 0 || v.lift >= 1 ? 1 : 0, made: c.made ? v.built : null });
   const on = c.made ? clamp((v.built - 0.93) / 0.05) : 1;
   tower.lights({ show: S.show, era: S.era, t: S.time, level: on * (c.lamps ?? 1) });
-  tower.warm.forEach((p) => { p.intensity = p.userData.full * on; });
+  tower.warm.forEach((p) => { p.intensity = p.userData.full * on * (c.draws ? 0.2 : 1); });
   tower.floods.forEach((f) => { f.intensity = tower.FLOOD * (c.follow ? 0.35 : 0.55 + 0.45 * on); });
   aim();
   tower.light(now.target, now.dist, camera, c.close); tower.sky.position.copy(camera.position); tower.sky.visible = !c.close; renderer.shadowMap.needsUpdate = true;
   tower.halo.material.uniforms.scale.value = H * ratio / (2 * Math.tan(camera.fov * RAD / 2));
   bloom.strength = c.bloom;
-  composer.render(); names();
+  composer.render(); names(dt);
 }
 function loop(ms) {
   requestAnimationFrame(loop);
@@ -239,8 +231,8 @@ function loop(ms) {
   if (travel < 1) { travel = Math.min(1, travel + dt / 1.9); dirty = true; }
   if (!S.still) { S.time += dt; dirty = true; }
   if (S.playing) { const id = C().id; S.values[id] = Math.min(1, S.values[id] + dt / C().play); if (S.values[id] >= 1) { S.playing = false; sync(); } else slider(); dirty = true; }
-  if (!dirty) return;
-  dirty = false; draw();
+  if (!dirty) { if (alive) names(dt); return; }
+  dirty = false; draw(dt);
   if (!drawn) { drawn = true; $('boot').hidden = true; }
   // a phone that cannot keep up gets fewer pixels, never fewer parts
   slow = dt > 0.034 ? slow + 1 : Math.max(0, slow - 0.5);

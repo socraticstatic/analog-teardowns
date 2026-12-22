@@ -341,6 +341,6 @@ export async function build(renderer) {
   }
   const world = (v) => v.clone().applyMatrix4(close.matrixWorld);
   scene.updateMatrixWorld(true);
-  return { scene, floods, FLOOD, sky, lights, pose, eraFace, light, halo, parts, lifts, warm, HEIGHT,
+  return { scene, floods, FLOOD, sky, lights, spots: lon.map((v, i) => [v, lat[i]]), pose, eraFace, light, halo, parts, lifts, warm, HEIGHT,
     lamp: { at: world(new Vector3()), out: out[focus].clone(), point: (x, y, z) => world(new Vector3(x, y, z)), joints: neighbours[focus].length } };
 }
