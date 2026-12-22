@@ -23,7 +23,7 @@ Sources:
 
 ## Eyedropper, 1884 (Waterman)
 
-A No. 12: 122 mm long, 9.8 mm barrel. The feed has three fissures in its channel, as in the patent.
+A No. 12: 122 mm long, 9.8 mm barrel. The feed is drawn with three fissures in its channel. The patent shows two and allows one or more.
 
 - https://patents.google.com/patent/US293545A/en
 - https://www.vintagepens.com/pendata.pdf

@@ -1,5 +1,6 @@
 // Puts the tower together from the models: the building, three lifts, the ball's frame, 259 lights and one light in pieces.
 import * as THREE from 'three';
+import { INSET, LIFT, fixture } from './fixture.js';
 import { RoomEnvironment } from '../vendor/three-0.160/environments/RoomEnvironment.js';
 import { load } from './models.js';
 import { CENTRE, FLOOR_RADIUS, HEIGHT, LEVEL, RADIUS, RING, RISE, STEPS, lattice } from './lattice.js';
@@ -23,6 +24,7 @@ const ERA_PARTS = {
 
 export async function build(renderer) {
   const [T, L] = await Promise.all([load('models/tower.bin', 0.01), load('models/lamp.bin', 0.001, false)]);
+  const F = fixture(), inside = (g, k = INSET) => g.clone().scale(k, k, 1).translate(0, 0, LIFT);
   const scene = new THREE.Scene();
   scene.background = new Color('#07070a');
   scene.fog = new THREE.Fog('#07070a', 1e5, 2e5);
@@ -61,12 +63,15 @@ export async function build(renderer) {
     color, opacity, transparent: true, depthWrite: false, roughness: 0.08, metalness: 0, envMapIntensity: env, emissive: '#ffb46a', emissiveIntensity: glowing,
     ...(clip ? { clippingPlanes: planes, clipIntersection: true } : {}),
   });
+  // Colour is kept for what a source names: concrete shafts, aluminium struts and discs, glass walls, stainless housings.
+  // Every piece that was worked out to fit stands bare, in plaster. ../sources.html#tower has the list.
+  const PLASTER = '#cfc4ae', bare = (o) => solid(PLASTER, 0.95, 0, { env: 0.3, ...o });
   const M = {
-    concrete: solid('#8d877e', 0.92, 0, { form: true }), slab: solid('#7d7870', 0.9, 0), steel: solid('#6c737b', 0.5, 0.75, { cut: '#8fa3ad' }),
-    alu: solid('#aab2ba', 0.42, 0.8, { cut: '#7fa4b2' }), frame: solid('#7f8a96', 0.46, 0.7, { lit: true, cut: '#7fa4b2' }), roof: solid('#5c6168', 0.55, 0.6, { cut: '#7fa4b2' }),
-    ground: solid('#b0a48f', 0.95, 0, { clip: false }), window: glass('#8fb7c4', 0.13, { glowing: 0.1 }), wood: solid('#8a5a3a', 0.6, 0),
-    car: solid('#c4ccd4', 0.35, 0.75, { clip: false, env: 0.6 }), inside: solid('#e8d9c0', 0.6, 0.1, { clip: false }), rope: solid('#4a4f55', 0.5, 0.8, { clip: false }),
-    weight: solid('#5b6067', 0.6, 0.7, { clip: false }), carGlass: glass('#bfe6f2', 0.16, { clip: false }),
+    ss: solid('#b9bdc0', 0.42, 0.8, { cut: '#7fa4b2' }), concrete: solid('#8d877e', 0.92, 0, { form: true }), slab: bare(), steel: bare(),
+    alu: solid('#aab2ba', 0.42, 0.8, { cut: '#7fa4b2' }), frame: solid('#7f8a96', 0.46, 0.7, { lit: true, cut: '#7fa4b2' }), roof: bare(),
+    ground: solid('#b0a48f', 0.95, 0, { clip: false }), window: glass('#8fb7c4', 0.13, { glowing: 0.1 }), wood: bare(),
+    car: bare({ clip: false }), inside: bare({ clip: false }), rope: bare({ clip: false }),
+    weight: bare({ clip: false }), carGlass: glass('#bfe6f2', 0.16, { clip: false }),
   };
   const add = (parent, geometry, material, at, shadow = true) => {
     const mesh = Array.isArray(at) ? new THREE.InstancedMesh(geometry, material, at.length) : new THREE.Mesh(geometry, material);
@@ -172,11 +177,11 @@ export async function build(renderer) {
   const node = out.map((_, i) => (i === focus ? new Matrix4().makeScale(0, 0, 0) : facing(i, Math.abs(out[i].y) > 0.98 ? new Vector3(1, 0, 0) : UP)));
   const lay = (g, z) => g.rotateX(Math.PI / 2).translate(0, 0, z);
   const hub = add(ball, lay(new THREE.CylinderGeometry(0.22, 0.22, 0.056, 28), -0.034), M.frame, node, false), hubShine = shine(hub, node.length);
-  const shell = add(ball, lay(new THREE.CylinderGeometry(0.226, 0.226, 0.128, 6), 0.064), M.alu, node, false);
+  const shell = add(ball, F.whole, M.ss, node, false), domes = add(ball, F.dome, glass('#dfe3e0', 0.16), node, false);
   const flat = (o) => new THREE.MeshBasicMaterial({ clippingPlanes: planes, clipIntersection: true, ...o });
-  const face = add(ball, new THREE.CircleGeometry(0.158, 28).translate(0, 0, 0.1295), flat({ color: '#0a0b0e' }), node, false);
-  const centre = add(ball, new THREE.CircleGeometry(1, 24).translate(0, 0, 0.131), flat({}), node, false);
-  const dots = add(ball, new THREE.CircleGeometry(0.0095, 8), flat({}), node.flatMap((m) => many(RING, (k) => m.clone().multiply(new Matrix4().makeTranslation(0.128 * Math.cos(k * TAU / RING), 0.128 * Math.sin(k * TAU / RING), 0.131)))), false);
+  const face = add(ball, new THREE.CircleGeometry(0.126, 28).translate(0, 0, 0.1675), flat({ color: '#0a0b0e' }), node, false);
+  const centre = add(ball, new THREE.CircleGeometry(1, 24).translate(0, 0, 0.169), flat({}), node, false);
+  const dots = add(ball, new THREE.CircleGeometry(0.0095, 8), flat({}), node.flatMap((m) => many(RING, (k) => m.clone().multiply(new Matrix4().makeTranslation(0.109 * Math.cos(k * TAU / RING), 0.109 * Math.sin(k * TAU / RING), 0.169)))), false);
   centre.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(node.length * 3), 3);
   dots.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(node.length * RING * 3), 3);
 
@@ -205,25 +210,24 @@ export async function build(renderer) {
   const home = facing(focus, at[neighbours[focus][0][0]].clone().sub(at[focus]));
   const close = new THREE.Group(); close.applyMatrix4(home); ball.add(close);
   const plain = (c, r, m, env = 0.55) => solid(c, r, m, { clip: false, env });
-  const N = { ss: plain('#b9bdc0', 0.34, 0.9), alu: plain('#a7b0b8', 0.42, 0.85), black: plain('#22262b', 0.55, 0.5), rubber: plain('#1c1e21', 0.9, 0), board: plain('#12382f', 0.6, 0.1), brass: plain('#c2a14f', 0.34, 0.9), china: plain('#e4ddcf', 0.5, 0) };
+  const N = { ss: plain('#b9bdc0', 0.34, 0.9), alu: plain('#a7b0b8', 0.42, 0.85), bare: plain(PLASTER, 0.95, 0, 0.3) };
   const lensGlow = () => new THREE.MeshStandardMaterial({ color: '#dfe8ec', roughness: 0.25, metalness: 0, emissive: '#fff', emissiveIntensity: 1, transparent: true, opacity: 0.86 });
   const parts = {}, piece = (name, geometry, material, list) => { const m = add(close, geometry, material, list); parts[name] = m; return m; };
-  piece('housing', L.housing, N.ss); piece('gland', L.gland, N.brass); piece('driver', L.driver, N.black); piece('carrier', L.carrier, N.alu); piece('heat_sink', L.heat_sink, N.alu);
-  piece('ring_board', L.ring_board, N.board); piece('centre_board', L.centre_board, N.board); piece('gasket', L.gasket, N.rubber); piece('clamp', L.clamp, N.ss);
-  const optic = piece('optic', L.optic, lensGlow()), bulb = piece('bulb_1978', L.bulb_1978, lensGlow());
-  piece('socket_1978', L.socket_1978, N.china); piece('cap_1978', L.cap_1978, N.brass); piece('light_2011', L.light_2011, N.alu);
-  const beam = add(parts.light_2011, new THREE.CircleGeometry(0.063, 40).translate(0, 0, 0.0735), new THREE.MeshBasicMaterial(), null, false);
-  const pixels = piece('pixels', L.pixel, new THREE.MeshStandardMaterial({ color: '#0c0d10', roughness: 0.3 }), many(RING, (k) => new Matrix4().makeTranslation(0.128 * Math.cos(k * TAU / RING), 0.128 * Math.sin(k * TAU / RING), 0.0753)));
+  piece('housing', F.body, N.ss); piece('gland', L.gland, N.bare); piece('driver', inside(L.driver), N.bare); piece('carrier', inside(L.carrier), N.bare); piece('heat_sink', inside(L.heat_sink), N.bare);
+  piece('ring_board', inside(L.ring_board), N.bare); piece('centre_board', inside(L.centre_board), N.bare); piece('gasket', F.gasket, N.bare); piece('clamp', F.flange, N.ss);
+  const optic = piece('optic', inside(L.optic), lensGlow()), bulb = piece('bulb_1978', inside(L.bulb_1978, 1), lensGlow());
+  piece('socket_1978', inside(L.socket_1978, 1), N.bare); piece('cap_1978', inside(L.cap_1978, 1), N.bare); piece('light_2011', inside(L.light_2011), N.bare);
+  const beam = add(parts.light_2011, new THREE.CircleGeometry(0.063 * INSET, 40).translate(0, 0, 0.0735 + LIFT), new THREE.MeshBasicMaterial(), null, false);
+  const pixels = piece('pixels', L.pixel, new THREE.MeshStandardMaterial({ color: '#0c0d10', roughness: 0.3 }), many(RING, (k) => new Matrix4().makeTranslation(0.109 * Math.cos(k * TAU / RING), 0.109 * Math.sin(k * TAU / RING), 0.0753 + LIFT)));
   const pixelShine = shine(pixels, RING);
   pixels.material = solid('#aab4ba', 0.3, 0, { clip: false, lit: true });
-  const corner = (k) => (k + 0.5) * TAU / 6;
-  piece('screws', L.screw, N.ss, many(6, (k) => new Matrix4().makeTranslation(0.202 * Math.cos(corner(k)), 0.202 * Math.sin(corner(k)), 0.1296)));
-  const lid = piece('glass', L.glass, new THREE.MeshPhysicalMaterial({ color: '#bfe0ea', roughness: 0.04, transparent: true, opacity: 0.2, depthWrite: false, envMapIntensity: 1.6, clearcoat: 1 }));
+  piece('screws', F.bolts, N.ss);
+  const lid = piece('glass', F.dome, new THREE.MeshPhysicalMaterial({ color: '#dfe3e0', roughness: 0.35, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.6, clearcoat: 1 }));
   lid.castShadow = false;
   add(close, L.hub, N.alu);
   const arms = neighbours[focus].map(([b]) => home.clone().invert().multiply(facing(focus, at[b].clone().sub(at[focus]))));
   add(close, L.strut_end, N.alu, arms);
-  add(close, L.bolt, N.ss, arms.flatMap((m) => [0.09, 0.135, 0.18].map((r) => m.clone().multiply(new Matrix4().makeTranslation(r, 0, -0.006)))));
+  add(close, L.bolt, N.bare, arms.flatMap((m) => [0.09, 0.135, 0.18].map((r) => m.clone().multiply(new Matrix4().makeTranslation(r, 0, -0.006)))));
   const lampLight = new THREE.PointLight('#fff', 0, 2.2, 1.8); close.add(lampLight);
 
   // ---------- ground
@@ -309,7 +313,7 @@ export async function build(renderer) {
     treads.visible = wedge > 0 || made !== null; seats.visible = chairs.visible = wedge > 0 || near;   // drawn only where they can be seen
     machines.forEach((m) => { m.visible = p > 0.7; });
     const up = made === null ? node.length : Math.round(node.length * smooth(0.72, 0.93, p));
-    [hub, shell, face, centre].forEach((m) => { m.count = up; }); dots.count = up * RING; haze.setDrawRange(0, up);
+    [hub, shell, domes, face, centre].forEach((m) => { m.count = up; }); dots.count = up * RING; haze.setDrawRange(0, up);
     let n = 0; while (n < struts.length && struts[n][1] < up) n++;
     tube.count = n; end.count = 2 * n; close.visible = up > focus && wedge < 1.1;
     lifts.forEach((l) => { const on = p > 0.7; l.car.visible = l.weight.visible = l.wheel.visible = on; l.ropes.forEach((r) => { r.visible = on; }); });
@@ -327,7 +331,7 @@ export async function build(renderer) {
   function eraFace(era) {
     const size = era === 2026 ? 0.072 : era === 2011 ? 0.1 : 0.05;
     if (size === faceSize) return;
-    faceSize = size; centre.geometry.dispose(); centre.geometry = new THREE.CircleGeometry(size, 28).translate(0, 0, 0.131);
+    faceSize = size; centre.geometry.dispose(); centre.geometry = new THREE.CircleGeometry(size, 28).translate(0, 0, 0.169);
   }
   // with a picture on the ball, the building goes dark behind it, and the lights that face away from the reader fade sooner
   const sun = [key, rim, fill].map((l) => [l, l.intensity]); let shiny = null, hushed = 0;

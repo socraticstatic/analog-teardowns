@@ -57,7 +57,14 @@ export const SOURCES = {
     },
     out: ['The clock has two finials and no winding holes. The third finial and the two holes that were here are gone.'],
   },
-  mora: { refs: {}, colors: {}, out: ['The photographs of the 1835 case and of the movement could not be opened again for this check, so nothing here is colored yet.'] },
+  mora: {
+    refs: { fb: ['Mora clock dated 1835, photographed by FBQ, CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Moraklocka.jpg'], gn: ['Mora movement, front, photographed by G N Frykman', 'https://commons.wikimedia.org/wiki/File:Mora_clock_engine_front_view.jpg'] },
+    colors: {
+      caseWood: ['seen', 'fb', 'Case', 'painted red', '#a66a5b'], caseHead: ['seen', 'fb', 'Hood', 'painted red', '#916555'], caseDoor: ['seen', 'fb', 'Door', 'painted red', '#a56655'], caseRing: ['seen', 'fb', 'Ring round the dial', 'grey paint, worn', '#b3a588'], caseInlay: ['seen', 'fb', 'Scallops', 'pale combing in the paint', '#b67365'],
+      paint: ['seen', 'fb', 'Dial', 'white', '#d8e2d4'], iron: ['seen', 'gn', 'Plates and levers', 'iron, stained', '#7f7c5b'], brass: ['seen', 'gn', 'Wheels', 'brass', '#685326'], castIron: ['seen', 'gn', 'Bells', 'metal, gone green brown', '#69673f'],
+    },
+    out: ['The case was photographed in a dim room. Its shades are all raised by one factor, until the white dial reads white.', 'The case and the movement are two different clocks, photographed apart.'],
+  },
 };
 // a piece whose metal differs from the rest of its kind
 const OTHER = { comtoise: { 'renvoi-wheel': 'iron', chaussee: 'iron', 'hour-wheel': 'iron', limacon: 'iron' }, harborough: { 'pendulum-bob': 'lead' }, bornholm: { 'name-plate': 'none', 'alarm-ring': 'none' } };
@@ -78,5 +85,5 @@ export const WORDS = {
   comtoise: ['The movement as Lucien Josien photographed it, with two weights and a pendulum of nine links and a lead pear, 1.6 m long. Its case is in none of his pictures, so none is drawn.', 'Josien says the foot of its cage stood 2.23 m above the floor, in a case he does not show.'],
   roxbury: [null, 'The height, and the width and depth at the hood’s lower moulding, are the dealer’s; every level and width between is read off his photograph against that height, good to a centimetre or two. The fret’s outline is traced from the photograph; the dial’s flowers are drawn after it, not copied petal for petal. The doors are shut, as he shows them.'],
   connecticut: ['In its case, drawn 2.15 m high: pine, stained dark. A stepped base, a plain waist with a long door, an arched hood door before a paper dial, a scrolled pediment and two turned finials.', 'After an account and photographs of an Eli Terry clock of 1800 to 1805 (Delaney Antique Clocks), which gives its height, 84.5 inches, and describes the dial. Every other size is read off in proportion. The dial’s flowers are drawn after the photograph, not copied line for line. The doors are shut.'],
-  mora: ['In its case, drawn 2.12 m high. A round hood with a glazed ring before the dial, a narrow neck, a swelling trunk, a door of the trunk’s own shape with a window for the bob.', null],
+  mora: ['In its case, drawn 2.12 m high: painted red and combed with pale scallops. A round hood with a glazed ring before the dial, a narrow neck, a swelling trunk, a door of the trunk’s own shape with a window for the bob.'],
 };

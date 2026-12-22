@@ -20,10 +20,13 @@ export async function build() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [P, ...bodies] = await Promise.all([load('models/parts.bin', 0.001), ...CARS.map((c) => loader.loadAsync(`bodies/${c}.glb`))]);
   const metal = (color, roughness, metalness, more) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: 0.9, ...more });
+  // Everything in this file was worked out to fit, not copied, so it stands bare, in plaster. The engine keeps two metals
+  // that are on record for a Volkswagen of the time: a magnesium case and cast iron cylinders. ../sources.html#spinner lists it all.
+  const PLASTER = '#cfc4ae', bare = () => metal(PLASTER, 0.95, 0, { envMapIntensity: 0.45 });
   const M = {
-    frame: metal('#d8c6b2', 0.5, 0.25), steel: metal('#79828c', 0.42, 0.85), alu: metal('#b9c1c9', 0.34, 0.85), cast: metal('#8f959a', 0.62, 0.6), mag: metal('#a39c8c', 0.66, 0.45), iron: metal('#4c4f54', 0.6, 0.7),
-    copper: metal('#c77f55', 0.36, 0.9), carbon: metal('#24272c', 0.45, 0.3), rubber: metal('#1b1c1e', 0.85, 0), shroud: metal('#2c3037', 0.4, 0.5), ss: metal('#b4b3ad', 0.28, 0.9), shell: metal('#30343b', 0.38, 0.35), pad: metal('#2c2e34', 0.7, 0.05), hide: metal('#5b4738', 0.58, 0), web: metal('#a49d90', 0.9, 0), cream: metal('#a8a08a', 0.8, 0), glow: metal('#8fe6ff', 0.4, 0, { emissive: '#5fdcff', emissiveIntensity: 1.6 }), amber: metal('#ffd08a', 0.4, 0, { emissive: '#ffab3d', emissiveIntensity: 1.1 }),
-    live: metal('#e040fb', 0.4, 0.4, { emissive: '#e040fb', emissiveIntensity: 0.12 }),
+    frame: bare(), steel: bare(), alu: bare(), cast: bare(), copper: bare(), carbon: bare(), rubber: bare(), shroud: bare(), ss: bare(), shell: bare(), pad: bare(), hide: bare(), web: bare(), cream: bare(), glow: bare(), amber: bare(), iron: bare(),
+    mag: metal('#a39c8c', 0.66, 0.45), barrel: metal('#4c4f54', 0.6, 0.7),
+    live: metal('#e040fb', 0.4, 0.4, { emissive: '#e040fb', emissiveIntensity: 0.12 }),   // magenta marks the part that moves
   };
   const mesh = (name, material, parent, { at, mirror, scale } = {}) => {
     const m = new Mesh(P[name], mirror ? twin(material) : material);
@@ -45,6 +48,11 @@ export async function build() {
         o.castShadow = o.receiveShadow = true;
         if (!seen.has(o.material)) {
           const m = o.material; seen.set(m, m); m.envMapIntensity = 1.15;
+          // The first car's blue is brought to the shade of the one hanging in Seattle, sampled from a photograph: #2e4e74 in the light.
+          if (id === '1982' && !m.transparent && (m.map || m.color.b > 0.3)) m.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= mix(vec3(1.), vec3(.8, .82, .37), smoothstep(.08, .2, diffuseColor.b - diffuseColor.g));'); };
+          // The third car's shades come from photographs that could not be opened again, and nothing records the cabin of
+          // the second: both stand bare. Glass, lamps and the redrawn screens keep theirs.
+          if (id === '2099' ? !/glass|lamp|lens|screens|keypad|tablet|line/.test(m.name) : /^k_(cockpit|interior|stick|tub)/.test(c.name) && /^(material|Palette)/.test(m.name)) { m.map = m.normalMap = m.emissiveMap = m.metalnessMap = m.roughnessMap = m.aoMap = null; m.vertexColors = false; m.color.set(PLASTER); m.emissive.set('#000'); m.roughness = 0.95; m.metalness = 0; m.envMapIntensity = 0.45; }
           m.userData = { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite, side: m.side };
           if (m.transparent) o.castShadow = false;
         }
@@ -215,7 +223,7 @@ function engine(mesh, group, M) {
   const root = new Group(), g = {}, put = (k, name, m, o) => { g[k] ??= group(root); return mesh(name, m, g[k], o); };
   put('case_l', 'e_case_l', M.mag); put('case_r', 'e_case_r', M.mag);
   g.crank = group(root); mesh('e_crank', M.steel, g.crank); g.wheel = group(root); const fly = mesh('e_flywheel', M.iron, g.wheel), pulley = put('belt', 'e_pulley', M.steel);
-  put('belt', 'e_belt', M.rubber); put('gearbox', 'e_gearbox', M.mag); put('shroud', 'e_shroud', M.shroud);
+  put('belt', 'e_belt', M.rubber); put('gearbox', 'e_gearbox', M.alu); put('shroud', 'e_shroud', M.shroud);
   const axis = group(g.fan = group(root), [0, 0.215, 0]), hold = group(axis, [0, -0.215, 0]); mesh('e_fan', M.alu, hold); put('dynamo', 'e_generator', M.iron);
   put('header_l', 'e_header_l', M.ss); put('header_r', 'e_header_r', M.ss);
   for (const [k, s] of [['l', 1], ['r', -1]]) {
@@ -225,7 +233,7 @@ function engine(mesh, group, M) {
   const sets = CYLINDERS.map((c) => {
     const arm = group(root), rod = group(arm); arm.position.x = c.x; mesh('e_rod', M.steel, rod);
     const piston = group(arm); mesh('e_piston', M.alu, piston); mesh('e_pin', M.ss, piston);
-    const barrel = group(arm); mesh('e_barrel', M.iron, barrel); if (c.side < 0) arm.rotation.y = Math.PI;
+    const barrel = group(arm); mesh('e_barrel', M.barrel, barrel); if (c.side < 0) arm.rotation.y = Math.PI;
     return { c, rod, piston, barrel };
   });
   const out = (k, x, y, z) => { g[k].position.set(x, y, z); };

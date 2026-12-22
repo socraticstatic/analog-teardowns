@@ -24,7 +24,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px;
 input[type=range]::-moz-range-thumb { width: 22px; height: 22px; background: var(--red); border: 0; border-radius: 50%; }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 #boot, #nogl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--paper); font-style: italic; font-size: 22px; z-index: 3; }
-#nogl a { color: var(--red); }
+#nogl a { color: var(--red); } #foot p a { color: var(--red); text-underline-offset: 3px; }
 #view { touch-action: pan-y; }
 #head { position: absolute; left: var(--edge); right: var(--edge); top: calc(16px + env(safe-area-inset-top)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 28px; align-items: start; pointer-events: none; }
 #head h1 { font-size: clamp(27px, 2.9vw, 42px); font-weight: 500; font-style: italic; line-height: 1.1; } #head p { max-width: 62ch; margin-top: 4px; text-wrap: pretty; }
@@ -51,7 +51,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; background: var
 <main id="foot">
   <p id="count" aria-live="polite"></p>
   <div><label for="slide"><span>The cases</span><output id="value" for="slide"></output></label><input id="slide" type="range" min="0" max="1000" step="1"></div>
-  <p>Color appears only where a source gives it; the rest is bare. Two hang without a case, because no picture shows theirs. Press a name for its sources.</p>
+  <p>Color appears only where a source gives it; the rest is bare. Two hang without a case, because no picture shows theirs. Press a name for its sources, or see <a href="../sources.html#clocks">all of them</a>.</p>
 </main>
 <div id="boot">Bringing in the clocks</div>
 <div id="nogl" role="alert" hidden><p>This page needs WebGL and JavaScript, and one of them is off or missing here.<br><a href="./">All the clocks</a></p></div>
