@@ -61,7 +61,7 @@ test('the French pendulum comes back into step every ten seconds', () => {
 test('every color on a clock is graded, cited and used, and what rests on practice alone is bare', async () => {
   const { SOURCES, rests } = await import('../grandfather-clocks/sources.js');
   for (const id of Object.keys(IDS)) {
-    const { refs, colors } = SOURCES[id], kinds = new Set(glb(id).materials.map((m) => m.name)), rebuilt = /^(amsterdam|harborough|london)$/.test(id) ? read(`${id}.js`) + read('sources.js').split('\n').filter((l) => /^const (DARK|OTHER)/.test(l)).join('') : '';
+    const { refs, colors } = SOURCES[id], kinds = new Set(glb(id).materials.map((m) => m.name)), rebuilt = id === 'mora' ? /^function petals[^]*?^}/m.exec(read('clock.js'))[0] + /mora: \{ 'bell-knob': 'pine' \}/.exec(read('sources.js'))[0] : /^(amsterdam|harborough|london)$/.test(id) ? read(`${id}.js`) + read('sources.js').split('\n').filter((l) => /^const (DARK|OTHER)/.test(l)).join('') : '';
     for (const [kind, [grade, ref, covers, material, hex]] of Object.entries(colors)) {
       assert.ok(kinds.has(kind) || rebuilt.includes(`'${kind}'`), `${id} ${kind} is in the model`); assert.match(grade, /^(seen|named)$/); assert.match(refs[ref][1], /^https:/, `${id} ${kind} has a link`); assert.ok(covers && material);
       if (grade === 'seen') assert.match(hex, /^#[0-9a-f]{6}$/, `${id} ${kind} has a sampled shade`);
@@ -130,4 +130,20 @@ test('on the Amsterdam clock only ten pieces rest on practice, on the French one
   }
   assert.deepEqual(left, { amsterdam: ['cannon-wheel', 'going-barrel', 'going-click', 'going-line', 'going-pulley', 'hour-wheel', 'lifting-piece', 'minute-wheel', 'strike-click', 'strike-pulley'], comtoise: ['renvoi-spring'] });
   for (const p of ['maintaining-bolt', 'shutters', 'pendulum-rod', 'pendulum-nut', 'alarm-weights']) assert.equal(rests('amsterdam', 'ironBright', p, 'record').grade, 'bare', p);
+});
+
+test('on the five clocks still drawn as the ink pages have them, every piece without a photograph is named by a source, needed, or gone', async () => {
+  const { KEPT, keep } = await import('../grandfather-clocks/kept.js'), { rests } = await import('../grandfather-clocks/sources.js'), needed = {};
+  assert.deepEqual(Object.keys(KEPT).sort(), ['bergisch', 'bornholm', 'connecticut', 'mora', 'roxbury']);
+  for (const [id, list] of Object.entries(KEPT)) {
+    const data = JSON.parse(read(`live/${id}.json`)), before = Object.entries(data.parts).map(([p, v]) => [p, v[2]]), said = Object.values(list).flat();
+    assert.equal(new Set(said).size, said.length, `${id} says one thing of each piece`); for (const p of said) assert.ok(data.parts[p], `${id} ${p}`);
+    for (const [p, how] of before) if (how !== 'photo') assert.ok(said.includes(p), `${id} ${p} is settled`);
+    keep(id, data); needed[id] = Object.values(data.parts).filter((v) => v[2] === 'practice').length;
+    assert.ok(!data.bodies.some(([, p]) => list.out.includes(p))); assert.equal(+/(\d+) pieces/.exec(data.text.note)[1], data.bodies.length, `${id} counts its pieces`);
+    for (const p of list.needed) for (const kind of ['brass', 'iron', 'ironBright', 'wood', 'gut']) assert.equal(rests(id, kind, p, 'practice').grade === 'seen', false, `${id} ${p} is bare`);
+  }
+  assert.deepEqual(needed, { bornholm: 21, bergisch: 17, roxbury: 5, connecticut: 7, mora: 16 });
+  for (const p of ['going-weight', 'pendulum-bob', 'strike-line']) assert.equal(rests('mora', 'iron', p, 'practice').grade, 'bare', p);
+  assert.equal(rests('roxbury', 'brass', 'pendulum-bob', 'record').grade, 'seen'); assert.equal(rests('connecticut', 'wood', 'strike-barrel', 'record').grade, 'bare');
 });

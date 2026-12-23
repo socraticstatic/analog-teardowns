@@ -8,6 +8,7 @@ import * as amsterdam from './amsterdam.js';
 import * as comtoise from './comtoise.js';
 import * as harborough from './harborough.js';
 import * as london from './london.js';
+import { keep } from './kept.js';
 import { DATES, dateTurn } from './dates.js';
 import { plain, FACES, face as picture, hand, lay } from './faces.js';
 import { BARE, SOURCES, WORDS, rests } from './sources.js';
@@ -74,7 +75,8 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), pictures = ne
 export async function read(id) {
   const [file, data] = await Promise.all([loader.loadAsync(`live/${id}.glb`), fetch(`live/${id}.json`).then((r) => { if (!r.ok) throw new Error(`live/${id}.json: ${r.status}`); return r.json(); })]);
   const [cover, basis] = WORDS[id] ?? []; if (cover) data.text.cover.text = cover; if (basis) data.text.truthCase = basis;
-  REBUILT[id]?.asPhotographed(data);
+  const screws = id === 'mora' && data.bodies.filter(([, part]) => part === 'dial-screws').map(([i]) => i);
+  REBUILT[id]?.asPhotographed(data); keep(id, data);
   const root = new THREE.Group(), nodes = []; root.scale.setScalar(SCALE); root.add(file.scene);
   file.scene.traverse((o) => { const m = /^n(\d+)$/.exec(o.name); if (m) nodes[+m[1]] = o; });
   const clip = new THREE.Plane(new Vector3(0, 0, -1), 1e4), made = new Map(), art = {};
@@ -111,7 +113,7 @@ export async function read(id) {
     for (const g of solids) { const m = new THREE.Mesh(g, material(id === 'comtoise' ? 'brassCast' : 'caseHead', use.group, use.layer, use.part)); m.scale.setScalar(1 / SCALE); m.castShadow = m.receiveShadow = true; m.userData = { ...use }; root.add(m); root.updateMatrixWorld(true); node.attach(m); }
   }
   await REBUILT[id]?.rebuild({ root, scale: SCALE, bodiesOf, kindOf, material, made });
-  if (id === 'mora') clear(bodiesOf('dial-screws'), bodiesOf('dial')[0], made.get('paint|dial'));
+  if (id === 'mora') { heal(screws.map((i) => nodes[i]), bodiesOf('dial')[0], made.get('paint|dial')); petals(file.scene, material); }
   for (const [i, part] of data.bodies) {
     const node = nodes[i], box = new Box3().setFromObject(node); let group = '', layer = ''; node.traverse((o) => { if (o.isMesh && o.userData.group) ({ group, layer } = o.userData); });
     if (box.isEmpty()) continue;
@@ -162,15 +164,24 @@ export function dated(clock, day) {
   r.matrix.makeTranslation(mid.x, mid.y, mid.z).multiply(new THREE.Matrix4().makeRotationAxis(ax, dateTurn(clock.id, day))).multiply(new THREE.Matrix4().makeTranslation(-mid.x, -mid.y, -mid.z)); r.matrixWorldNeedsUpdate = true;
   return true;
 }
-// The Mora dial's two screws are drawn from practice and landed on the VII and the V. The figures come from the
-// photograph, so the screws give way: up and in, clear of both, with the dial made good where they were.
-function clear(screws, dial, paint) {
+// The drawn Mora dial had two screws through it, on the VII and the V. No photograph shows them: the dial is made good there.
+function heal(screws, dial, paint) {
   for (const node of screws) {
-    const box = new Box3().setFromObject(node), c = box.getCenter(new Vector3()), step = new Vector3(-Math.sign(c.x) * 0.05, 0.16, 0);
-    const plug = new THREE.Mesh(new THREE.CircleGeometry(0.026, 24), paint); plug.userData = { group: 'dial', layer: 'dial', part: 'dial' }; plug.receiveShadow = true;
+    const c = new Box3().setFromObject(node).getCenter(new Vector3()), plug = new THREE.Mesh(new THREE.CircleGeometry(0.026, 24), paint); plug.userData = { group: 'dial', layer: 'dial', part: 'dial' }; plug.receiveShadow = true;
     plug.position.set(c.x, c.y, -0.039); dial.attach(plug);
-    node.position.add(step.divideScalar(SCALE)); node.updateMatrixWorld(true);
   }
+}
+// The Mora door as photographed: a black oval with four pale petals, three quarters of the way down it, where the drawn
+// page had a round window. Sizes in millimetres, read off the photograph against the door's own height.
+function petals(scene, material) {
+  const doors = [], own = { group: 'case', layer: 'case', part: 'case' }; let ring;
+  scene.traverse((o) => { if (!o.isMesh || o.userData.layer !== 'case') return; const b = new Box3().setFromObject(o); if (o.material === material('caseDoor', 'case', 'case')) doors.push(b); if (o.material === material('caseRing', 'case', 'case') && !(ring?.[1].min.y < b.min.y)) ring = [o, b]; });   // the lower ring: the upper one frames the dial
+  const door = doors[0], hole = ring[1].getCenter(new Vector3()), z = door.max.z / SCALE, oval = [0, door.max.y / SCALE - 0.745 * (door.max.y - door.min.y) / SCALE]; ring[0].visible = false;
+  const put_ = (shape, kind, x, y, deep, lift) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: deep, bevelEnabled: false, curveSegments: 40 }), material(kind, 'case', 'case')); m.position.set(x, y, z + lift); m.castShadow = m.receiveShadow = true; m.userData = own; scene.add(m); };
+  const round = (w, h) => new THREE.Shape().absellipse(0, 0, w, h, 0, TAU), leaf = (long, wide, up) => { const s = new THREE.Shape(), at_ = (a, b) => (up ? [b, a] : [a, b]); s.moveTo(...at_(4, 0)); s.quadraticCurveTo(...at_(long * 0.55, wide), ...at_(long, 0)); s.quadraticCurveTo(...at_(long * 0.55, -wide), ...at_(4, 0)); return s; };
+  put_(round(37, 37), 'caseDoor', hole.x / SCALE, hole.y / SCALE, 5, -5.2);
+  put_(round(43, 57), 'caseInk', ...oval, 0.8, 0.1);
+  for (const [long, wide, up] of [[52, 9, true], [-52, 9, true], [38, 8, false], [-38, 8, false]]) put_(leaf(long, wide, up), 'caseInlay', ...oval, 0.6, 0.9);
 }
 // takes out the triangles that lie wholly where the photographs show nothing: the middle finial of the Connecticut clock,
 // and the drilled board that stood in for the Roxbury fretwork
