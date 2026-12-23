@@ -1,0 +1,20 @@
+partdown 2
+part "Rack" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#363a42"
+  made by "forge, then file"
+  // 11 teeth, printed; outline and pitch from the photograph of the rack and the front view; the depth of the bend in its arm is worked out
+  sketch body_plan on xz(-36) { outline = polygon([[35, 184.2], [35, 182.6], [36.6, 181.9], [35, 180.7], [35.1, 180.3], [37, 179.9], [35, 178.5], [35.1, 178.1], [37, 177.7], [35, 176.3], [35.1, 175.9], [37, 175.5], [35, 174.1], [35.1, 173.7], [37, 173.3], [35, 171.9], [35.1, 171.5], [37, 171.1], [35, 169.7], [35.1, 169.3], [37, 168.9], [35, 167.5], [35.1, 167.1], [37, 166.7], [35, 165.3], [35.1, 164.9], [37, 164.5], [35, 163.1], [35.1, 162.7], [37, 162.3], [35, 160.9], [35.1, 160.5], [37, 160.1], [35, 158.7], [35.1, 158.3], [37.6, 156.4], [37.6, 154.6], [35.2, 153.6], [35.2, 147.2], [41.6, 142.8], [43.6, 143.4], [44.2, 147], [42.8, 154.6], [43.4, 157], [43.4, 178.6], [42, 181.6], [41.6, 184.2]]) }
+  body = extrude(body_plan, 3)
+  sketch a1_plan on xz(-35.8) { outline = rect(2.8, 31, center: [40.9, 199]) }
+  a1 = extrude(a1_plan, 2.6)
+  sketch a2_plan on xz(-35.8) { outline = rect(2.8, 34, center: [41.4, 128]) }
+  a2 = extrude(a2_plan, 2.6)
+  sketch a3_plan on xz(-35.6) { outline = rect(2.9, 22, center: [36.6, 194]) }
+  a3 = extrude(a3_plan, 2.2)
+  sketch arm_plan on xy(200.8) { outline = polygon([[38.05, 35.6], [31, 35.6], [28, 33.6], [17.6, 13.8], [14.6, 9.9], [7.9, 9.9], [7.9, 7.7], [16, 7.7], [19.4, 12.2], [29.6, 31.4], [31.8, 33.4], [38.05, 33.4]]) }
+  arm = extrude(arm_plan, 4.4)
+  sketch a4_plan on xz(-9.9) { outline = polygon([[8, 205.2], [10.9, 205.2], [10.9, 156.4], [6.6, 156.4], [6.8, 158], [8, 161.5]]) }
+  a4 = extrude(a4_plan, 2.2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

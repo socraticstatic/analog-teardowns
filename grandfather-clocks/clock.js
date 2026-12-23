@@ -4,8 +4,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three-0.160/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/three-0.160/libs/meshopt_decoder.module.js';
+import { asPhotographed, rebuild } from './comtoise.js';
 import { DATES, dateTurn } from './dates.js';
-import { FACES, face as picture, hand, lay } from './faces.js';
+import { plain, FACES, face as picture, hand, lay } from './faces.js';
 import { BARE, SOURCES, WORDS, rests } from './sources.js';
 import { fretwork, rooster, traced } from './traced.js';
 
@@ -24,6 +25,8 @@ export const KIND = {
   caseWood: wood('#7a5030'), caseDark: wood('#4a2f1e'), caseHead: wood('#6d472c'), caseDoor: wood('#7f5433'), caseInlay: stuff('#dfc498', 0.5), caseBlue: stuff('#4f6f8f', 0.6), caseRed: stuff('#963a2c', 0.6), caseInk: stuff('#2a2520', 0.6), caseRing: wood('#6d472c'),
   dialFace: metal('#e0b35a', 0.46), dialSilver: metal('#f4f2ec', 0.5), dateFace: metal('#f4f2ec', 0.5), glass: { color: '#eef2ee', rough: 0.05, metal: 0, clear: 0.12 },
 };
+// the Franche-Comté movement is forged and filed, not polished: its photographs show grain in the iron, the bell and the lead, and soft lights on the brass
+const FORGED = { iron: [0.56, 0.2], ironBright: [0.4, 0.09], bronze: [0.44, 0.1], lead: [0.5, 0.26], brass: [0.4, 0.06], sheet: [0.6, 0.26] };
 // what no source gives a colour to: bare plaster
 const PLASTER = { color: BARE, rough: 0.95, metal: 0, pale: 1 };
 const GRAIN = `
@@ -33,8 +36,16 @@ const GRAIN = `
 function make(spec, map, clip) {
   const m = new THREE.MeshStandardMaterial({ color: spec.color, roughness: spec.rough, metalness: spec.metal, map: map ?? null, side: THREE.DoubleSide, transparent: !!spec.clear, opacity: spec.clear ?? 1, depthWrite: !spec.clear });
   m.envMapIntensity = spec.metal ? 1 : spec.pale ? 0.36 : 0.55; if (!spec.metal && spec.color !== '#f7f3e8') m.color.multiplyScalar(spec.pale || spec.seen ? 1 : 0.8);
-  m.userData = { clear: spec.clear ?? 1 }; if (spec.seen) { m.toneMapped = false; if (!spec.metal) m.envMapIntensity = 0.3; }   // a sampled shade is shown as sampled
+  m.userData = { clear: spec.clear ?? 1 }; if (spec.seen) { m.toneMapped = false; if (spec.forged) plain(m.color); if (!spec.metal) m.envMapIntensity = 0.3; }   // a sampled shade is shown as sampled
   if (clip) { m.clippingPlanes = [clip]; m.clipShadows = true; m.shadowSide = THREE.DoubleSide; }
+  if (spec.forged) {
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt;${GRAIN}`)
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat f1 = gn(vAt * .16), f2 = gn(vAt * .55 + 7.), fw = (f1 * .6 + f2 * .4 - .5) * 2.; diffuseColor.rgb *= 1. + fw * ${spec.forged.toFixed(2)}; roughnessFactor = clamp(roughnessFactor - fw * .16, .05, 1.);`);
+    };
+    m.customProgramCacheKey = () => `forged${spec.forged}`;
+  }
   if (spec.grain || clip) {
     m.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGrain;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrain = (modelMatrix * vec4(position, 1.)).xyz;');
@@ -53,6 +64,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), pictures = ne
 export async function read(id) {
   const [file, data] = await Promise.all([loader.loadAsync(`live/${id}.glb`), fetch(`live/${id}.json`).then((r) => { if (!r.ok) throw new Error(`live/${id}.json: ${r.status}`); return r.json(); })]);
   const [cover, basis] = WORDS[id] ?? []; if (cover) data.text.cover.text = cover; if (basis) data.text.truthCase = basis;
+  if (id === 'comtoise') asPhotographed(data);
   const root = new THREE.Group(), nodes = []; root.scale.setScalar(SCALE); root.add(file.scene);
   file.scene.traverse((o) => { const m = /^n(\d+)$/.exec(o.name); if (m) nodes[+m[1]] = o; });
   const clip = new THREE.Plane(new Vector3(0, 0, -1), 1e4), made = new Map(), art = {};
@@ -65,7 +77,7 @@ export async function read(id) {
   // a piece keeps materials of its own group, so that a group can fade while the rest stays solid
   const material = (named, group, layer, part = '') => {
     const r = rests(id, named, part, data.parts[part]?.[2]), bare = r.grade === 'bare', key = `${bare ? (art[named] ? `bare ${named}` : 'bare') : r.kind}|${group}`;
-    if (!made.has(key)) { const spec = KIND[r.kind] ?? KIND.iron; made.set(key, make(bare ? PLASTER : r.hex ? { ...spec, color: drawn?.on === named ? '#ffffff' : r.hex, seen: 1 } : spec, art[named] ?? null, isCase(layer) ? clip : null)); }
+    if (!made.has(key)) { let spec = KIND[r.kind] ?? KIND.iron; const f = id === 'comtoise' && FORGED[r.kind]; if (f) spec = { ...spec, rough: f[0], forged: f[1] }; made.set(key, make(bare ? PLASTER : r.hex ? { ...spec, color: drawn?.on === named ? '#ffffff' : r.hex, seen: 1 } : spec, art[named] ?? null, isCase(layer) ? clip : null)); }
     return made.get(key);
   };
   const bodiesOf = (part) => data.bodies.filter((b) => b[1] === part).map((b) => nodes[b[0]]);
@@ -88,6 +100,7 @@ export async function read(id) {
     if (id === 'comtoise') node.traverse((o) => { if (o.isMesh) { Object.assign(use, { group: o.userData.group, layer: o.userData.layer }); o.visible = false; } });
     for (const g of solids) { const m = new THREE.Mesh(g, material(id === 'comtoise' ? 'brassCast' : 'caseHead', use.group, use.layer, use.part)); m.scale.setScalar(1 / SCALE); m.castShadow = m.receiveShadow = true; m.userData = { ...use }; root.add(m); root.updateMatrixWorld(true); node.attach(m); }
   }
+  if (id === 'comtoise') await rebuild({ root, scale: SCALE, bodiesOf, kindOf, material });
   if (id === 'mora') clear(bodiesOf('dial-screws'), bodiesOf('dial')[0], made.get('paint|dial'));
   for (const [i, part] of data.bodies) {
     const node = nodes[i], box = new Box3().setFromObject(node); let group = '', layer = ''; node.traverse((o) => { if (o.isMesh && o.userData.group) ({ group, layer } = o.userData); });

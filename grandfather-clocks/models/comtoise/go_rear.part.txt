@@ -1,0 +1,29 @@
+partdown 2
+part "Going rear pillar" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#8d939c"
+  made by "forge, then file"
+  // 19.5 x 6 mm, printed; the foot traced from his close view
+  sketch bar_plan on xz(-114) { outline = polygon([[-39.75, 241.2], [-39.75, 27], [-39.55, 22], [-39.1, 17.3], [-37.9, 12.4], [-36, 8.2], [-34.3, 5], [-32.8, 2.8], [-43.1, 2.8], [-44.1, 5], [-45.6, 7], [-47.5, 8.8], [-49.5, 9.8], [-51.5, 8.8], [-53.4, 7], [-54.9, 5], [-55.9, 2.8], [-66.2, 2.8], [-64.7, 5], [-63, 8.2], [-61.1, 12.4], [-59.9, 17.3], [-59.45, 22], [-59.25, 27], [-59.25, 241.2]]) }
+  bar = extrude(bar_plan, 6)
+  f1 = fillet(edges(bar.start, bar.sides) + edges(bar.end, bar.sides), 0.35)
+  sketch a2_plan on xz(-112.9) { outline = repeat(rect(4.2, 3.4), at: [[-60.9, 1.6], [-38.1, 1.6]]) }
+  a2 = extrude(a2_plan, 3.8)
+  sketch a3_plan on xz(-107) { outline = circle(d: 3.4, center: [-50.3, 72.4]) }
+  a3 = cut(a3_plan, depth: 8)
+  sketch a4_plan on xz(-113.1) { outline = circle(d: 5.8, center: [-50.3, 72.4]) }
+  a4 = cut(a4_plan, depth: 1.9)
+  sketch a5_plan on xz(-107) { outline = circle(d: 2.2, center: [-45.3, 115.5]) }
+  a5 = cut(a5_plan, depth: 8)
+  sketch a6_plan on xz(-113.1) { outline = circle(d: 4.6, center: [-45.3, 115.5]) }
+  a6 = cut(a6_plan, depth: 1.9)
+  sketch a7_plan on xz(-107) { outline = circle(d: 2.2, center: [-49.5, 152.3]) }
+  a7 = cut(a7_plan, depth: 8)
+  sketch a8_plan on xz(-113.1) { outline = circle(d: 4.6, center: [-49.5, 152.3]) }
+  a8 = cut(a8_plan, depth: 1.9)
+  sketch a9_plan on xz(-107) { outline = circle(d: 5, center: [-50, 202.6]) }
+  a9 = cut(a9_plan, depth: 8)
+  sketch a10_plan on xz(-113.1) { outline = circle(d: 7.4, center: [-50, 202.6]) }
+  a10 = cut(a10_plan, depth: 1.9)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

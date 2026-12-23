@@ -1,0 +1,32 @@
+partdown 2
+part "Cage" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#363a42"
+  made by "forge, then rivet"
+  // 245 x 245 x 140 mm, printed; measured on Josien's photographs against his printed sizes
+  sketch pl1_plan on xy(241.2) { outline = rect(245, 140, center: [0, 70]) }
+  pl1 = extrude(pl1_plan, 2.8)
+  pl1_edge = chamfer(edges(pl1.start, pl1.sides), 1.6)
+  sketch pl2_plan on xy(0) { outline = rect(245, 140, center: [0, 70]) }
+  pl2 = extrude(pl2_plan, 2.8)
+  pl2_edge = chamfer(edges(pl2.end, pl2.sides), 1.6)
+  sketch a3_plan on xy(2) { outline = rect(8.4, 9.2, center: [-112.2, 7.1], corner: 0.8) }
+  a3 = extrude(a3_plan, 240)
+  sketch a4_plan on xy(2) { outline = rect(8.4, 9.2, center: [-112.2, 133.4], corner: 0.8) }
+  a4 = extrude(a4_plan, 240)
+  sketch a5_plan on xy(2) { outline = rect(8.4, 9.2, center: [112.2, 7.1], corner: 0.8) }
+  a5 = extrude(a5_plan, 240)
+  sketch a6_plan on xy(2) { outline = rect(8.4, 9.2, center: [112.2, 133.4], corner: 0.8) }
+  a6 = extrude(a6_plan, 240)
+  sketch a7_plan on xy(2) { outline = rect(7, 6, center: [0, 74], corner: 0.6) }
+  a7 = extrude(a7_plan, 240)
+  sketch a8_plan on xy(246) { outline = repeat(circle(d: 6.4), at: [[49.5, 118], [-66, 29]]) }
+  a8 = cut(a8_plan, depth: 8)
+  sketch a9_plan on xy(246) { outline = repeat(circle(d: 5), at: [[-50, 67.5]]) }
+  a9 = cut(a9_plan, depth: 8)
+  sketch a10_plan on xy(4) { outline = repeat(rect(7, 40, corner: 3), at: [[-26.3, 67], [73.5, 67]]) }
+  a10 = cut(a10_plan, depth: 8)
+  sketch a11_plan on xy(4) { outline = repeat(rect(4.6, 4.2), at: [[-60.9, 29], [-60.9, 111], [-38.1, 29], [-38.1, 111], [38.1, 29], [38.1, 111], [60.9, 29], [60.9, 111]]) }
+  a11 = cut(a11_plan, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

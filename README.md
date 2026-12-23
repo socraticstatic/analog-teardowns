@@ -9,7 +9,7 @@ View them: https://socraticstatic.github.io/analog-teardowns/
 
 | Folder | What it is |
 |---|---|
-| `grandfather-clocks/` | Nine weight-driven longcase clocks, c. 1690 to 1835, drawn at one scale and taken apart in the order a clockmaker takes them down. Also a wheel-cutting engine, a vise and a file, and three plates that set the nine going trains, escapements and striking works side by side. |
+| `grandfather-clocks/` | Nine weight-driven longcase clocks, c. 1690 to 1835, drawn at one scale and taken apart in the order a clockmaker takes them down. Also a wheel-cutting engine, a vise and a file, and three plates that set the nine going trains, escapements and striking works side by side. The French movement is rebuilt from its restorer’s sizes and photographs (`grandfather-clocks/models/`) |
 | `fountain-pen/` | Thirteen pens at one scale, from the reed to the Pilot Capless: turn each, take it apart, cut it open, work the filler. The ten reservoir pens are solid models with working mechanisms (`fountain-pen/models/`). Editor's note 09 of Pen Paper & Ink, standing alone. |
 | `reunion-tower/` | The lights on the ball of Reunion Tower, Dallas: a film and a model to cut open, ride and take apart, built from parts (`reunion-tower/models/`). Not affiliated with Reunion Tower. |
 | `spinner/` | The police spinners of Blade Runner (2019, 2049, 2099): a film, three cars to take apart down to the running gear (parts in `spinner/models/`), and a canyon to fly them in. Credits for the models, the references and the music are on the page. A fan study, not affiliated with the films' owners. |

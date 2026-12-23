@@ -1,0 +1,9 @@
+partdown 2
+part "Eye of a weight" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#363a42"
+  made by "forge"
+  // drawn after his photograph
+  t1 = tube(along: [[0, 0, -14], [0, 0, 1], [6.894, 0, 6.572], [8.651, 0, 15.756], [2.781, 0, 22.511], [-5.541, 0, 20.88], [-8.978, 0, 12.302], [-4.5, 0, 4.34]], d: 4.6, bend: 3.4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Half-hour hammer arbor" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#8d939c"
+  made by "forge, then file"
+  // measured on Josien's photographs against his printed sizes
+  sketch body_plan on xz { half = polygon([[0, 62.4], [1.7, 62.8], [2.6, 64], [2.8, 65.3], [2.5, 66.8], [2.1, 68], [2.1, 279.6], [1.6, 279.6], [1.6, 284.4], [0, 284.4]]) }
+  body = revolve(body_plan, axis: y)
+  t1 = tube(along: [[0, 0, 86], [4.4, -13, 86]], d: 1.8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

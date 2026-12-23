@@ -1,0 +1,10 @@
+partdown 2
+part "Cannon arbor" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#8d939c"
+  made by "forge, then turn"
+  // worked out: only its front end is in the photographs
+  sketch body_plan on xy { half = polygon([[0, 26], [1.5, 26], [1.5, -22], [1.3, -26], [0, -26]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -38,9 +38,9 @@ export const SOURCES = {
     refs: { atr: ['L. Josien, Comtoise “Révolution”, Arts et Traditions Rurales, dossier 5, pp. 76–82', ATR] },
     colors: {
       enamel: ['seen', 'atr', 'Dial', 'white, 244 mm across', '#e4e4ea'], ink: ['seen', 'atr', 'Figures', 'black', '#17171c'], sheet: ['seen', 'atr', 'Front sheet, fly', 'black iron', '#25272c'], brassCast: ['seen', 'atr', 'Rooster and scrolls', 'cast brass', '#a87436'], brass: ['seen', 'atr', 'Hands, corner discs, wheels', 'brass', '#b79a63'],
-      bronze: ['seen', 'atr', 'Bell', 'bronze, gone dark', '#48514f'], iron: ['seen', 'atr', 'Cage, motion wheels, rack', 'iron', '#363a42'], ironBright: ['seen', 'atr', 'Pillars and levers', 'iron, filed bright', '#8d939c'], wood: ['named', 'atr', 'Drums', 'wood'], lead: ['named', 'atr', 'Weights, pendulum pear', 'hammered lead'],
+      bronze: ['seen', 'atr', 'Bell', 'bronze, gone dark', '#48514f'], iron: ['seen', 'atr', 'Cage, bracket, two motion wheels, rack', 'iron', '#363a42'], ironBright: ['seen', 'atr', 'Pillars, levers, arbors, snail', 'iron, filed bright', '#8d939c'], wood: ['seen', 'atr', 'Drums', 'wood, red brown', '#632b31'], lead: ['seen', 'atr', 'Weights, pendulum pear', 'hammered lead', '#4a5f6b'],
     },
-    leave: true, out: ['No picture shows this clock’s case. The one that stood here came from another clock, so it is gone.', 'The hour hand is the restorer’s own, filed to match the minute hand.'],
+    leave: true, out: ['No picture shows this clock’s case. The one that stood here came from another clock, so it is gone.', 'The hour hand is the restorer’s own, filed to match the minute hand.', 'His cords are polyamide. The ones drawn are the 3 mm hemp he took off, and stand bare.', 'Four things are worked out, since no photograph shows them: the depth of the bends in the rack’s arm and its guide, the arbor inside the hour pipe, how the fly’s vanes meet, and the friction spring he names behind the reversing wheel.', 'A rear sheet, two side doors and some small pins, springs and washers stood here after his other clocks. This one does not show them, so they are gone.'],
   },
   bergisch: { refs: {}, colors: {}, out: ['Its date, 1790–1800, could not be checked again either.', 'Drawn from Ian Fowler’s photographs of two clocks. They could not be opened again for this check, so nothing here is colored yet.'] },
   roxbury: {
@@ -74,11 +74,12 @@ export const SOURCES = {
   },
 };
 // a piece whose metal differs from the rest of its kind
-const OTHER = { comtoise: { 'renvoi-wheel': 'iron', chaussee: 'iron', 'hour-wheel': 'iron', limacon: 'iron' }, harborough: { 'pendulum-bob': 'lead' }, bornholm: { 'name-plate': 'none', 'alarm-ring': 'none' } };
+const BRIGHT = { iron: 'ironBright' };
+const OTHER = { comtoise: { 'time-wheel': BRIGHT, 'contrate-wheel': BRIGHT, 'crown-wheel': BRIGHT, 'strike-wheel': BRIGHT, 'locking-wheel': BRIGHT, 'fly-arbor': BRIGHT, 'small-detent': BRIGHT, 'large-detent': BRIGHT, 'jointed-arm': BRIGHT, 'half-lever': BRIGHT, 'rack-guide': BRIGHT, 'half-hammer-spring': BRIGHT, 'hour-hammer-spring': BRIGHT, tirant: BRIGHT, potence: BRIGHT }, harborough: { 'pendulum-bob': 'lead' }, bornholm: { 'name-plate': 'none', 'alarm-ring': 'none' } };
 
 // kind: the material's name in the model; how: how the piece came to be drawn (photo, text, drawing or practice)
 export function rests(id, kind, part, how) {
-  const k = OTHER[id]?.[part] && kind !== 'ink' ? OTHER[id][part] : kind, row = SOURCES[id].colors[k];
+  const other = OTHER[id]?.[part], k = other && kind !== 'ink' ? (other[kind] ?? (typeof other === 'string' ? other : kind)) : kind, row = SOURCES[id].colors[k];
   if (kind === 'glass') return { kind, grade: 'glass' };
   if (kind === 'ink') return { kind, grade: row?.[0] ?? 'figures', hex: row?.[4] };   // figures and hands stay dark, so that the time can be read
   if (/^(hour-|minute-|seconds-)?hand$/.test(part) && row?.[0] !== 'seen') return { kind: 'ink', grade: 'figures' };
@@ -87,9 +88,9 @@ export function rests(id, kind, part, how) {
 
 // what the page says of a clock where the drawn page's own words no longer hold: the cover, and what the case rests on
 export const WORDS = {
-  harborough: ['As the museum has it: the movement and the dial, with no case. One weight hangs in a loop of chain; behind it, a seconds pendulum.', 'The museum holds the movement and dial only. The driving weight is lost, so the one here is drawn from practice, and left bare.'],
+  harborough: ['As the museum has it: the movement and the dial, with no case. One weight hangs in a loop of chain; behind it, a seconds pendulum.', 'The museum holds the movement and dial only. The driving weight is lost, so the one here is drawn from practice, and left bare.', 'With the dial off: the brass plates and the wheels between them.'],
   bornholm: ['In its case, 1.94 m high. The feet are missing. The door is shut, as the museum shows it; the pendulum’s bob swings behind its window.', null],
-  comtoise: ['The movement as Lucien Josien photographed it, with two weights and a pendulum of nine links and a lead pear, 1.6 m long. Its case is in none of his pictures, so none is drawn.', 'Josien says the foot of its cage stood 2.23 m above the floor, in a case he does not show.'],
+  comtoise: ['The movement as Lucien Josien photographed it, with two weights and a pendulum of nine links and a lead pear, 1.6 m long. Its case is in none of his pictures, so none is drawn.', 'Josien says the foot of its cage stood 2.23 m above the floor, in a case he does not show.', 'With the dial off. The going train is on the left, the striking train on the right. The snail and the toothed rack above it count the hours; a second hammer strikes the half hours. The sizes come from Josien’s own figures and his photographs of its four sides.'],
   roxbury: [null, 'The height, and the width and depth at the hood’s lower moulding, are the dealer’s; every level and width between is read off his photograph against that height, good to a centimetre or two. The fret’s outline is traced from the photograph; the dial’s flowers are drawn after it, not copied petal for petal. The doors are shut, as he shows them.'],
   connecticut: ['In its case, drawn 2.15 m high: pine, stained dark. A stepped base, a plain waist with a long door, an arched hood door before a paper dial, a scrolled pediment and two turned finials.', 'After an account and photographs of an Eli Terry clock of 1800 to 1805 (Delaney Antique Clocks), which gives its height, 84.5 inches, and describes the dial. Every other size is read off in proportion. The dial’s flowers are drawn after the photograph, not copied line for line. The doors are shut.'],
   mora: ['In its case, drawn 2.12 m high: painted red and combed with pale scallops. A round hood with a glazed ring before the dial, a narrow neck, a swelling trunk, a door of the trunk’s own shape with a window for the bob.'],

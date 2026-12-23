@@ -1,0 +1,20 @@
+partdown 2
+part "Going weight" {
+  material "Lead" (density: 11300 kg/m3)
+  color "#4a5f6b"
+  made by "cast, then hammer"
+  // lead, 215 mm high with its eye, printed; outline traced from his photograph
+  sketch g0 on xy(0) { outline = ellipse(26.5, 24.91, center: [-0.25, 0]) }
+  sketch g1 on xy(-19) { outline = ellipse(34.3, 32.242, center: [-0.35, 0]) }
+  sketch g2 on xy(-38) { outline = ellipse(36.4, 34.216, center: [-0.8, 0]) }
+  sketch g3 on xy(-57) { outline = ellipse(38, 35.72, center: [-1, 0]) }
+  sketch g4 on xy(-76) { outline = ellipse(39.2, 36.848, center: [-1, 0]) }
+  sketch g5 on xy(-95) { outline = ellipse(40, 37.6, center: [-1, 0]) }
+  sketch g6 on xy(-114) { outline = ellipse(40.6, 38.164, center: [-1.1, 0]) }
+  sketch g7 on xy(-133) { outline = ellipse(40.5, 38.07, center: [-1.35, 0]) }
+  sketch g8 on xy(-152) { outline = ellipse(40.2, 37.788, center: [-1.7, 0]) }
+  sketch g9 on xy(-171) { outline = ellipse(39, 36.66, center: [-1.5, 0]) }
+  sketch g10 on xy(-190) { outline = ellipse(31.5, 29.61, center: [-1.25, 0]) }
+  body = loft([g0, g1, g2, g3, g4, g5, g6, g7, g8, g9, g10])
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

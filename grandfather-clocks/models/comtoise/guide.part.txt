@@ -1,0 +1,16 @@
+partdown 2
+part "Guide of the rack" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#8d939c"
+  made by "forge, then file"
+  // traced from the front view; the depth of its bend is worked out
+  sketch bar_plan on xz(-26) { outline = polygon([[3.4, 155.2], [2.4, 157.4], [3.4, 159], [36.4, 186.8], [37.2, 188.6], [47.4, 196.4], [51.4, 191.4], [42.4, 184.6], [40.4, 182], [36, 179.4]]) }
+  bar = extrude(bar_plan, 21)
+  sketch a1_plan on xz(-4) { outline = circle(d: 2.7, center: [39, 185.4]) }
+  a1 = cut(a1_plan, depth: 23)
+  sketch a2_plan on xy(210) { outline = polygon([[-2, 40], [32, 40], [32, 26], [20.4, 6.8], [-2, 6.8]]) }
+  a2 = cut(a2_plan, depth: 70)
+  sketch a3_plan on xy(210) { outline = polygon([[-2, 0], [60, 0], [60, 24.2], [33.2, 24.2], [21.6, 5], [-2, 5]]) }
+  a3 = cut(a3_plan, depth: 70)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
