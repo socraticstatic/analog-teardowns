@@ -147,3 +147,20 @@ test('on the five clocks still drawn as the ink pages have them, every piece wit
   for (const p of ['going-weight', 'pendulum-bob', 'strike-line']) assert.equal(rests('mora', 'iron', p, 'practice').grade, 'bare', p);
   assert.equal(rests('roxbury', 'brass', 'pendulum-bob', 'record').grade, 'seen'); assert.equal(rests('connecticut', 'wood', 'strike-barrel', 'record').grade, 'bare');
 });
+
+test('the pen-and-ink clocks draw what the 3D clocks keep, and no more', async () => {
+  const { KEPT } = await import('../grandfather-clocks/kept.js'), window = {}; new Function('window', 'document', 'location', read('ink.js'))(window, { currentScript: { src: 'https://example.org/ink.js' } }, { href: 'https://example.org/' });
+  const same = (a, b, what) => assert.deepEqual([...new Set(a)].sort(), [...new Set(b)].sort(), what);
+  const list = (id, name) => { const found = new RegExp(`export const ${name} = \\[([^]*?)\\];`).exec(read(`${id}.js`)); return found ? [...found[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : []; };
+  for (const [id, drawn] of Object.entries(IDS)) {
+    const ink = window.INK[id], parts = JSON.parse(read(`live/${id}.json`)).parts, page = read(`${drawn}-teardown.html`);
+    if (KEPT[id]) { same(ink.out, KEPT[id].out, `${id}: left out`); same(ink.worked, [...KEPT[id].record, ...KEPT[id].needed].filter((part) => parts[part][2] !== 'practice' || ink.worked.includes(part)), `${id}: worked out`); }
+    else { same(ink.out, list(id, 'LEFT_OUT'), `${id}: left out`); for (const part of list(id, 'RECORDED')) assert.ok(ink.worked.includes(part), `${id} ${part} is marked`); }
+    for (const part of [...ink.out, ...ink.worked, ...ink.shown]) assert.ok(parts[part], `${id} ${part} is a piece`);
+    for (const part of ink.out) assert.ok(!ink.worked.includes(part) && !ink.shown.includes(part), part);
+    assert.ok(page.includes('<script src="ink.js"></script>') && page.includes(`INK.strip("${id}"`) && page.includes(`INK.page("${id}"`), `${drawn} is held to the list`);
+    for (const f of ['index', 'going', 'escapements', 'striking']) assert.ok(read(`${f}.html`).includes(`INK.strip("${id}"`), `${f} ${id}`);
+  }
+  assert.deepEqual(Object.keys(IDS).filter((id) => window.INK[id].bare).sort(), ['comtoise', 'harborough']);   // no source shows a case for these two
+  same(Object.keys(JSON.parse(read('models/ink.json'))), ['harborough', 'comtoise', 'amsterdam', 'london'], 'drawn from the photographed solids');
+});

@@ -61,3 +61,7 @@ Source: https://www.britishmuseum.org/collection/object/H_1959-0202-1, its recor
 # Bornholm, Bergisches Land, Roxbury, Connecticut and Mora
 
 These five still use the ink pages' own solids. `../kept.js` goes through every kind of piece: in a photograph, named by a source, needed for the clock to run, or left out. `../sources.js` holds the links and the sampled shades.
+
+# The pen-and-ink drawings
+
+`../ink.js` holds what each of the nine drawings may show, and a test keeps it equal to the lists of the running clocks. Market Harborough, Franche-Comté, Amsterdam and London are drawn from the solids above: `ink.json` says which solid stands for which piece and where it lies, and the four `*-ink.bin` files hold the few that the running clocks carry in another form (the chain, the castings in the corners of the dials, the fronton, the London hands). The other five keep the shapes they had, without the pieces that no source shows.
