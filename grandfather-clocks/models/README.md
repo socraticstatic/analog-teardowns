@@ -22,9 +22,9 @@ Source: https://www.metmuseum.org/art/collection/search/199759 and its four publ
 
 **Measured on the photographs against those sizes.** Every molding, the twist of the columns, the dial and its rings, the hands, the plates and pillars, the bells, the hammers and their straps, the count wheel and its cuts, the great wheels (96 teeth), the back cock, the crutch, the alarm and its seventeen teeth.
 
-**Worked out.** How deep the carving is cut, the wheels between the plates that show only in part, the foot of the bell stand, the inside of the half-hour bell, the winding squares, the depth of the alarm's lever.
+**Worked out.** How deep the carving is cut, the wheels between the plates that show only in part, the bolt and shutters, the weights and the pendulum, which the record only names, the foot of the bell stand, the inside of the half-hour bell, the winding squares, the depth of the alarm's lever.
 
-**Left bare.** The going barrel, weights, pulleys, bob, and the back and inside of the case: no photograph shows them. **Left out.** Pins, washers and springs that no photograph shows.
+**Left bare.** The bolt and shutters, weights, pendulum, going barrel and its line, both clicks, pulleys, lifting piece, the three wheels behind the hands, and the back and inside of the case: no photograph shows them. **Left out.** Pins, washers, springs, screws and a lever that no photograph shows.
 
 # The Market Harborough clock
 

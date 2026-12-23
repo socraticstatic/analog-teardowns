@@ -120,3 +120,14 @@ test('on the two British clocks a piece is in a photograph or in the record, or 
   }
   assert.deepEqual(left, { london: ['back-cock', 'going-barrel', 'going-click', 'going-pulley', 'strike-click', 'strike-pulley', 'suspension-spring'], harborough: [] });
 });
+test('on the Amsterdam clock only ten pieces rest on practice, on the French one a single spring, and what is only named stays bare', async () => {
+  const { rests } = await import('../grandfather-clocks/sources.js'), list = (t) => [...t.matchAll(/'([\w-]+)'/g)].map((m) => m[1]), left = {};
+  for (const id of ['amsterdam', 'comtoise']) {
+    const js = read(`${id}.js`), parts = JSON.parse(read(`live/${id}.json`)).parts, named = (n) => list(js.match(new RegExp(`${n} = (\\[[^\\]]*\\])`))?.[1] ?? ''), out = named('LEFT_OUT');
+    for (const [, names] of js.matchAll(/for \(const part of (\[[^\]]*\]|SHOWN)\) data\.parts\[part\]\[2\] = 'photo'/g)) for (const p of names === 'SHOWN' ? named('SHOWN') : list(names)) parts[p][2] = 'photo';
+    for (const p of named('RECORDED')) { assert.ok(parts[p] && !out.includes(p), p); parts[p][2] = 'record'; } for (const p of out) assert.ok(parts[p], p);
+    left[id] = Object.keys(parts).filter((p) => !out.includes(p) && parts[p][2] === 'practice').sort();
+  }
+  assert.deepEqual(left, { amsterdam: ['cannon-wheel', 'going-barrel', 'going-click', 'going-line', 'going-pulley', 'hour-wheel', 'lifting-piece', 'minute-wheel', 'strike-click', 'strike-pulley'], comtoise: ['renvoi-spring'] });
+  for (const p of ['maintaining-bolt', 'shutters', 'pendulum-rod', 'pendulum-nut', 'alarm-weights']) assert.equal(rests('amsterdam', 'ironBright', p, 'record').grade, 'bare', p);
+});
