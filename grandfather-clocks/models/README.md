@@ -57,3 +57,7 @@ Source: https://www.britishmuseum.org/collection/object/H_1959-0202-1, its recor
 **Worked out.** How deep the case is, its inside and back; how far the castings stand forward; how thick the eagles are; the inside of the bell and the bend of its stand; the shape of the twelve kinds of piece that only the record names (the going wheels, three striking wheels, the pallets, the weights, the pendulum); and seven more, without which it could not go, that neither shows: the going barrel, its click and the strike's, the two pulleys, the back cock and the pendulum's spring. The Encyclopædia Britannica of 1911, article Clock, names each of the seven in an eight-day clock.
 
 **Left out.** Pins, washers, springs and screws the drawn page took from practice, the collets on the barrels, the nut under the bob, and the heads of the two smaller eagles, which the photograph does not show clearly.
+
+# Bornholm, Bergisches Land, Roxbury, Connecticut and Mora
+
+These five still use the ink pages' own solids. `../kept.js` goes through every kind of piece: in a photograph, named by a source, needed for the clock to run, or left out. `../sources.js` holds the links and the sampled shades.
