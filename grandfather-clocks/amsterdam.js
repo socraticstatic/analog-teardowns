@@ -33,13 +33,16 @@ const ABOUT = { 'count-wheel': [-44, 1765], 'count-detent': [-65, 1843.5], 'goin
 // kept beside the new solids: the anchor, which the photographs show only through its opening in the plate
 const KEEP = { pallets: 1 };
 // small pieces the drawn page took from practice: no photograph and no sentence shows them on this clock
-export const LEFT_OUT = ['going-click-spring', 'strike-click-spring', 'going-wheel-pin', 'going-wheel-washer', 'chapter-ring-pins', 'seconds-ring-pins', 'spandrel-screws', 'calendar-springs', 'cannon-spring', 'shutter-spring', 'pump-spring', 'calendar-wheel', 'bell-stand-screw', 'date-disc', 'day-disc', 'count-wheel-pin', 'hand-pin'];
+export const LEFT_OUT = ['going-click-spring', 'strike-click-spring', 'going-wheel-pin', 'going-wheel-washer', 'chapter-ring-pins', 'seconds-ring-pins', 'spandrel-screws', 'calendar-springs', 'cannon-spring', 'shutter-spring', 'pump-spring', 'calendar-wheel', 'bell-stand-screw', 'date-disc', 'day-disc', 'count-wheel-pin', 'hand-pin', 'strike-click-screw', 'lifting-piece-pin', 'minute-wheel-pin', 'pump-lever', 'pump-lever-screw'];
+// what the museum's record names or a photograph shows only in part: the shape is worked out
+export const RECORDED = ['centre-wheel', 'third-wheel', 'escape-wheel', 'pin-wheel', 'hoop-wheel', 'warning-wheel', 'fly', 'hammer-triggers', 'maintaining-bolt', 'shutters', 'alarm-weights', 'going-weight', 'strike-weight', 'pendulum-rod', 'pendulum-bob', 'pendulum-nut'];
 // the date and day discs lie behind openings that the photograph shows shut on Wednesday the 25th; the count wheel's pin and the hands' pin are part of the new pieces
 
 export function asPhotographed(data) {
   const gone = data.bodies.filter(([, part]) => LEFT_OUT.includes(part)); data.hidden = [...data.hidden, ...gone.map(([i]) => i)]; data.bodies = data.bodies.filter((b) => !gone.includes(b));
   for (const part of LEFT_OUT) delete data.parts[part];
-  for (const part of ['alarm-detent', 'hammer-springs']) data.parts[part][2] = 'photo';   // the photographs show these two
+  for (const part of ['alarm-detent', 'hammer-springs', 'going-click-screw', 'alarm-line']) data.parts[part][2] = 'photo';   // the photographs show these
+  for (const part of RECORDED) data.parts[part][2] = 'record';
   data.text.note = data.text.note.replace(/\d+ pieces/, (n) => `${parseInt(n, 10) - gone.length} pieces`);
 }
 
