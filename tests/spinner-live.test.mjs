@@ -38,8 +38,8 @@ test('the flat four: published displacement, rods that keep their length, and pi
 });
 
 test('every file the page asks for is in the repository', () => {
-  for (const f of ['live.js', 'cars.js', 'stage.js', 'models.js']) for (const [, src] of read(f).matchAll(/from '(\.[^']+)'/g)) assert.ok(existsSync(at(src)), `${f}: ${src}`);
-  for (const f of ['models/parts.bin', 'bodies/1982.glb', 'bodies/k.glb', 'bodies/2099.glb', 'fly.html']) assert.ok(existsSync(at(f)), f);
+  for (const f of ['live.js', 'cars.js', 'stage.js', 'models.js', 'cabin99.js']) for (const [, src] of read(f).matchAll(/from '(\.[^']+)'/g)) assert.ok(existsSync(at(src)), `${f}: ${src}`);
+  for (const f of ['models/parts.bin', 'models/cabin99.bin', 'unpack.js', 'bodies/1982.glb', 'bodies/k.glb', 'bodies/2099.glb', 'fly.html']) assert.ok(existsSync(at(f)), f);
 });
 
 test('every part the cars use is in the file, and every one has its source', () => {
@@ -47,6 +47,17 @@ test('every part the cars use is in the file, and every one has its source', () 
   const source = readdirSync(at('models/parts')).filter((f) => f.endsWith('.part.txt')).map((f) => f.slice(0, -9));
   assert.deepEqual(Object.keys(head).sort(), source.sort());
   for (const [, part] of cars.matchAll(/mesh\('([a-z]\w+)'/g)) assert.ok(head[part], part);
+});
+
+test('the 2099 cabin is one cabin on both pages, every part has its source, and guesses are called guesses', () => {
+  const file = readFileSync(at('models/cabin99.bin')), head = JSON.parse(file.subarray(4, 4 + file.readUInt32LE(0)).toString());
+  const source = readdirSync(at('models/cabin99')).filter((f) => f.endsWith('.part.txt')).map((f) => f.slice(0, -9));
+  assert.deepEqual(Object.keys(head).sort(), source.sort());
+  const cabin = read('cabin99.js'); for (const n of source) assert.ok(cabin.includes(n) || cabin.includes(n.replace(/_[a-z0-9]+$/, '')), `${n} is never placed`);
+  const fly = read('fly.html');
+  for (const js of [cars, fly]) { assert.match(js, /cabin99\.js/); assert.match(js, /models\/cabin99\.bin/); }
+  assert.match(page, /No photograph we found shows the dash/); assert.match(page, /\['Dash', 'worked out'/);
+  assert.match(readFileSync(new URL('../sources.html', import.meta.url), 'utf8'), /No photograph we found shows the 2099 car’s dash/);
 });
 
 test('the bodies are cut into the pieces the page moves', () => {

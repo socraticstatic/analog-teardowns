@@ -1,0 +1,19 @@
+partdown 2
+part "Door pad" {
+  material "Leather over foam" (density: 90 kg/m3)
+  color "#4c2d0e"
+  made by sew
+  // worked out: no photograph shows this piece up close
+  sketch pad_plan on xz(-752) { outline = polygon([[-640, 560], [440, 560], [440, 722], [-668, 722], [-690, 692]], corner: 22) }
+  pad = extrude(pad_plan, 16)
+  f1 = fillet(edges(pad.end, pad.sides), 9)
+  t2 = tube(along: [[-460, 734, 574], [-460, 734, 708]], d: 5)
+  t3 = tube(along: [[-280, 734, 574], [-280, 734, 708]], d: 5)
+  t4 = tube(along: [[-100, 734, 574], [-100, 734, 708]], d: 5)
+  t5 = tube(along: [[80, 734, 574], [80, 734, 708]], d: 5)
+  t6 = tube(along: [[260, 734, 574], [260, 734, 708]], d: 5)
+  sketch rest_plan on xz(-752) { outline = slot(from: [-250, 588], to: [330, 588], width: 52) }
+  rest = extrude(rest_plan, 58)
+  f7 = fillet(edges(rest.end, rest.sides), 18)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

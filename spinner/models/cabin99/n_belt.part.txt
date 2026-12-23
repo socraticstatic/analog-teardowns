@@ -1,0 +1,20 @@
+partdown 2
+part "Harness" {
+  material "Polyester" (density: 1380 kg/m3)
+  color "#4a463c"
+  made by sew
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xz(69) { outline = stroke([[-640.033, 968.256], [-530.574, 1010.668], [-494.378, 959.974], [-420.048, 841.231], [-330.048, 685.346], [-281.584, 609.404], [-243.326, 569.138], [-150, 540]], width: 2.6) }
+  a1 = extrude(a1_plan, 46)
+  sketch a2_plan on xz(-115) { outline = stroke([[-640.033, 968.256], [-530.574, 1010.668], [-494.378, 959.974], [-420.048, 841.231], [-330.048, 685.346], [-281.584, 609.404], [-243.326, 569.138], [-150, 540]], width: 2.6) }
+  a2 = extrude(a2_plan, 46)
+  sketch a3_plan on xy(541) { outline = rect(44, 470, center: [-150, 0]) }
+  a3 = extrude(a3_plan, 3)
+  sketch a4_plan on xy(538) { outline = rect(152, 40, center: [-74, 0]) }
+  a4 = extrude(a4_plan, 3)
+  sketch a5_plan on xz(61) { outline = polygon([[-447.646, 883.032], [-495.244, 959.474], [-483.986, 965.974], [-435.522, 890.032], [-348.79, 743.808], [-359.182, 737.808]], corner: 5) }
+  a5 = extrude(a5_plan, 62)
+  sketch a6_plan on xz(-123) { outline = polygon([[-447.646, 883.032], [-495.244, 959.474], [-483.986, 965.974], [-435.522, 890.032], [-348.79, 743.808], [-359.182, 737.808]], corner: 5) }
+  a6 = extrude(a6_plan, 62)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

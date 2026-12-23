@@ -1,0 +1,10 @@
+partdown 2
+part "Cable, tan" {
+  material "Rubber" (density: 1200 kg/m3)
+  color "#8a6a45"
+  made by mold
+  // worked out: no photograph shows this piece up close
+  t1 = tube(along: [[676, -690, 566], [681.179, -460, 531.359], [670.771, -230, 531.359], [676.101, 0, 566], [681.128, 230, 531.359], [670.722, 460, 531.359], [676.202, 690, 566]], d: 9, bend: 40)
+  t2 = tube(along: [[676, -60, 540], [690, -80, 470], [720, -136, 420]], d: 9, bend: 30)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,16 @@
+partdown 2
+part "Toe board" {
+  material "6061-T6"
+  color "#a08a6c"
+  made by bend then drill
+  // seen in one production still; sizes worked out
+  sketch a1_plan on xz(-660) { outline = polygon([[640, 339], [690, 345], [880, 520], [886, 512], [694, 335], [640, 331]]) }
+  a1 = extrude(a1_plan, 520)
+  sketch a2_plan on xz(-650) { outline = repeat(rect(10, 12, corner: 3, turn: 42 deg), at: [[710, 364], [748, 399], [786, 434], [824, 469], [862, 504]]) }
+  a2 = extrude(a2_plan, 500)
+  sketch a3_plan on xz(140) { outline = polygon([[640, 339], [690, 345], [880, 520], [886, 512], [694, 335], [640, 331]]) }
+  a3 = extrude(a3_plan, 520)
+  sketch a4_plan on xz(150) { outline = repeat(rect(10, 12, corner: 3, turn: 42 deg), at: [[710, 364], [748, 399], [786, 434], [824, 469], [862, 504]]) }
+  a4 = extrude(a4_plan, 500)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

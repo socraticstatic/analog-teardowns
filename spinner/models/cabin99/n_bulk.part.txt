@@ -1,0 +1,14 @@
+partdown 2
+part "Bulkhead" {
+  material "6061-T6"
+  color "#4a4e47"
+  made by bend then machine
+  // worked out: no photograph shows this piece up close
+  sketch wall_plan on yz(-836) { outline = polygon([[-524, 1232], [-599, 1150], [-679, 1050], [-764, 950], [-844, 850], [-894, 720], [-894, 350], [894, 350], [894, 720], [844, 850], [764, 950], [679, 1050], [599, 1150], [524, 1232]]) }
+  wall = extrude(wall_plan, 30)
+  sketch a1_plan on yz(-806) { outline = repeat(rect(10, 560, corner: 4), at: [[-620, 620], [-300, 620], [300, 620], [620, 620]]) }
+  a1 = extrude(a1_plan, 12)
+  sketch a2_plan on yz(-806) { outline = rect(1500, 12, center: [0, 880], corner: 4) }
+  a2 = extrude(a2_plan, 12)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

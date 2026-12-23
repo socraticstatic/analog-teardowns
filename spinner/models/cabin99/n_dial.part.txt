@@ -1,0 +1,13 @@
+partdown 2
+part "Dial ring" {
+  material "6061-T6"
+  color "#2a2b28"
+  made by turn
+  // worked out: no photograph shows this piece up close
+  sketch ring_wall_plan on xy { outline = circle(d: 66, center: [0, 0]) - circle(d: 54, center: [0, 0]) }
+  ring_wall = extrude(ring_wall_plan, 12)
+  f1 = fillet(edges(ring_wall.end, ring_wall.sides), 2)
+  sketch a2_plan on xy { outline = rect(74, 74, corner: 8) - circle(d: 56, center: [0, 0]) }
+  a2 = extrude(a2_plan, 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,26 @@
+partdown 2
+part "Bulkhead equipment" {
+  material "6061-T6"
+  color "#5b6156"
+  made by machine then "wrinkle paint"
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on yz(-808) { outline = rect(340, 150, center: [0, 1135], corner: 8) }
+  a1 = extrude(a1_plan, 56)
+  sketch a2_plan on yz(-808) { outline = rect(240, 170, center: [-570, 775], corner: 8) }
+  a2 = extrude(a2_plan, 64)
+  sketch a3_plan on yz(-808) { outline = rect(240, 170, center: [570, 775], corner: 8) }
+  a3 = extrude(a3_plan, 64)
+  sketch a4_plan on yz(-808) { outline = rect(250, 110, center: [-565, 955], corner: 8) }
+  a4 = extrude(a4_plan, 38)
+  sketch a5_plan on yz(-808) { outline = rect(250, 110, center: [565, 955], corner: 8) }
+  a5 = extrude(a5_plan, 38)
+  sketch a6_plan on yz(-808) { outline = rect(220, 260, center: [-170, 730], corner: 8) }
+  a6 = extrude(a6_plan, 50)
+  sketch a7_plan on yz(-752) { outline = repeat(rect(130, 6, corner: 2.8), at: [[-78, 1078], [-78, 1091], [-78, 1104], [-78, 1117], [-78, 1130], [-78, 1143], [-78, 1156], [-78, 1169], [-78, 1182], [-78, 1195], [78, 1078], [78, 1091], [78, 1104], [78, 1117], [78, 1130], [78, 1143], [78, 1156], [78, 1169], [78, 1182], [78, 1195]]) }
+  a7 = cut(a7_plan, depth: 14)
+  sketch a8_plan on yz(-744) { outline = repeat(rect(180, 6, corner: 2.8), at: [[-570, 712], [-570, 725], [-570, 738], [-570, 751], [-570, 764], [-570, 777], [570, 712], [570, 725], [570, 738], [570, 751], [570, 764], [570, 777]]) }
+  a8 = cut(a8_plan, depth: 14)
+  sketch a9_plan on yz(-756) { outline = repeat(rect(6, 90, corner: 2.8), at: [[-256, 670], [-240, 670], [-224, 670], [-208, 670], [-192, 670], [-176, 670], [-160, 670], [-144, 670], [-128, 670], [-112, 670], [-96, 670]]) }
+  a9 = cut(a9_plan, depth: 14)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

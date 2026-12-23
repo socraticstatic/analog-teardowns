@@ -1,0 +1,14 @@
+partdown 2
+part "Switch guard" {
+  material "1018 steel"
+  color "#8c4a2c"
+  made by bend
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on yz(-9) { outline = path([-14, 0], line([-14, 10]), arc([14, 10], radius: 20, way: cw), line([14, 0])) }
+  a1 = extrude(a1_plan, 2.2)
+  sketch a2_plan on yz(6.8) { outline = path([-14, 0], line([-14, 10]), arc([14, 10], radius: 20, way: cw), line([14, 0])) }
+  a2 = extrude(a2_plan, 2.2)
+  sketch a3_plan on yz(-9) { outline = stroke([-14, 0], line([-14, 10]), arc([14, 10], radius: 20, way: cw), width: 2) }
+  a3 = extrude(a3_plan, 18)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

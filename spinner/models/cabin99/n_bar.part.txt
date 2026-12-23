@@ -1,0 +1,9 @@
+partdown 2
+part "Grab bar" {
+  material "304 stainless"
+  color "#8f8c86"
+  made by bend
+  // worked out: no photograph shows this piece up close
+  t1 = tube(along: [[640, -640, 632], [552, -640, 632], [552, -226, 632], [640, -226, 632]], d: 20, bend: 24)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

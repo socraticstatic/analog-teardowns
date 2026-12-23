@@ -1,0 +1,24 @@
+partdown 2
+part "Seat hinge" {
+  material "1018 steel"
+  color "#24241f"
+  made by machine then "powder coat"
+  // seen in one production still; sizes worked out
+  sketch a1_plan on xz(-268) { outline = circle(d: 104, center: [-282, 440]) }
+  a1 = extrude(a1_plan, 14)
+  sketch a2_plan on xz(-270) { outline = circle(d: 58, center: [-282, 440]) }
+  a2 = extrude(a2_plan, 16)
+  sketch a3_plan on xz(-268) { outline = slot(from: [-282, 440], to: [-388.105, 547.904], width: 44) }
+  a3 = extrude(a3_plan, 14)
+  sketch a4_plan on xz(-270) { outline = repeat(circle(d: 11, center: [0, 0]), at: [[-243.787, 451.821], [-271.3, 478.542], [-311.496, 467.019], [-319.458, 425.969], [-286.486, 400.252], [-250.977, 414.749]]) }
+  a4 = extrude(a4_plan, 16)
+  sketch a5_plan on xz(254) { outline = circle(d: 104, center: [-282, 440]) }
+  a5 = extrude(a5_plan, 14)
+  sketch a6_plan on xz(254) { outline = circle(d: 58, center: [-282, 440]) }
+  a6 = extrude(a6_plan, 16)
+  sketch a7_plan on xz(254) { outline = slot(from: [-282, 440], to: [-388.105, 547.904], width: 44) }
+  a7 = extrude(a7_plan, 14)
+  sketch a8_plan on xz(254) { outline = repeat(circle(d: 11, center: [0, 0]), at: [[-243.787, 451.821], [-271.3, 478.542], [-311.496, 467.019], [-319.458, 425.969], [-286.486, 400.252], [-250.977, 414.749]]) }
+  a8 = extrude(a8_plan, 16)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

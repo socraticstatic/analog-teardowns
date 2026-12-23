@@ -1,0 +1,14 @@
+partdown 2
+part "Door fittings" {
+  material "304 stainless"
+  color "#8f8c86"
+  made by bend then machine
+  // worked out: no photograph shows this piece up close
+  t1 = tube(along: [[-420, 748, 640], [-420, 706, 640], [-300, 706, 672], [-300, 748, 672]], d: 15, bend: 18)
+  sketch plate_plan on xz(-750) { outline = rect(96, 74, center: [502, 664], corner: 6) }
+  plate = extrude(plate_plan, 7)
+  sketch a2_plan on xz(-748) { outline = repeat(circle(d: 11, center: [0, 0]), at: [[-500, 358], [-200, 358], [100, 358], [300, 358], [540, 358], [540, 726], [540, 540], [-690, 720]]) }
+  a2 = extrude(a2_plan, 5)
+  t3 = tube(along: [[-440, 744, 522], [-300, 728, 522], [-40, 728, 522], [110, 744, 522]], d: 7, bend: 30)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

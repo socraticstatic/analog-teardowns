@@ -1,0 +1,17 @@
+partdown 2
+part "Harness buckle" {
+  material "304 stainless"
+  color "#8f8c86"
+  made by machine
+  // worked out: no photograph shows this piece up close
+  sketch disc_plan on xy(540) { outline = circle(d: 74, center: [-150, 0]) }
+  disc = extrude(disc_plan, 20)
+  f1 = fillet(edges(disc.end, disc.sides), 5)
+  sketch a2_plan on xy(560) { outline = repeat(rect(26, 5), at: [[-150, 14], [-150, -14]]) }
+  a2 = cut(a2_plan, depth: 4)
+  sketch a3_plan on xz(62) { outline = polygon([[-299.182, 633.885], [-316.182, 663.329], [-305.79, 669.329], [-288.79, 639.885]], corner: 3) }
+  a3 = extrude(a3_plan, 60)
+  sketch a4_plan on xz(-122) { outline = polygon([[-299.182, 633.885], [-316.182, 663.329], [-305.79, 669.329], [-288.79, 639.885]], corner: 3) }
+  a4 = extrude(a4_plan, 60)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,18 @@
+partdown 2
+part "Dash top plates" {
+  material "6061-T6"
+  color "#5b6156"
+  made by machine
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xz(-600) { outline = polygon([[1010, 882], [1010, 895], [1180, 861], [1180, 848]]) }
+  a1 = extrude(a1_plan, 420)
+  sketch a2_plan on xz(-180) { outline = polygon([[1010, 882], [1010, 899], [1180, 865], [1180, 848]]) }
+  a2 = extrude(a2_plan, 360)
+  sketch a3_plan on xz(180) { outline = polygon([[1010, 882], [1010, 895], [1180, 861], [1180, 848]]) }
+  a3 = extrude(a3_plan, 420)
+  sketch hump_plan on xz(-95) { outline = polygon([[690, 920], [690, 954], [716, 962], [900, 936], [960, 910], [960, 890]], corner: 8) }
+  hump = extrude(hump_plan, 190)
+  sketch a4_plan on xy(970) { outline = repeat(rect(120, 6, corner: 2.5), at: [[810, -66], [810, -44], [810, -22], [810, 0], [810, 22], [810, 44], [810, 66]]) }
+  a4 = cut(a4_plan, depth: 30)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

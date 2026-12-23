@@ -1,0 +1,11 @@
+partdown 2
+part "Headrest" {
+  material "Leather over foam" (density: 90 kg/m3)
+  color "#6b431c"
+  made by sew
+  // worked out: no photograph shows this piece up close
+  sketch pad_plan on xz(-128) { outline = polygon([[-614.981, 968.864], [-709.641, 1112.82], [-692.928, 1147.873], [-648.555, 1155.016], [-555.163, 1017.256], [-566.947, 989.668]], corner: 22) }
+  pad = extrude(pad_plan, 256)
+  f1 = fillet(edges(pad.start, pad.sides) + edges(pad.end, pad.sides), 16)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,15 @@
+partdown 2
+part "Stick grip" {
+  material "Phenolic" (density: 1400 kg/m3)
+  color "#1d1d1a"
+  made by mold
+  // worked out: no photograph shows this piece up close
+  sketch g0 on xy(132) { outline = ellipse(42, 34, center: [-22.4, 0]) }
+  sketch g1 on xy(158) { outline = ellipse(37, 30, center: [-27.6, 0]) }
+  sketch g2 on xy(186) { outline = ellipse(44, 35, center: [-33.2, 0]) }
+  sketch g3 on xy(216) { outline = ellipse(38, 30, center: [-39.2, 0]) }
+  sketch g4 on xy(240) { outline = ellipse(46, 40, center: [-44, 0]) }
+  sketch g5 on xy(252) { outline = ellipse(34, 30, center: [-46.4, 0]) }
+  body = loft([g0, g1, g2, g3, g4, g5])
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,15 @@
+partdown 2
+part "Pedal" {
+  material "1018 steel"
+  color "#6d7073"
+  made by stamp then weld
+  // worked out: no photograph shows this piece up close
+  sketch plate_plan on yz(0) { outline = rect(84, 120, center: [0, 60], corner: 10) - repeat(rect(10, 12, corner: 4), at: [[-26, 24], [-26, 42], [-26, 60], [-26, 78], [-26, 96], [-9, 24], [-9, 42], [-9, 60], [-9, 78], [-9, 96], [9, 24], [9, 42], [9, 60], [9, 78], [9, 96], [26, 24], [26, 42], [26, 60], [26, 78], [26, 96]]) }
+  plate = extrude(plate_plan, 8)
+  sketch a1_plan on yz(-3) { outline = repeat(rect(78, 3.5, corner: 1.5), at: [[0, 15], [0, 33], [0, 51], [0, 69], [0, 87], [0, 105]]) }
+  a1 = extrude(a1_plan, 5)
+  t2 = tube(along: [[8, 0, 60], [60, 0, 74], [110, 0, 40]], d: 16, bend: 20)
+  sketch a3_plan on xz(-20) { outline = circle(d: 34, center: [110, 40]) }
+  a3 = extrude(a3_plan, 40)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

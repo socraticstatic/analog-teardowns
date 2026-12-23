@@ -1,0 +1,14 @@
+partdown 2
+part "Overhead fittings" {
+  material "6061-T6"
+  color "#7d8078"
+  made by machine
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xy(1230) { outline = repeat(rect(130, 86, corner: 8), at: [[40, -250], [40, -125], [40, 0], [40, 125], [40, 250]]) }
+  a1 = extrude(a1_plan, 9)
+  sketch a2_plan on xy(1230) { outline = repeat(circle(d: 13, center: [0, 0]), at: [[-14, -306], [-14, -187], [-14, -62], [-14, 62], [-14, 187], [-14, 306], [94, -306], [94, -187], [94, -62], [94, 62], [94, 187], [94, 306]]) }
+  a2 = extrude(a2_plan, 9)
+  t3 = tube(along: [[-30, -430, 1236], [-30, 430, 1236]], d: 9)
+  t4 = tube(along: [[8, -430, 1236], [8, 430, 1236]], d: 9)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

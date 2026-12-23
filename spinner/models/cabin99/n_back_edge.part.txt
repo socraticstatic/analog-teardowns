@@ -1,0 +1,12 @@
+partdown 2
+part "Seat back edge" {
+  material "Rubber" (density: 1200 kg/m3)
+  color "#1c1b18"
+  made by mold
+  // seen in one production still; sizes worked out
+  sketch body_plan on xz(-257) { outline = polygon([[-273.732, 433.804], [-581.66, 951.151], [-598.383, 946.115], [-285.722, 424.572]], corner: 4) }
+  body = extrude(body_plan, 514)
+  sketch waist_plan on yz(0) { outline = polygon([[-257, 380], [257, 380], [257, 822], [193, 990], [-193, 990], [-257, 822]], corner: 30) }
+  waist = cut(waist_plan, outside: true)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

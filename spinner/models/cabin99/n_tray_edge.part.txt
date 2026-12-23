@@ -1,0 +1,12 @@
+partdown 2
+part "Tray edge" {
+  material "Polyester" (density: 1380 kg/m3)
+  color "#97674c"
+  made by cut
+  // seen in one production still; sizes worked out
+  sketch a1_plan on xz(-44) { outline = polygon([[-416, 424], [-636, 654], [-644, 646], [-424, 416]]) }
+  a1 = extrude(a1_plan, 8)
+  sketch a2_plan on xz(36) { outline = polygon([[-416, 424], [-636, 654], [-644, 646], [-424, 416]]) }
+  a2 = extrude(a2_plan, 8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

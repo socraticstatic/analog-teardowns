@@ -13,7 +13,11 @@ import fast_simplification as fs
 
 # triangles for the parts that need fewer than they were exported with
 TARGET = {'e_drum': 5000, 'e_header_l': 2400, 'e_header_r': 2400, 'e_gearbox': 5200, 'e_shroud': 2600, 'e_fan': 2600, 'e_flywheel': 2400, 'k_frame': 9000, 'n_frame': 7000, 'p_nose_frame': 4200, 'lift_rotor': 4200, 'e_head': 1800,
-          'e_barrel': 2600, 'cell_case': 3400, 'e_drum': 2600, 'e_generator': 1500, 'k_front_arm': 1600, 'p_leg': 1500}
+          'e_barrel': 2600, 'cell_case': 3400, 'e_drum': 2600, 'e_generator': 1500, 'k_front_arm': 1600, 'p_leg': 1500,
+          # the cabin of the 2099 car
+          'n_grip': 1800, 'n_floor': 9000, 'n_hoses': 6500, 'n_pipes': 3200, 'n_cushion': 5200, 'n_bottle': 1600, 'n_bar': 1500, 'n_back': 5200, 'n_head': 2600, 'n_over_handle': 1500,
+          'n_pan': 1600, 'n_loom_a': 5200, 'n_loom_b': 2200, 'n_arm': 1800, 'n_pedal': 2600, 'n_bottle_fit': 1800, 'n_dial': 760, 'n_buckle': 1800, 'n_bezel_l': 2000, 'n_bezel_r': 2000, 'n_bezel_c': 1900,
+          'n_bezel_s': 1500, 'n_bulk_box': 4200, 'n_column': 2000, 'n_hinge': 2400, 'n_boot': 1500, 'n_seat_strut': 1600, 'n_knob': 700, 'n_door_pad': 3000, 'n_door_fit': 2200, 'n_door': 2400, 'n_ring': 2600}
 
 def load(path):
     raw = open(path, 'rb').read()

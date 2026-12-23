@@ -1,0 +1,16 @@
+partdown 2
+part "Cable clamps" {
+  material "304 stainless"
+  color "#8f8c86"
+  made by stamp
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xz(459) { outline = rect(62, 64, center: [692, 538], corner: 20) - rect(56, 58, center: [692, 538], corner: 18) }
+  a1 = extrude(a1_plan, 14)
+  sketch a2_plan on xz(226) { outline = rect(62, 64, center: [692, 538], corner: 20) - rect(56, 58, center: [692, 538], corner: 18) }
+  a2 = extrude(a2_plan, 14)
+  sketch a3_plan on xz(-240) { outline = rect(62, 64, center: [692, 538], corner: 20) - rect(56, 58, center: [692, 538], corner: 18) }
+  a3 = extrude(a3_plan, 14)
+  sketch a4_plan on xz(-473) { outline = rect(62, 64, center: [692, 538], corner: 20) - rect(56, 58, center: [692, 538], corner: 18) }
+  a4 = extrude(a4_plan, 14)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

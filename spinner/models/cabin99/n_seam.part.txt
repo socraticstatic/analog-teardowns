@@ -1,0 +1,10 @@
+partdown 2
+part "Seat seam" {
+  material "Rubber" (density: 1200 kg/m3)
+  color "#1c1b18"
+  made by mold
+  // seen in one production still; sizes worked out
+  sketch band_plan on xz(-253) { outline = stroke([238, 428], spline([[180, 467], [90, 489], [0, 493], [-100, 479], [-200, 459], [-268, 451]]), width: 9) }
+  band = extrude(band_plan, 506)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

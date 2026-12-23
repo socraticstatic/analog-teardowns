@@ -1,0 +1,21 @@
+partdown 2
+part "Door column" {
+  material "304 stainless"
+  color "#6d7073"
+  made by turn then weld
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xy(338) { outline = rect(120, 60, center: [380, 0], corner: 10) }
+  a1 = extrude(a1_plan, 14)
+  sketch a2_plan on xz(-20) { outline = circle(d: 58, center: [380, 374]) }
+  a2 = extrude(a2_plan, 40)
+  t3 = tube(along: [[380, -13, 374], [230, -13, 640]], d: 13)
+  t4 = tube(along: [[380, 13, 374], [230, 13, 640]], d: 13)
+  sketch a5_plan on xz(-19) { outline = circle(d: 24, center: [335, 453.8]) }
+  a5 = extrude(a5_plan, 38)
+  sketch a6_plan on xz(-19) { outline = circle(d: 24, center: [287, 538.92]) }
+  a6 = extrude(a6_plan, 38)
+  sketch a7_plan on xz(-22) { outline = circle(d: 50, center: [230, 640]) }
+  a7 = extrude(a7_plan, 44)
+  t8 = tube(along: [[230, 0, 640], [170, 0, 690]], d: 18)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

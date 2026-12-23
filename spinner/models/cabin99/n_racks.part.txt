@@ -1,0 +1,34 @@
+partdown 2
+part "Dash modules" {
+  material "6061-T6"
+  color "#5b6156"
+  made by machine then "wrinkle paint"
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on yz(606) { outline = rect(144, 180, center: [718, 790], corner: 5) }
+  a1 = extrude(a1_plan, 38)
+  sketch a2_plan on yz(618) { outline = rect(144, 90, center: [718, 645], corner: 5) }
+  a2 = extrude(a2_plan, 26)
+  sketch a3_plan on yz(610) { outline = rect(140, 115, center: [-720, 827.5], corner: 5) }
+  a3 = extrude(a3_plan, 34)
+  sketch a4_plan on yz(620) { outline = rect(140, 160, center: [-720, 680], corner: 5) }
+  a4 = extrude(a4_plan, 24)
+  sketch a5_plan on yz(622) { outline = rect(98, 110, center: [157, 825], corner: 5) }
+  a5 = extrude(a5_plan, 22)
+  sketch a6_plan on yz(614) { outline = rect(98, 120, center: [157, 700], corner: 5) }
+  a6 = extrude(a6_plan, 30)
+  sketch a7_plan on yz(618) { outline = rect(82, 190, center: [-143, 785], corner: 5) }
+  a7 = extrude(a7_plan, 26)
+  sketch a8_plan on yz(610) { outline = rect(80, 80, center: [-144, 640], corner: 5) }
+  a8 = extrude(a8_plan, 34)
+  sketch a9_plan on yz(616) { outline = rect(350, 58, center: [425, 629], corner: 5) }
+  a9 = extrude(a9_plan, 28)
+  sketch a10_plan on yz(622) { outline = rect(410, 48, center: [-415, 624], corner: 5) }
+  a10 = extrude(a10_plan, 22)
+  sketch a11_plan on yz(632) { outline = repeat(rect(100, 5, corner: 2.4), at: [[718, 614], [718, 625], [718, 636], [718, 647], [718, 658], [718, 669], [718, 680]]) }
+  a11 = cut(a11_plan, depth: 40)
+  sketch a12_plan on yz(632) { outline = repeat(rect(96, 5, corner: 2.4), at: [[-720, 616], [-720, 627], [-720, 638], [-720, 649], [-720, 660], [-720, 671], [-720, 682], [-720, 693], [-720, 704], [-720, 715], [-720, 726], [-720, 737], [-720, 748]]) }
+  a12 = cut(a12_plan, depth: 32)
+  sketch a13_plan on yz(632) { outline = repeat(rect(6, 34, corner: 2.6), at: [[268, 629], [282, 629], [296, 629], [310, 629], [324, 629], [338, 629], [352, 629], [366, 629], [380, 629], [394, 629], [408, 629]]) }
+  a13 = cut(a13_plan, depth: 32)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
