@@ -33,15 +33,15 @@ function gather(clock, saw) {
   for (const o of wood) { const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) { q.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); if (q.z < saw - 0.35 && q.y > top) top = q.y; } }
   const p = new Vector3(), m = new THREE.Matrix4(), n = new THREE.Matrix3(), made = [], crest = [];
   for (const { with_, material, list } of sets.values()) {
-    const total = list.reduce((s, o) => s + o.geometry.attributes.position.count, 0), at = new Float32Array(total * 3), up = new Float32Array(total * 3), uv = material.map ? new Float32Array(total * 2) : null, dial = list[0].geometry.attributes.dial ? new Float32Array(total * 2) : null, index = [], above = []; let k = 0;
+    const total = list.reduce((s, o) => s + o.geometry.attributes.position.count, 0), at = new Float32Array(total * 3), up = new Float32Array(total * 3), uv = material.map ? new Float32Array(total * 2) : null, dial = list[0].geometry.attributes.dial ? new Float32Array(total * 2) : null, stands = list[0].geometry.attributes.stands ? new Float32Array(total * 3) : null, index = [], above = []; let k = 0;
     for (const o of list) {
       const g = o.geometry, a = g.attributes.position, b = g.attributes.normal, from = k; m.copy(with_.matrixWorld).invert().multiply(o.matrixWorld); n.getNormalMatrix(m); const flip = m.determinant() < 0;
-      for (let i = 0; i < a.count; i++, k++) { p.fromBufferAttribute(a, i).applyMatrix4(m).toArray(at, k * 3); p.fromBufferAttribute(b, i).applyMatrix3(n).normalize().toArray(up, k * 3); if (uv && g.attributes.uv) { uv[k * 2] = g.attributes.uv.getX(i); uv[k * 2 + 1] = g.attributes.uv.getY(i); } if (dial) { dial[k * 2] = g.attributes.dial.getX(i); dial[k * 2 + 1] = g.attributes.dial.getY(i); } }
+      for (let i = 0; i < a.count; i++, k++) { p.fromBufferAttribute(a, i).applyMatrix4(m).toArray(at, k * 3); p.fromBufferAttribute(b, i).applyMatrix3(n).normalize().toArray(up, k * 3); if (uv && g.attributes.uv) { uv[k * 2] = g.attributes.uv.getX(i); uv[k * 2 + 1] = g.attributes.uv.getY(i); } if (dial) { dial[k * 2] = g.attributes.dial.getX(i); dial[k * 2 + 1] = g.attributes.dial.getY(i); } if (stands) q.fromBufferAttribute(g.attributes.stands, i).toArray(stands, k * 3); }
       const ix = g.index, c = ix ? ix.count : a.count; for (let i = 0; i < c; i += 3) { const t = [0, 1, 2].map((j) => from + (ix ? ix.getX(i + j) : i + j)), high = o.userData.group === 'case' && with_ === root && t.every((v) => q.fromArray(at, v * 3).applyMatrix4(root.matrixWorld).y > top + 0.01); (high ? above : index).push(t[0], t[flip ? 2 : 1], t[flip ? 1 : 2]); }
     }
     for (const part of [index, above]) {
       if (!part.length) continue;
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(at, 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3)); if (uv) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); if (dial) g.setAttribute('dial', new THREE.BufferAttribute(dial, 2)); g.setIndex(part);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(at, 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3)); if (uv) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); if (dial) g.setAttribute('dial', new THREE.BufferAttribute(dial, 2)); if (stands) g.setAttribute('stands', new THREE.BufferAttribute(stands, 3)); g.setIndex(part);
       const mesh = new THREE.Mesh(g, material); mesh.castShadow = !material.transparent; mesh.receiveShadow = true; made.push([with_, mesh]); if (part === above) crest.push(mesh);
     }
   }

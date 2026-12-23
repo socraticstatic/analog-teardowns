@@ -41,3 +41,19 @@ Source: https://www.britishmuseum.org/collection/object/H_2010-8029-56, its reco
 **Worked out.** The other tooth counts, the pallets, the hammer's head, the inside of the bell, the width of the pulley, the size of the bob, and the length of the pendulum and of the chain.
 
 **Left out.** The driving weight, the seat board, the nut under the bob, and the wedges, pins and washers the drawn page took from practice.
+
+# The London clock
+
+31 solids of the eight-day clock of about 1705 by John Draper, British Museum 1959,0202.1, modelled part by part in Claude 3D Builds. `london/` holds the source of each, `london.bin` what `../london.js` puts on the running model, and `../live/london/` the pictures the case, the dial and the front plate wear. The solids were checked against each other at rest: none overlaps another. The wheels, barrels, levers and pillars between the plates are the drawn page's own, laid over the photograph of the movement through its camera.
+
+Source: https://www.britishmuseum.org/collection/object/H_1959-0202-1, its record and its three photographs, of the whole clock, the dial and the movement.
+
+**Licence.** The photographs are © The Trustees of the British Museum, shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Every picture in `../live/london/` is made from them (cropped, laid flat, enlarged, sharpened, the hands and the blue of the backdrop taken out) and is under that same licence. They may not be used commercially; the museum licenses that itself, sales@bmimages.com.
+
+**Printed there.** Height 2.65 m; walnut, inlaid with darker woods, scrolls, foliage and birds of paradise; three ball and eagle finials; a glazed lenticle; the wheel counts of both trains and of the motion work; the signature; weights of 5.70 and 6.50 kg. The museum notes that the movement does not fit the case.
+
+**Measured on the photographs.** Every height and width of the case, 1 point to 2.807 mm. The dial, its rings, collets, castings and hands. Through the solved camera of the movement: the bell and how it leans, its nut and stand, and the face of the front plate.
+
+**Worked out.** How deep the case is, its inside and back; how far the castings stand forward; how thick the eagles are; the inside of the bell and the bend of its stand; the shape of the twelve kinds of piece that only the record names (the going wheels, three striking wheels, the pallets, the weights, the pendulum); and seven more, without which it could not go, that neither shows: the going barrel, its click and the strike's, the two pulleys, the back cock and the pendulum's spring. The Encyclopædia Britannica of 1911, article Clock, names each of the seven in an eight-day clock.
+
+**Left out.** Pins, washers, springs and screws the drawn page took from practice, the collets on the barrels, the nut under the bob, and the heads of the two smaller eagles, which the photograph does not show clearly.

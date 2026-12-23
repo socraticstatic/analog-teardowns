@@ -27,5 +27,6 @@ More teardowns will be added as folders beside these.
 The pages bundle three.js (MIT), the teardown kit's runtime (MIT), and the Cormorant Garamond, Caveat and JetBrains
 Mono typefaces (SIL Open Font License 1.1). The fountain pen page loads three.js and its typefaces from public CDNs. The Reunion Tower and spinner models load three.js from `vendor/`, and the spinners also use the meshoptimizer decoder (MIT). The licence texts are in `licenses/`.
 
-The dial of the Market Harborough clock wears a photograph © The Trustees of the British Museum, shared under CC BY-NC-SA 4.0. The
-pictures made from it, in `grandfather-clocks/live/harborough/`, are under that licence too: no commercial use, credit the museum, share alike.
+The dial of the Market Harborough clock and the case, dial and front plate of the London clock wear photographs © The Trustees of the
+British Museum, shared under CC BY-NC-SA 4.0. The pictures made from them, in `grandfather-clocks/live/harborough/` and
+`grandfather-clocks/live/london/`, are under that licence too: no commercial use, credit the museum, share alike.

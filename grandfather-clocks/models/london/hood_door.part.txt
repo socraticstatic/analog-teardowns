@@ -1,0 +1,24 @@
+partdown 2
+part "Frame round the dial" {
+  material "Walnut" (density: 640 kg/m3)
+  color "#6b3524"
+  made by "saw, mitre, veneer"
+  // four bars and a hollow edge toward the glass; outline read off the photograph of the whole clock, 1 point to 2.807 mm; how deep it stands behind the front is worked out
+  sketch a1_plan on xz(30) { outline = polygon([[-183.016, 1798.164], [183.016, 1798.164], [183.016, 2168.127], [-183.016, 2168.127]]) }
+  a1 = extrude(a1_plan, 17)
+  sketch a2_plan on xz(50) { outline = polygon([[-147.648, 1837.462], [147.648, 1837.462], [147.648, 2131.074], [-147.648, 2131.074]]) }
+  a2 = cut(a2_plan, depth: 22)
+  sketch a3_plan on xy(2169.127) { outline = circle(d: 29.4, center: [-192.841, -26]) }
+  a3 = cut(a3_plan, depth: 371.963)
+  sketch a4_plan on xy(1816.41) { outline = polygon([[-170.9, 0], [-190, 0], [-190, -60], [-170.9, -60]]) }
+  a4 = cut(a4_plan, depth: 18.807)
+  sketch a5_plan on xy(2169.811) { outline = polygon([[-170.9, 0], [-190, 0], [-190, -60], [-170.9, -60]]) }
+  a5 = cut(a5_plan, depth: 22.737)
+  sketch a6_plan on xy(2169.127) { outline = circle(d: 29.4, center: [192.841, -26]) }
+  a6 = cut(a6_plan, depth: 371.963)
+  sketch a7_plan on xy(1816.41) { outline = polygon([[170.9, 0], [190, 0], [190, -60], [170.9, -60]]) }
+  a7 = cut(a7_plan, depth: 18.807)
+  sketch a8_plan on xy(2169.811) { outline = polygon([[170.9, 0], [190, 0], [190, -60], [170.9, -60]]) }
+  a8 = cut(a8_plan, depth: 22.737)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Ring round the seconds arbor" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "turn"
+  // measured on the photograph of the dial against its width, 29.4 cm
+  sketch body_plan on xy { half = polygon([[4.2, 0], [9.3, 0], [9.3, -0.5], [8.1, -1.1], [6.9, -0.7], [5.7, -0.7], [4.3, -1.2], [4.25, -0.8], [4.5, -1], [4.2, -0.7]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

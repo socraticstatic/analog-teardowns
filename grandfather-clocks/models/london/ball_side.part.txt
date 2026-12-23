@@ -1,0 +1,10 @@
+partdown 2
+part "Ball under an eagle" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "turn"
+  // brass; outline read off the photograph of the whole clock, 1 point to 2.807 mm; how deep it stands behind the front is worked out
+  sketch body_plan on xz { half = polygon([[0, -34.246], [5.6, -34.246], [5.6, -32.846], [3.2, -31.246], [3.2, -16.492], [5.848, -15.749], [8.339, -14.584], [10.607, -13.028], [12.59, -11.123], [14.236, -8.92], [15.501, -6.478], [16.35, -3.862], [16.761, -1.143], [16.723, 1.607], [16.237, 4.314], [15.315, 6.905], [13.983, 9.312], [12.277, 11.468], [10.241, 13.318], [7.931, 14.81], [5.408, 15.906], [2.741, 16.575], [0, 16.8]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

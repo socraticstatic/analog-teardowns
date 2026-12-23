@@ -1,0 +1,12 @@
+partdown 2
+part "Chapter ring" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "turn"
+  // silvered brass; measured on the photograph of the dial against its width, 29.4 cm
+  sketch a1_plan on xz(0) { outline = circle(d: 271.6, center: [0, 0]) }
+  a1 = extrude(a1_plan, 1.3)
+  sketch a2_plan on xz(3) { outline = circle(d: 148.6, center: [0, 0]) }
+  a2 = cut(a2_plan, depth: 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

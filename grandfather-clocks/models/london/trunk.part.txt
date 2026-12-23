@@ -1,0 +1,14 @@
+partdown 2
+part "Trunk" {
+  material "Walnut" (density: 640 kg/m3)
+  color "#6b3524"
+  made by "saw, plane, veneer"
+  // two sides, a back and a front with its doorway; outline read off the photograph of the whole clock, 1 point to 2.807 mm; how deep it stands behind the front is worked out
+  sketch a1_plan on xy(552.979) { outline = polygon([[-159.999, 171], [-159.999, 1], [159.999, 1], [159.999, 171]]) }
+  a1 = extrude(a1_plan, 1139.642)
+  sketch a2_plan on xy(1695.428) { outline = polygon([[-145, 160], [-145, 16], [145, 16], [145, 160]]) }
+  a2 = cut(a2_plan, depth: 1145.256)
+  sketch a3_plan on xz(2) { outline = polygon([[-112.28, 603.505], [112.28, 603.505], [112.28, 1647.709], [-112.28, 1647.709]]) }
+  a3 = cut(a3_plan, depth: 22)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

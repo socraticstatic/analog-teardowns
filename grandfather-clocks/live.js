@@ -181,8 +181,8 @@ let alive = false;
 function names(dt) {
   const v = V(), small = W < 760 || H < 520, x = S.values[v.id], list = [], seen = new Set(), p = new Vector3(), key = (b) => `${S.clock.id} ${v.id} ${b.name}`;
   const showing = travel > 0.97 && !(v.id === 'clock' && x < 0.5) && !(v.id === 'apart' && x < 0.93);
-  // the largest parts are named first, and one that has its name keeps it while the view turns
-  const rank = (b) => b.size.length() + (marks.shown(key(b)) ? 1e6 : 0);
+  // the parts that no source shows are named first, then the largest, and one that has its name keeps it while the view turns
+  const rank = (b) => b.size.length() + (marks.shown(key(b)) ? 1e6 : 0) + (S.clock.data.parts[b.part]?.[2] === 'practice' ? 1e3 : 0);
   const off = bared() && S.values.clock > 0.02, name = off ? /^(bell|crown wheel|snail|rack|fly|large detent)$/i : v.name;
   if (showing) for (const b of S.clock.bodies.slice().sort((a, c) => rank(c) - rank(a))) {
     if (!name.test(b.name) || (off && OFF.includes(b.group)) || /washer|pin$|screw|(?<!suspension )spring|collet|stud|gathering/i.test(b.name) || seen.has(b.name) || fade[b.group] || (v.frame && !v.frame.includes(b.group)) || list.length >= (small ? 4 : 8)) continue;

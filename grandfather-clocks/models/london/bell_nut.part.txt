@@ -1,0 +1,14 @@
+partdown 2
+part "Nut and washers of the bell" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#8a7152"
+  made by "turn, file"
+  // measured through the camera of the photograph of the movement
+  sketch body_plan on xz { half = polygon([[2.4, 34.585], [10.3, 34.585], [10.3, 35.385], [7.4, 35.485], [7.4, 36.685], [2.4, 36.685]]) }
+  body = revolve(body_plan, axis: y)
+  sketch a1_plan on xy(36.685) { outline = rect(9, 9) }
+  a1 = extrude(a1_plan, 3.1)
+  sketch a2_plan on xy(40.585) { outline = circle(d: 4.9, center: [0, 0]) }
+  a2 = cut(a2_plan, depth: 5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
