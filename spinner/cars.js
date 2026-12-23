@@ -16,17 +16,40 @@ const APART = {
   2099: { cabin: [0, 1.35, 0, 0.05, 0.7], door_l: [0, 1.35, -0.75, 0, 0.6], door_r: [0, 1.35, 0.75, 0, 0.6], interior: [0, 0.6, 0, 0.25, 0.9], tail: [-0.75, 0.95, 0, 0.15, 0.8], nose: [0.7, 0.25, 0, 0.2, 0.8], pods: [0.35, 0, 0, 0.3, 0.9], underside: [0, -0.14, 0, 0.4, 1], cells: [-0.4, 0, 0, 0.5, 1], mounts: [0.1, 0, 0, 0.4, 1] },
 };
 
+// The 2019 cabin, from a color photograph that looks down into the car in Seattle
+// (https://commons.wikimedia.org/wiki/File:Blade_Runner_Spinner_car_at_the_SFM.jpg). The room is lit purple, so only how
+// light each piece is was taken from it, and the hue is left gray. Keyed by the color the model gives each piece.
+const SEAT = '#3e3e3e', DASH = '#444444', HEAD = '#606060', STEEL = '#737373', BACK = '#1e1e1e', FLOOR = '#494949';
+const CABIN_2019 = { '#1a1b1e': FLOOR, '#4a3826': SEAT, '#2a2018': SEAT, '#08090a': BACK, '#0b0c0e': DASH, '#0a1120': HEAD, '#05080a': HEAD, '#9aa0a6': STEEL, '#101214': DASH, '#2a2d31': STEEL, '#3b434f': STEEL };
+
+// The 2099 car, from a production still of one parked with its doors open
+// (https://galeriemagazine.com/designing-blade-runner-2099s-faded-glory/). The set is dim and lit amber, so the hue of the body
+// is left gray, and its shades are lifted together until the pale stone wall behind the car reads as pale stone (fivefold, in light); the seats sit under the white light of the cabin and keep theirs. Keyed by material name; the rest is bare.
+const STILL_2099 = [[/^(armor|paint|zincLow)/, '#525252'], [/^(machinery|gasket|trim|zinc fins|cast)/, '#3f3f3f'], [/^(steel|wheel steel)/, '#676767'], [/^seat cloth/, '#583f2c'], [/^cabin (pad|overhead|pedal)/, '#1e1e1e'], [/^zinc2099/, '#666666']];
+const still2099 = (name) => STILL_2099.find(([what]) => what.test(name))?.[1];
+
 export async function build() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [P, ...bodies] = await Promise.all([load('models/parts.bin', 0.001), ...CARS.map((c) => loader.loadAsync(`bodies/${c}.glb`))]);
   const metal = (color, roughness, metalness, more) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: 0.9, ...more });
   // Everything in this file was worked out to fit, not copied, so it stands bare, in plaster. ../sources.html#spinner lists it all.
-  const strip = (m) => { m.map = m.normalMap = m.emissiveMap = m.metalnessMap = m.roughnessMap = m.aoMap = null; m.vertexColors = false; m.color.set(PLASTER); m.emissive.set('#000'); m.roughness = 0.95; m.metalness = 0; m.envMapIntensity = 0.45; };
+  const strip = (m, color = PLASTER) => { m.map = m.normalMap = m.emissiveMap = m.metalnessMap = m.roughnessMap = m.aoMap = null; m.vertexColors = false; m.color.set(color); m.emissive.set('#000'); m.roughness = 0.95; m.metalness = 0; m.envMapIntensity = 0.45; };
   const PLASTER = '#cfc4ae', bare = () => metal(PLASTER, 0.95, 0, { envMapIntensity: 0.45 });
   const M = {
     frame: bare(), steel: bare(), alu: bare(), cast: bare(), copper: bare(), carbon: bare(), rubber: bare(), shroud: bare(), ss: bare(), shell: bare(), pad: bare(), hide: bare(), web: bare(), cream: bare(), glow: bare(), amber: bare(), iron: bare(),
     mag: bare(), barrel: bare(),
+    // K's cabin, through the windscreen of the car in the Petersen museum: seats, dash and headrest, sampled
+    kSeat: metal('#7d7f70', 0.5, 0.25), kDash: metal('#5f6459', 0.8, 0), kHead: metal('#4b4c39', 0.75, 0),
     live: metal('#e040fb', 0.4, 0.4, { emissive: '#e040fb', emissiveIntensity: 0.12 }),   // magenta marks the part that moves
+  };
+  // The engine wears the shades of three photographs of Volkswagen flat fours, none of them this car's own:
+  // one cut open in a museum (crankcase, cylinders, heads, pistons, pulley), one standing bare (fan housing, belt, rocker
+  // covers, exhaust pipes, carburettor), and one connecting rod. The black paint mirrors the sky, so only its lightness
+  // was taken. ../sources.html#spinner has all three. The rest stays bare.
+  const FOUR = {
+    mag: metal('#c5c2b8', 0.6, 0.1), barrel: metal('#302a28', 0.8, 0.1), head: metal('#827869', 0.6, 0.15), piston: metal('#807a74', 0.45, 0.25),
+    pulley: metal('#2b282f', 0.35, 0), rod: metal('#545c60', 0.55, 0.25), housing: metal('#4d4d4d', 0.4, 0), cover: metal('#3a3a3a', 0.35, 0), rubber: metal('#393a3c', 0.85, 0),
+    pipe: metal('#9a958e', 0.7, 0.05), carb: metal('#625c62', 0.55, 0.15),
   };
   const mesh = (name, material, parent, { at, mirror, scale } = {}) => {
     const m = new Mesh(P[name], mirror ? twin(material) : material);
@@ -50,9 +73,9 @@ export async function build() {
           const m = o.material; seen.set(m, m); m.envMapIntensity = 1.15;
           // The first car's blue is brought to the shade of the one hanging in Seattle, sampled from a photograph: #2e4e74 in the light.
           if (id === '1982' && !m.transparent && (m.map || m.color.b > 0.3)) m.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= mix(vec3(1.), vec3(.8, .82, .37), smoothstep(.08, .2, diffuseColor.b - diffuseColor.g));'); };
-          // The third car's shades come from photographs that could not be opened again, and nothing records the cabin of
-          // the second: both stand bare. Glass, lamps and the redrawn screens keep theirs.
-          if (id === '2099' ? !/glass|lamp|lens|screens|keypad|tablet|line/.test(m.name) : /^k_(cockpit|interior|stick|tub)/.test(c.name) && /^(material|Palette)/.test(m.name)) strip(m);
+          // The third car wears STILL_2099, and the second car's cabin the shade seen through its windscreen. Pieces neither
+          // photograph shows stand bare. Glass, lamps and the redrawn screens keep theirs.
+          if (id === '2099' ? !/glass|lamp|lens|screens|keypad|tablet|line/.test(m.name) : /^k_(cockpit|interior|stick|tub)/.test(c.name) && /^(material|Palette)/.test(m.name)) strip(m, id === '2099' ? still2099(m.name) : /^k_(tub|interior)/.test(c.name) ? '#20211c' : undefined);
           // K's car wears the shade of the one in the Petersen museum, sampled from a photograph: door #4f4d3d, arm #63614c.
           else if (id === 'k' && /^material/.test(m.name) && !m.transparent) m.color.setRGB(...KS);
           m.userData = { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite, side: m.side };
@@ -61,10 +84,10 @@ export async function build() {
       });
     }
     // what is inside the cabin has materials of its own, so that it can stay solid while the body fades
-    // nothing opened in this check gives a color for the first car's cabin: only its glass, screens and lit buttons keep theirs
+    // the first car's cabin wears CABIN_2019; its glass, screens and lit buttons keep theirs, and belts and small buttons stay bare
     const fittings = [], own = new Map();
     for (const k of Object.keys(G)) if (/^(cabin|interior|k_(cockpit|stick).*)$/.test(k) && !(id === '2099' && k === 'cabin')) G[k].traverse((o) => {
-      if (!o.isMesh) return; const m = o.material; if (!own.has(m)) { const c = m.clone(); c.userData = { ...m.userData }; own.set(m, c); fittings.push(c); if (id === '1982' && c.emissive && !c.transparent && !(c.map?.image.width >= 1024) && c.emissive.r + c.emissive.g + c.emissive.b === 0) strip(c); } o.material = own.get(m);
+      if (!o.isMesh) return; const m = o.material; if (!own.has(m)) { const c = m.clone(); c.userData = { ...m.userData }; own.set(m, c); fittings.push(c); if (id === '1982' && c.emissive && !c.transparent && !(c.map?.image.width >= 1024) && c.emissive.r + c.emissive.g + c.emissive.b === 0) strip(c, CABIN_2019[`#${c.color.getHexString()}`]); } o.material = own.get(m);
     });
     cars[id] = { id, root, body, gear, G, materials: [...seen.keys()], fittings, pieces: [], apart: APART[id], home: new Map() };
     skins.push(...seen.keys());
@@ -109,7 +132,7 @@ export async function build() {
     const F = fitting(c); for (const z of [-0.43, 0.43]) { mesh('p_belt', F(M.web), G.cabin, { at: [0, 0, z] }); mesh('s_buckle', F(M.ss), G.cabin, { at: [-0.127, -0.131, z] }); }
     c.pieces.push([G.cabin, [0, 1.15, 0], 0, 1]);
     fans(c);
-    c.engine = engine(mesh, group, M); c.engine.root.position.set(-1.53, 0.47, 0); G.engine = group(gear); G.engine.add(c.engine.root);
+    c.engine = engine(mesh, group, { ...M, ...FOUR }); c.engine.root.position.set(-1.53, 0.47, 0); G.engine = group(gear); G.engine.add(c.engine.root);
     const home = new Map(legs.concat(arms).map((l) => [l.wheel, l.wheel.position.clone()]));
     c.pose = ({ lift, doors: open, spin, steer }) => {
       const fold = smooth(0.12, 0.62, lift) * Math.PI / 2, { inward, up } = legShift(fold), cover = smooth(0.55, 0.85, lift), rise = REAR_82.up * smooth(0.12, 0.62, lift);
@@ -129,7 +152,7 @@ export async function build() {
     G.tub = group(c.body); for (const k of Object.keys(G)) if (/^k_(tub|cockpit|interior|stick)/.test(k)) { G.tub.add(G[k]); delete G[k]; }
     // the cabin, piece by piece: each has a place to go when it is lifted out
     const F = fitting(c), piece = (k, to, a = 0, b = 1) => { const g = G[k] = group(G.tub); c.pieces.push([g, to, a, b]); return g; };
-    const dash = piece('dash', [0.42, 0.8, 0]); mesh('k_dash', F(M.pad), dash); mesh('k_trim', F(M.alu), dash); mesh('k_glow', F(M.glow), dash); for (const z of [-0.34, -0.45, -0.56]) mesh('k_pedal', F(M.alu), dash, { at: [0, 0, z] });
+    const dash = piece('dash', [0.42, 0.8, 0]); mesh('k_dash', F(M.kDash), dash); mesh('k_trim', F(M.alu), dash); mesh('k_glow', F(M.glow), dash); for (const z of [-0.34, -0.45, -0.56]) mesh('k_pedal', F(M.alu), dash, { at: [0, 0, z] });
     const mid = piece('console', [0, 0.72, 0]); mesh('k_console', F(M.shell), mid); mesh('k_rest', F(M.hide), mid); mesh('k_keys', F(M.cream), mid); mesh('k_lever', F(M.ss), mid);
     const over = piece('over', [0.12, 1.2, 0]); mesh('k_over', F(M.shell), over); mesh('k_lamps', F(M.amber), over);
     for (const z of [-0.31, 0.31]) {   // two arms carry it from the front edge of the roof
@@ -137,8 +160,8 @@ export async function build() {
     }
     for (let g = -2; g <= 2; g++) for (let i = 0; i < 6; i++) mesh('k_toggle', F(M.ss), over, { at: [0.29, 1.178, -(g * 0.1375 + (i - 2.5) * 0.02)] });
     for (const [q, s] of [['l', -1], ['r', 1]]) for (const [k, parts, to] of [
-      ['shell', [['s_shell', M.shell], ['s_post', M.ss]], [-0.1, 0.92, 0]], ['rail', [['s_rail', M.alu]], [-0.1, 0.66, 0]], ['cushion', [['s_cushion', M.hide]], [0.12, 1.02, 0]],
-      ['head', [['s_head', M.hide]], [-0.06, 1.14, 0]], ['belt', [['s_belt', M.web], ['s_buckle', M.ss]], [0.34, 1.12, 0]]]) {
+      ['shell', [['s_shell', M.kSeat], ['s_post', M.ss]], [-0.1, 0.92, 0]], ['rail', [['s_rail', M.alu]], [-0.1, 0.66, 0]], ['cushion', [['s_cushion', M.kSeat]], [0.12, 1.02, 0]],
+      ['head', [['s_head', M.kHead]], [-0.06, 1.14, 0]], ['belt', [['s_belt', M.web], ['s_buckle', M.ss]], [0.34, 1.12, 0]]]) {
       const g = piece(`${k}_${q}`, [to[0], to[1], s * 0.32]); for (const [part, m] of parts) mesh(part, F(m), g, { at: [0, 0, s * 0.43] });
     }
     dash.add(G.tub.getObjectByName('k_cockpit_screens')); for (const k of ['k_stickL', 'k_stickC']) mid.add(G.tub.getObjectByName(k));
@@ -225,17 +248,17 @@ function openWell(node) {
 function engine(mesh, group, M) {
   const root = new Group(), g = {}, put = (k, name, m, o) => { g[k] ??= group(root); return mesh(name, m, g[k], o); };
   put('case_l', 'e_case_l', M.mag); put('case_r', 'e_case_r', M.mag);
-  g.crank = group(root); mesh('e_crank', M.steel, g.crank); g.wheel = group(root); const fly = mesh('e_flywheel', M.iron, g.wheel), pulley = put('belt', 'e_pulley', M.steel);
-  put('belt', 'e_belt', M.rubber); put('gearbox', 'e_gearbox', M.alu); put('shroud', 'e_shroud', M.shroud);
+  g.crank = group(root); mesh('e_crank', M.steel, g.crank); g.wheel = group(root); const fly = mesh('e_flywheel', M.iron, g.wheel), pulley = put('belt', 'e_pulley', M.pulley);
+  put('belt', 'e_belt', M.rubber); put('gearbox', 'e_gearbox', M.alu); put('shroud', 'e_shroud', M.housing);
   const axis = group(g.fan = group(root), [0, 0.215, 0]), hold = group(axis, [0, -0.215, 0]); mesh('e_fan', M.alu, hold); put('dynamo', 'e_generator', M.iron);
-  put('header_l', 'e_header_l', M.ss); put('header_r', 'e_header_r', M.ss);
+  put('header_l', 'e_header_l', M.pipe); put('header_r', 'e_header_r', M.pipe);
   for (const [k, s] of [['l', 1], ['r', -1]]) {
-    for (const [part, m] of [['head', M.alu], ['cover', M.shroud]]) { const h = put(`${part}_${k}`, `e_${part}`, m, { at: [s * 0.019, 0, 0] }); if (s < 0) h.rotation.y = Math.PI; }
-    put(`carb_${k}`, 'e_carb', M.cast, { at: [-0.024, 0, -s * 0.251] }); put(`drum_${k}`, 'e_drum', M.ss, { at: [0, 0.01, -s * 0.59] });
+    for (const [part, m] of [['head', M.head], ['cover', M.cover]]) { const h = put(`${part}_${k}`, `e_${part}`, m, { at: [s * 0.019, 0, 0] }); if (s < 0) h.rotation.y = Math.PI; }
+    put(`carb_${k}`, 'e_carb', M.carb, { at: [-0.024, 0, -s * 0.251] }); put(`drum_${k}`, 'e_drum', M.ss, { at: [0, 0.01, -s * 0.59] });
   }
   const sets = CYLINDERS.map((c) => {
-    const arm = group(root), rod = group(arm); arm.position.x = c.x; mesh('e_rod', M.steel, rod);
-    const piston = group(arm); mesh('e_piston', M.alu, piston); mesh('e_pin', M.ss, piston);
+    const arm = group(root), rod = group(arm); arm.position.x = c.x; mesh('e_rod', M.rod, rod);
+    const piston = group(arm); mesh('e_piston', M.piston, piston); mesh('e_pin', M.ss, piston);
     const barrel = group(arm); mesh('e_barrel', M.barrel, barrel); if (c.side < 0) arm.rotation.y = Math.PI;
     return { c, rod, piston, barrel };
   });
