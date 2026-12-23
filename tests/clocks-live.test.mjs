@@ -109,3 +109,4 @@ test('every new Amsterdam piece is on the page, and the inner wheels stay marked
   for (const p of ['pin-wheel', 'hoop-wheel', 'warning-wheel']) { assert.equal(data.parts[p][2], 'practice'); assert.equal(rests('amsterdam', 'brass', p, 'practice').kind, 'trainDark'); }
   for (const p of ['going-weight', 'pendulum-bob', 'going-barrel']) assert.equal(rests('amsterdam', 'brass', p, data.parts[p][2]).grade, 'bare', p);
 });
+test('the row of nine keeps the picture on the Amsterdam dial when it draws many pieces as one', () => { assert.match(read('amsterdam.js'), /setAttribute\('dial'/); assert.match(read('nine.js'), /setAttribute\('dial'/); });
