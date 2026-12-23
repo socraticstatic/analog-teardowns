@@ -1,0 +1,15 @@
+partdown 2
+part "Seat pan" {
+  material "Glass fibre" (density: 1700 kg/m3)
+  color "#a59a8d"
+  made by layup then machine
+  // seen in one production still; sizes worked out
+  sketch body_plan on xz(-250) { outline = path([232, 356], line([236, 424]), spline([[180, 462], [90, 484], [0, 488], [-100, 474], [-200, 454], [-268, 446]]), line([-292, 400]), line([-262, 352])) }
+  body = extrude(body_plan, 500)
+  f1 = fillet(edges(body.start, body.sides) + edges(body.end, body.sides), 9)
+  sketch a2_plan on xz(-241) { outline = rect(50, 30, center: [-40, 418], corner: 5) }
+  a2 = cut(a2_plan, depth: 10)
+  sketch a3_plan on xz(251) { outline = rect(50, 30, center: [-40, 418], corner: 5) }
+  a3 = cut(a3_plan, depth: 10)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

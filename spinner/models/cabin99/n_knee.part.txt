@@ -1,0 +1,10 @@
+partdown 2
+part "Knee panel" {
+  material "6061-T6"
+  color "#4a4e47"
+  made by bend then machine
+  // worked out: no photograph shows this piece up close
+  sketch body_plan on xz(-790) { outline = polygon([[632, 566], [640, 600], [900, 600], [900, 470], [800, 452], [722, 470]], corner: 8) }
+  body = extrude(body_plan, 1580)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

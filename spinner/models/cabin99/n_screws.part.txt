@@ -1,0 +1,28 @@
+partdown 2
+part "Dash screws" {
+  material "304 stainless"
+  color "#8f8c86"
+  made by machine
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on yz(603.5) { outline = repeat(circle(d: 8, center: [0, 0]), at: [[655, 709], [781, 709], [655, 871], [781, 871]]) }
+  a1 = extrude(a1_plan, 4)
+  sketch a2_plan on yz(615.5) { outline = repeat(circle(d: 8, center: [0, 0]), at: [[655, 609], [781, 609], [655, 681], [781, 681]]) }
+  a2 = extrude(a2_plan, 4)
+  sketch a3_plan on yz(607.5) { outline = repeat(circle(d: 8, center: [0, 0]), at: [[-781, 779], [-659, 779], [-781, 876], [-659, 876]]) }
+  a3 = extrude(a3_plan, 4)
+  sketch a4_plan on yz(617.5) { outline = repeat(circle(d: 8, center: [0, 0]), at: [[-781, 609], [-659, 609], [-781, 751], [-659, 751]]) }
+  a4 = extrude(a4_plan, 4)
+  sketch a5_plan on yz(619.5) { outline = repeat(circle(d: 8, center: [0, 0]), at: [[117, 779], [197, 779], [117, 871], [197, 871]]) }
+  a5 = extrude(a5_plan, 4)
+  sketch a6_plan on yz(611.5) { outline = repeat(circle(d: 8, center: [0, 0]), at: [[117, 649], [197, 649], [117, 751], [197, 751]]) }
+  a6 = extrude(a6_plan, 4)
+  sketch a7_plan on yz(615.5) { outline = repeat(circle(d: 8, center: [0, 0]), at: [[-175, 699], [-111, 699], [-175, 871], [-111, 871]]) }
+  a7 = extrude(a7_plan, 4)
+  sketch a8_plan on yz(607.5) { outline = repeat(circle(d: 8, center: [0, 0]), at: [[-175, 609], [-113, 609], [-175, 671], [-113, 671]]) }
+  a8 = extrude(a8_plan, 4)
+  sketch a9_plan on yz(613.5) { outline = repeat(circle(d: 8, center: [0, 0]), at: [[259, 609], [591, 609], [259, 649], [591, 649]]) }
+  a9 = extrude(a9_plan, 4)
+  sketch a10_plan on yz(619.5) { outline = repeat(circle(d: 8, center: [0, 0]), at: [[-611, 609], [-219, 609], [-611, 639], [-219, 639]]) }
+  a10 = extrude(a10_plan, 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

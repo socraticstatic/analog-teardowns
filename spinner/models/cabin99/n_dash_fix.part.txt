@@ -1,0 +1,12 @@
+partdown 2
+part "Dash top fixings" {
+  material "304 stainless"
+  color "#8f8c86"
+  made by machine
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xy(889) { outline = repeat(circle(d: 11, center: [0, 0]), at: [[1022, -585], [1022, -450], [1022, -320], [1022, -196], [1022, -164], [1022, 0], [1022, 164], [1022, 196], [1022, 320], [1022, 450], [1022, 585]]) }
+  a1 = extrude(a1_plan, 8)
+  sketch a2_plan on xy(860) { outline = repeat(circle(d: 11, center: [0, 0]), at: [[1168, -585], [1168, -450], [1168, -320], [1168, -196], [1168, -164], [1168, 0], [1168, 164], [1168, 196], [1168, 320], [1168, 450], [1168, 585]]) }
+  a2 = extrude(a2_plan, 8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

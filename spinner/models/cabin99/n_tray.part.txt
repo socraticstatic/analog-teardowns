@@ -1,0 +1,10 @@
+partdown 2
+part "Side tray" {
+  material "Rubber" (density: 1200 kg/m3)
+  color "#201e15"
+  made by fold
+  // seen in one production still; sizes worked out
+  sketch box_plan on xz(-40) { outline = polygon([[-420, 420], [-640, 650], [-668, 622], [-448, 392]], corner: 5) }
+  box = extrude(box_plan, 80)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

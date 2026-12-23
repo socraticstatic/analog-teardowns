@@ -1,0 +1,10 @@
+partdown 2
+part "Overhead handles" {
+  material "304 stainless"
+  color "#8f8c86"
+  made by bend
+  // worked out: no photograph shows this piece up close
+  t1 = tube(along: [[-20, 362, 1192], [-20, 362, 1150], [-20, 452, 1150], [-20, 452, 1192]], d: 13, bend: 14)
+  t2 = tube(along: [[-20, -362, 1192], [-20, -362, 1150], [-20, -452, 1150], [-20, -452, 1192]], d: 13, bend: 14)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

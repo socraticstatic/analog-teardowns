@@ -1,0 +1,11 @@
+partdown 2
+part "Levers" {
+  material "304 stainless"
+  color "#8f8c86"
+  made by turn
+  // worked out: no photograph shows this piece up close
+  t1 = tube(along: [[62, -36, 500], [10, -36, 598]], d: 9)
+  t2 = tube(along: [[62, 0, 500], [48, 0, 598]], d: 9)
+  t3 = tube(along: [[62, 36, 500], [24, 36, 598]], d: 9)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

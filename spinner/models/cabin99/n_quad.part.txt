@@ -1,0 +1,14 @@
+partdown 2
+part "Lever quadrant" {
+  material "6061-T6"
+  color "#7d8078"
+  made by machine
+  // worked out: no photograph shows this piece up close
+  sketch plate_plan on xy(500) { outline = rect(210, 140, center: [62, 0], corner: 8) - repeat(rect(150, 12, corner: 5), at: [[62, -36], [62, 0], [62, 36]]) }
+  plate = extrude(plate_plan, 12)
+  sketch a1_plan on xz(51) { outline = path([-30, 510], arc([154, 510], radius: 120, way: cw)) }
+  a1 = extrude(a1_plan, 6)
+  sketch a2_plan on xz(-57) { outline = path([-30, 510], arc([154, 510], radius: 120, way: cw)) }
+  a2 = extrude(a2_plan, 6)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

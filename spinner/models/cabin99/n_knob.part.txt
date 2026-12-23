@@ -1,0 +1,14 @@
+partdown 2
+part "Knob" {
+  material "Phenolic" (density: 1400 kg/m3)
+  color "#1d1d1a"
+  made by mold
+  // worked out: no photograph shows this piece up close
+  sketch skirt_plan on xy { outline = circle(d: 26, center: [0, 0]) }
+  skirt = extrude(skirt_plan, 4)
+  sketch grip_plan on xy { outline = circle(d: 20, center: [0, 0]) - repeat(circle(d: 3), at: ring(center: [0, 0], d: 20.5, count: 14)) }
+  grip = extrude(grip_plan, 17)
+  sketch mark_plan on xy { outline = rect(2.4, 9, center: [0, 5.4]) }
+  mark = extrude(mark_plan, 18)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

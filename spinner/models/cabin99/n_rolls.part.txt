@@ -1,0 +1,12 @@
+partdown 2
+part "Lumbar rolls" {
+  material "Leather over foam" (density: 90 kg/m3)
+  color "#844f36"
+  made by sew
+  // seen in one production still; sizes worked out
+  sketch rolls_plan on xz(-166) { outline = repeat(circle(d: 66, center: [0, 0]), at: [[-264.215, 469.321], [-282.147, 516.703], [-303.852, 561.906], [-331.09, 603.915], [-361.36, 641.865]]) }
+  rolls = extrude(rolls_plan, 332)
+  sketch fill_plan on xz(-160) { outline = polygon([[-275.464, 432.804], [-396.464, 642.382], [-372.215, 656.382], [-251.215, 446.804]]) }
+  fill = extrude(fill_plan, 320)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,14 @@
+partdown 2
+part "Seat strut" {
+  material "1018 steel"
+  color "#33332e"
+  made by turn then weld
+  // seen in one production still; sizes worked out
+  t1 = tube(along: [[-512.746, -150, 683.788], [-585, -150, 520]], d: 34)
+  t2 = tube(along: [[-560, -150, 560], [-640, -150, 350]], d: 20)
+  t3 = tube(along: [[-512.746, 150, 683.788], [-585, 150, 520]], d: 34)
+  t4 = tube(along: [[-560, 150, 560], [-640, 150, 350]], d: 20)
+  t5 = tube(along: [[-512.746, -168, 683.788], [-512.746, 168, 683.788]], d: 20)
+  t6 = tube(along: [[-632, -175, 362], [-632, 175, 362]], d: 24)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

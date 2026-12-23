@@ -1,0 +1,14 @@
+partdown 2
+part "Lever grips" {
+  material "Phenolic" (density: 1400 kg/m3)
+  color "#1d1d1a"
+  made by mold
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xz(21) { outline = circle(d: 27, center: [10, 604]) }
+  a1 = extrude(a1_plan, 30)
+  sketch a2_plan on xz(-15) { outline = circle(d: 27, center: [48, 604]) }
+  a2 = extrude(a2_plan, 30)
+  sketch a3_plan on xz(-51) { outline = circle(d: 27, center: [24, 604]) }
+  a3 = extrude(a3_plan, 30)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Door ring" {
+  material "6061-T6"
+  color "#b9ac9d"
+  made by bend then weld
+  // seen in one production still; sizes worked out
+  sketch section on yz(300) { outline = rect(16, 46, center: [862, 312], corner: 4) + rect(40, 12, center: [850, 294], corner: 3) }
+  ring = sweep(section, along: [[300, 862, 308], [985, 862, 308], [812, 868, 512], [812, 870, 756], [1170, 832, 812], [862, 768, 934], [196, 549, 1172], [-700, 570, 1246], [-792, 800, 968], [-842, 868, 846], [-615, 866, 308], [280, 862, 308]], bend: 42)
+  sketch a1_plan on yz(276) { outline = rect(16, 46, center: [862, 312], corner: 4) + rect(40, 12, center: [850, 294], corner: 3) }
+  a1 = extrude(a1_plan, 28)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

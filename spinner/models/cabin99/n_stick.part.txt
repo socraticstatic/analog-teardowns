@@ -1,0 +1,9 @@
+partdown 2
+part "Stick" {
+  material "304 stainless"
+  color "#8f8c86"
+  made by turn
+  // worked out: no photograph shows this piece up close
+  t1 = tube(along: [[0, 0, 40], [-26, 0, 150]], d: 18)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

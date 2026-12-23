@@ -1,0 +1,16 @@
+partdown 2
+part "Overhead panel" {
+  material "6061-T6"
+  color "#4f554b"
+  made by machine then "wrinkle paint"
+  // worked out: no photograph shows this piece up close
+  sketch mid_plan on xz(-330) { outline = polygon([[-76, 1198.26], [-76, 1226], [-50, 1236], [120, 1234], [158, 1206], [158, 1149.12]], corner: 7) }
+  mid = extrude(mid_plan, 660)
+  sketch a1_plan on xz(-478) { outline = polygon([[-52, 1199.22], [-52, 1222], [-30, 1230], [108, 1228], [134, 1206], [134, 1160.16]], corner: 7) }
+  a1 = extrude(a1_plan, 152)
+  sketch a2_plan on xz(326) { outline = polygon([[-52, 1199.22], [-52, 1222], [-30, 1230], [108, 1228], [134, 1206], [134, 1160.16]], corner: 7) }
+  a2 = extrude(a2_plan, 152)
+  sketch a3_plan on yz(-66) { outline = repeat(rect(70, 5, corner: 2.4), at: [[-250, 1206], [-250, 1215], [250, 1206], [250, 1215]]) }
+  a3 = cut(a3_plan, depth: 10)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

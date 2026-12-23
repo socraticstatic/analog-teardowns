@@ -1,0 +1,13 @@
+partdown 2
+part "Dash visors" {
+  material "Leather over foam" (density: 90 kg/m3)
+  color "#23231f"
+  made by sew
+  // worked out: no photograph shows this piece up close
+  sketch hood_plan on xz(-634) { outline = polygon([[526, 936], [524, 950], [540, 961], [590, 968], [650, 966], [716, 952], [748, 932], [740, 922], [660, 944], [560, 945]], corner: 5) }
+  hood = extrude(hood_plan, 428)
+  f1 = fillet(edges(hood.start, hood.sides) + edges(hood.end, hood.sides), 4)
+  t2 = tube(along: [[546, 209, 963], [546, 631, 963]], d: 5)
+  t3 = tube(along: [[700, 209, 957], [700, 631, 957]], d: 5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

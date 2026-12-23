@@ -1,0 +1,10 @@
+partdown 2
+part "Headrest posts" {
+  material "304 stainless"
+  color "#8f8c86"
+  made by turn then bend
+  // worked out: no photograph shows this piece up close
+  t1 = tube(along: [[-584.837, -62, 884.654], [-654.641, -62, 1017.558]], d: 15)
+  t2 = tube(along: [[-584.837, 62, 884.654], [-654.641, 62, 1017.558]], d: 15)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

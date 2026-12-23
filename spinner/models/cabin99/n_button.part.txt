@@ -1,0 +1,12 @@
+partdown 2
+part "Button" {
+  material "Phenolic" (density: 1400 kg/m3)
+  color "#1d1d1a"
+  made by mold
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xy { outline = rect(17, 17, corner: 2.5) - rect(13.4, 13.4, corner: 1.5) }
+  a1 = extrude(a1_plan, 4)
+  sketch cap_plan on xy { outline = rect(12.4, 12.4, corner: 1.5) }
+  cap = extrude(cap_plan, 7)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

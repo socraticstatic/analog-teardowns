@@ -1,0 +1,19 @@
+partdown 2
+part "Screen housing" {
+  material "6061-T6"
+  color "#5b6156"
+  made by machine then "wrinkle paint"
+  // worked out: no photograph shows this piece up close
+  sketch box_plan on yz(566) { outline = rect(196, 236, center: [0, 750], corner: 14) }
+  box = extrude(box_plan, 76)
+  f1 = fillet(edges(box.start, box.sides), 5)
+  sketch window_plan on yz(596) { outline = rect(154, 194, center: [0, 750], corner: 10) }
+  window = cut(window_plan, depth: 31)
+  sketch groove_plan on yz(571) { outline = rect(176, 216, center: [0, 750], corner: 12) - rect(168, 208, center: [0, 750], corner: 10) }
+  groove = cut(groove_plan, depth: 6)
+  sketch screws_plan on yz(563) { outline = repeat(circle(d: 11, center: [0, 0]), at: [[-91, 639], [91, 639], [-91, 861], [91, 861]]) }
+  screws = extrude(screws_plan, 6)
+  sketch a2_plan on yz(566) { outline = repeat(rect(9, 1.8, turn: 30 deg), at: [[-91, 639], [91, 639], [-91, 861], [91, 861]]) }
+  a2 = cut(a2_plan, depth: 3)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

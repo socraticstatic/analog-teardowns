@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three-0.160/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/three-0.160/libs/meshopt_decoder.module.js';
+import { cabin99 } from './cabin99.js';
 import { load } from './models.js';
 import { CYLINDERS, DOOR_82, DOOR_99, DOOR_K, FORK, LINK, LINK_PIVOTS, REAR_82, clamp, cylinder, legShift, smooth, turned } from './motion.js';
 
@@ -30,7 +31,7 @@ const still2099 = (name) => STILL_2099.find(([what]) => what.test(name))?.[1];
 
 export async function build() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const [P, ...bodies] = await Promise.all([load('models/parts.bin', 0.001), ...CARS.map((c) => loader.loadAsync(`bodies/${c}.glb`))]);
+  const [P, P99, ...bodies] = await Promise.all([load('models/parts.bin', 0.001), load('models/cabin99.bin', 0.001), ...CARS.map((c) => loader.loadAsync(`bodies/${c}.glb`))]);
   const metal = (color, roughness, metalness, more) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: 0.9, ...more });
   // The shapes in this file were worked out to fit, not copied. A color is either sampled from a photograph, and says which,
   // or an estimate. ../sources.html#spinner lists both.
@@ -192,9 +193,14 @@ export async function build() {
     const c = cars['2099'], { G, gear } = c;
     G.frame = group(gear); mesh('n_frame', M.frame, G.frame);
     G.mounts = group(gear); mesh('n_mount', M.alu, G.mounts); mesh('n_mount', M.alu, G.mounts, { mirror: true });
-    const F = fitting(c); mesh('n_trim', F(M.pad), G.interior); mesh('n_trim', F(M.pad), G.interior, { mirror: true }); c.pieces.push([G.interior, [0, 1.2, 0], 0, 1]);
+    // the cabin is built from parts of its own; the traced one's own is put away
+    G.interior.traverse((o) => { if (o.isMesh) o.visible = false; });
+    const inside = cabin99(THREE, P99); G.interior.add(inside.root);
+    for (const m of inside.materials) { m.userData = { opacity: 1, transparent: m.transparent, depthWrite: true, side: m.side }; c.fittings.push(m); }
+    c.pieces.push([G.interior, [0, 0.95, 0], 0, 0.7]);
+    for (const [k, to] of [['dash', [0.32, 0.1, 0]], ['over', [0.05, 0.42, 0]], ['console', [0, 0.12, 0]], ['column', [0.05, 0.1, -0.16]], ['seat_l', [0, 0.2, -0.26]], ['seat_r', [0, 0.2, 0.26]], ['back', [-0.3, 0.1, 0]]]) { G[k] = inside.groups[k]; c.pieces.push([G[k], to, 0.4, 1]); }
     cells(c, -2.02, 0.86, 0.36, 0.85); fans(c, 0.76);
-    const doors = [['door_l', 1], ['door_r', -1]].map(([k, s]) => [inner(c, k), s]);
+    const doors = [['door_l', 1], ['door_r', -1]].map(([k, s], i) => { const d = inner(c, k); bare(d); d.add(inside.doors[i]); return [d, s]; });
     c.pose = ({ doors: open }) => { for (const [d, s] of doors) d.rotation.x = s * DOOR_99.open * open; };
   }
 
@@ -234,6 +240,18 @@ function hubbed(o) {
   const g = about(o, c); g.userData.home = c.clone(); return g;
 }
 function about(o, at) { const g = new Group(), p = o.parent; p.add(g); g.position.copy(at); g.add(o); o.position.sub(at); return g; }
+// The traced doors of the 2099 car carry a plain ledge, a pad and a switch box, where the lining now goes
+function bare(door) {
+  door.traverse((o) => {
+    if (!o.isMesh) return; if (/^(cabin pad|zinc|steel|pod lamps)/.test(o.material.name)) o.visible = false;
+    if (!/^trim/.test(o.material.name)) return;
+    const p = o.geometry.attributes.position, ix = o.geometry.index, first = new Map(), id = [], up = (i) => { while (id[i] !== i) i = id[i]; return i; };
+    for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`; if (!first.has(k)) first.set(k, i); id[i] = first.get(k); }
+    for (let i = 0; i < ix.count; i += 3) { const a = up(ix.getX(i)); id[up(ix.getX(i + 1))] = a; id[up(ix.getX(i + 2))] = a; }
+    const low = new Map(); for (let i = 0; i < p.count; i++) { const k = up(i), y = p.getY(i) * o.scale.y + o.position.y; low.set(k, Math.min(low.get(k) ?? 9, y)); }
+    o.geometry.setIndex([...ix.array].filter((_, i) => low.get(up(ix.getX(i - i % 3))) > -1));   // the ledge is the one that reaches the sill
+  });
+}
 // The model's rear wheel well has a roof that the folding wheel would pass through, so it is opened
 function openWell(node) {
   node.updateWorldMatrix(true, true); const v = [new Vector3(), new Vector3(), new Vector3()];

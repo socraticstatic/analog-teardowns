@@ -1,0 +1,14 @@
+partdown 2
+part "Seat back shell" {
+  material "Glass fibre" (density: 1700 kg/m3)
+  color "#a59a8d"
+  made by layup then machine
+  // seen in one production still; sizes worked out
+  sketch body_plan on xz(-254) { outline = polygon([[-283.856, 423.34], [-597.517, 946.615], [-635.962, 945.204], [-620.818, 886.974], [-367.354, 455.962], [-311.301, 402.876]], corner: 14) }
+  body = extrude(body_plan, 508)
+  sketch waist_plan on yz(0) { outline = polygon([[-262, 380], [262, 380], [262, 820], [196, 985], [-196, 985], [-262, 820]], corner: 30) }
+  waist = cut(waist_plan, outside: true)
+  sketch slots_plan on yz(-900) { outline = repeat(rect(120, 20, corner: 9), at: [[-90, 880], [90, 880]]) }
+  slots = cut(slots_plan)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,15 @@
+partdown 2
+part "Door lining" {
+  material "6061-T6"
+  color "#4a4e47"
+  made by bend then machine
+  // worked out: no photograph shows this piece up close
+  sketch card_plan on xz(-812) { outline = polygon([[-520, 342], [560, 342], [560, 742], [-690, 742], [-714, 700]], corner: 16) }
+  card = extrude(card_plan, 66)
+  f1 = fillet(edges(card.end, card.sides), 5)
+  sketch pocket_plan on xz(-770) { outline = polygon([[-450, 372], [120, 372], [120, 520], [-545, 520]], corner: 14) }
+  pocket = cut(pocket_plan, depth: 25)
+  sketch slots_plan on xz(-764) { outline = repeat(rect(7, 96, corner: 3), at: [[210, 440], [226, 440], [242, 440], [258, 440], [274, 440], [290, 440], [306, 440], [322, 440], [338, 440], [354, 440], [370, 440], [386, 440], [402, 440], [418, 440], [434, 440], [450, 440], [466, 440], [482, 440], [498, 440], [514, 440]]) }
+  slots = cut(slots_plan, depth: 19)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

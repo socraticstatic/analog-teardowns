@@ -1,0 +1,24 @@
+partdown 2
+part "Seat cushion" {
+  material "Leather over foam" (density: 90 kg/m3)
+  color "#6b431c"
+  made by sew
+  // seen in one production still; sizes worked out
+  sketch pad_plan on xz(-172) { outline = path([228, 432], line([226, 456]), spline([[196, 494], [110, 522], [0, 522], [-120, 504], [-250, 482]]), line([-262, 452]), spline([[-200, 459], [-100, 480], [0, 494], [90, 490], [180, 468], [228, 432]])) }
+  pad = extrude(pad_plan, 344)
+  sketch a1_plan on xz(174) { outline = circle(d: 10, center: [150, 512]) }
+  a1 = cut(a1_plan, depth: 348)
+  sketch a2_plan on xz(174) { outline = circle(d: 10, center: [75, 525]) }
+  a2 = cut(a2_plan, depth: 348)
+  sketch a3_plan on xz(174) { outline = circle(d: 10, center: [0, 524]) }
+  a3 = cut(a3_plan, depth: 348)
+  sketch a4_plan on xz(174) { outline = circle(d: 10, center: [-75, 514]) }
+  a4 = cut(a4_plan, depth: 348)
+  sketch a5_plan on xz(174) { outline = circle(d: 10, center: [-150, 501]) }
+  a5 = cut(a5_plan, depth: 348)
+  t6 = tube(along: [[214, -206, 470], [150, -206, 506], [60, -206, 521], [-60, -206, 518], [-240, -206, 488]], d: 74, bend: 60)
+  t7 = tube(along: [[214, 206, 470], [150, 206, 506], [60, 206, 521], [-60, 206, 518], [-240, 206, 488]], d: 74, bend: 60)
+  t8 = tube(along: [[222, -168, 474], [150, -168, 515], [60, -168, 531], [-60, -168, 525], [-240, -168, 494]], d: 8, bend: 60)
+  t9 = tube(along: [[222, 168, 474], [150, 168, 515], [60, 168, 531], [-60, 168, 525], [-240, 168, 494]], d: 8, bend: 60)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

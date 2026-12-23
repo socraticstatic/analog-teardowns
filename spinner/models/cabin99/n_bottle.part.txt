@@ -1,0 +1,10 @@
+partdown 2
+part "Fire bottle" {
+  material "1018 steel"
+  color "#8a3a22"
+  made by spin then weld
+  // worked out: no photograph shows this piece up close
+  sketch half_plan on xz { half = polygon([[0, 560], [40, 560], [48, 570], [48, 820], [40, 850], [20, 872], [16, 900], [0, 900]], corner: 6) }
+  body = revolve(half_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

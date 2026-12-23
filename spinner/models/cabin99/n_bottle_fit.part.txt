@@ -1,0 +1,15 @@
+partdown 2
+part "Bottle straps and valve" {
+  material "304 stainless"
+  color "#8f8c86"
+  made by machine
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xy(640) { outline = circle(d: 104, center: [0, 0]) - circle(d: 97, center: [0, 0]) }
+  a1 = extrude(a1_plan, 20)
+  sketch a2_plan on xy(780) { outline = circle(d: 104, center: [0, 0]) - circle(d: 97, center: [0, 0]) }
+  a2 = extrude(a2_plan, 20)
+  sketch a3_plan on xy(898) { outline = rect(40, 28, corner: 5) }
+  a3 = extrude(a3_plan, 22)
+  t4 = tube(along: [[0, 0, 910], [44, 0, 918], [60, 0, 870], [56, 0, 760]], d: 8, bend: 14)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

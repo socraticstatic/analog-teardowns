@@ -1,0 +1,20 @@
+partdown 2
+part "Overhead dividers" {
+  material "6061-T6"
+  color "#7d8078"
+  made by machine
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xz(195.5) { outline = polygon([[-66, 1198.16], [148, 1153.22], [148, 1148.72], [-66, 1193.66]]) }
+  a1 = extrude(a1_plan, 5)
+  sketch a2_plan on xz(63.5) { outline = polygon([[-66, 1198.16], [148, 1153.22], [148, 1148.72], [-66, 1193.66]]) }
+  a2 = extrude(a2_plan, 5)
+  sketch a3_plan on xz(-68.5) { outline = polygon([[-66, 1198.16], [148, 1153.22], [148, 1148.72], [-66, 1193.66]]) }
+  a3 = extrude(a3_plan, 5)
+  sketch a4_plan on xz(-200.5) { outline = polygon([[-66, 1198.16], [148, 1153.22], [148, 1148.72], [-66, 1193.66]]) }
+  a4 = extrude(a4_plan, 5)
+  sketch a5_plan on xz(-322) { outline = polygon([[-8, 1185.98], [-5, 1185.35], [-5, 1181.35], [-8, 1181.98]]) }
+  a5 = extrude(a5_plan, 644)
+  sketch a6_plan on xz(-322) { outline = polygon([[62, 1171.28], [65, 1170.65], [65, 1166.65], [62, 1167.28]]) }
+  a6 = extrude(a6_plan, 644)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
