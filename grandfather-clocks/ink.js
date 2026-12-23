@@ -4,6 +4,7 @@
 //   worked  a source names it, or the clock needs it, and no photograph gives its shape: marked with a ring
 //   shown   a photograph shows it, though it was marked as practice before
 //   bare    the clock's case is in no source: none is drawn
+//   aim     where a label on the cover points: at which height, and from which side
 //   steps   what a step says now, or its title and what it says
 //   cover, case, truth   the words on the cover, on the case, and on how the clock is drawn
 window.INK = {
@@ -25,6 +26,7 @@ window.INK = {
     worked: ["escape-wheel", "hoop-wheel", "warning-wheel", "fly", "chain-pulley", "pendulum-rod", "pendulum-bob"],
     shown: ["second-wheel", "back-cock-screws", "report-pinion", "dial-wheel", "strike-sprocket", "hammer-spring", "bell-nut", "bell-stand-screw"],
     bare: true,
+    aim: { pendulum: { side: 180 } },
     cover: "As the museum has it: the movement and the dial, with no case. The pulley hangs empty in its loop of chain, for the driving weight is lost; the lead ring keeps the other loop taut. Behind them, a seconds pendulum.",
     case: "The museum holds the movement and dial only. The clock’s case is lost, and none is drawn.",
     truth: [["A piece marked ° is drawn from practice;", "A piece marked ° is named in the record or half in sight, and its shape is worked out;"], ["The museum’s clock has lost its weight and its date ring: the weight is drawn from practice, the date ring is left out.", "The museum’s clock has lost its weight and its date ring: both are left out. The shapes were measured through its two photographs, and the castings in the dial’s corners are taken from one of them (© The Trustees of the British Museum, CC BY-NC-SA 4.0)."]],
@@ -70,6 +72,7 @@ window.INK = {
     worked: ["renvoi-spring"],
     shown: ["hour-hand-square", "suspension-bracket-screws", "going-front-pillar-screw", "going-rear-pillar-screw", "strike-front-pillar-screw", "strike-rear-pillar-screw", "going-click-screw", "strike-click-screw"],
     bare: true,
+    aim: { pendulum: { y: 1500, side: 0 } },
     cover: "The movement as Lucien Josien photographed it, with two weights and a pendulum of nine links and a lead pear, 1.6 m long. Its case is in none of his pictures, so none is drawn.",
     case: "Josien says the foot of its cage stood 2.23 m above the floor, in a case he does not show.",
     truth: [["A piece marked ° is in none of them and is drawn as his other comtoises have it;", "A piece marked ° is named in his text and is in none of them: its shape is worked out;"], ["The fronton is drawn freehand after the photograph.", "The fronton’s outline is traced from the photograph."]],
@@ -194,6 +197,14 @@ window.INK.strip = (id, clock) => {
   return clock;
 };
 
+// a cover label moved to a clear stretch of its piece, or to the other side of the clock
+function aimed(use, clock, [label, name], { y, side }) {
+  if (y == null) return [label, name, side];
+  clock.root.updateMatrixWorld(true);
+  const box = new window.THREE.Box3().setFromObject(clock.parts[name].grp), at = box.getCenter(new window.THREE.Vector3()); at.x = box.min.x + 2; at.y = y;   // the links lie folded beside the first one until the clock is posed
+  return [label, { bodies: [use.still(at.toArray())] }, side];
+}
+
 // a page's plates, steps and words, set to the list
 window.INK.page = (id, page) => {
   const ink = window.INK[id], gone = new Set(ink.out), { PARTS, RIDES, SCENES, STEPS, TEXT } = page;
@@ -217,7 +228,7 @@ window.INK.page = (id, page) => {
     const made = build(tools), drawn = made.cover;
     made.cover = (use) => {
       const { scene } = drawn(use), { case: none, ...layers } = made.clock.layers;
-      return { body: use.vertsOf(Object.values(layers).map((layer) => layer.group)), scene: { ...scene, point: scene.point.filter(([, part]) => typeof part === 'string' && !gone.has(part)) } };
+      return { body: use.vertsOf(Object.values(layers).map((layer) => layer.group)), scene: { ...scene, point: scene.point.filter(([, part]) => typeof part === 'string' && !gone.has(part)).map((label) => (ink.aim?.[label[0]] ? aimed(use, made.clock, label, ink.aim[label[0]]) : label)) } };
     };
     return made;
   };
