@@ -31,7 +31,7 @@ test('every teardown folder on the page exists', () => {
 });
 
 test('the share card is served from this site, not another domain', () => {
-  assert.match(html, /<meta property="og:image" content="https:\/\/socraticstatic\.github\.io\/analog-teardowns\/spinner\/poster-r23\.jpg">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/socraticstatic\.github\.io\/analog-teardowns\/spinner\/poster-r24\.jpg">/);
   assert.match(html, /<meta property="og:image:alt" content="[^"]{20,}">/);
 });
 
