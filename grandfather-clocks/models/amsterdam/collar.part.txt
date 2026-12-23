@@ -1,0 +1,10 @@
+partdown 2
+part "Winding hole collar" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#b79a63"
+  made by "turn"
+  // measured on the photograph of the hood against the printed dial plate, 26.7 cm
+  sketch body_plan on xy { half = polygon([[7.6, 0], [15.4, 0], [15.4, -0.5], [14, -1], [12.4, -2.2], [10.6, -2.6], [9.2, -2.1], [8.4, -1], [7.6, -0.8]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

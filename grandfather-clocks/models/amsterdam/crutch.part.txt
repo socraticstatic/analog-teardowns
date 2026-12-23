@@ -1,0 +1,11 @@
+partdown 2
+part "Crutch" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#4a4a4c"
+  made by "forge"
+  // a bent rod with a slotted foot for the pendulum; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm; the foot from the side view
+  rod = tube(along: [[0.754, 106, 8.107], [-0.754, 106, -13.25], [-2.261, 106, -34.607], [-0.754, 106, -57.22], [1.256, 106, -84.858]], d: 3, bend: 60)
+  sketch a1_plan on xy(-85.961) { outline = polygon([[-5.2, 104], [6.6, 104], [6.6, 110], [5.2, 136], [3, 136], [3, 112], [-1.6, 112], [-1.6, 136], [-3.8, 136], [-5.2, 110]]) }
+  a1 = extrude(a1_plan, 1.8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

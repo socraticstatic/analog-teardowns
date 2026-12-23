@@ -1,0 +1,12 @@
+partdown 2
+part "Hammer strap" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#674d3d"
+  made by "cut"
+  // a red brown strap, hooked by a wire at each end; from the side view and from behind
+  sketch a1_plan on xz(-1) { outline = rect(4.6, 46, center: [0, 0], corner: 0.5) }
+  a1 = extrude(a1_plan, 2)
+  hook0 = tube(along: [[0, 0, -22], [0, 0, -26.4], [1.8, 0, -28.4], [3.4, 0, -26.6]], d: 1.6, bend: 1.2)
+  hook1 = tube(along: [[0, 0, 22], [0, 0, 26.4], [1.8, 0, 28.4], [3.4, 0, 26.6]], d: 1.6, bend: 1.2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

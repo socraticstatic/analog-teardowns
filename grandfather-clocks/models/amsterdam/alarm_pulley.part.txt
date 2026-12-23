@@ -1,0 +1,10 @@
+partdown 2
+part "Alarm pulley" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#4c4338"
+  made by "turn"
+  // two thin dark flanges on a brass hub, the line between them; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm
+  sketch body_plan on xz { half = polygon([[1.5, 0], [17, 0], [17.3, 0.5], [9.8, 1.3], [9.8, 4.9], [17.3, 5.7], [17, 6.2], [1.5, 6.2]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Bell washer" {
+  material "Cord" (density: 900 kg/m3)
+  color "#a8372a"
+  made by "cut"
+  // a ragged red washer under the nut; in both pictures of the movement
+  sketch a1_plan on xy(1962.12) { outline = polygon([[8.5, 64], [6.766, 66.463], [6.052, 69.078], [4.25, 71.361], [1.25, 71.091], [-1.372, 71.78], [-4.25, 71.361], [-5.516, 68.628], [-7.424, 66.702], [-8.5, 64], [-6.766, 61.537], [-6.052, 58.922], [-4.25, 56.639], [-1.25, 56.909], [1.372, 56.22], [4.25, 56.639], [5.516, 59.372], [7.424, 61.298]]) }
+  a1 = extrude(a1_plan, 1)
+  sketch a2_plan on xy(1964) { outline = circle(d: 5.4, center: [0, 64]) }
+  a2 = cut(a2_plan, depth: 3)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

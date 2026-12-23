@@ -11,3 +11,17 @@ Source: L. Josien, Comtoise "Révolution", Arts et Traditions Rurales, dossier 5
 **Worked out.** The depth of the bends in the rack's arm and its guide, the arbor inside the hour pipe, how the vanes of the fly meet, the far end of the half-hour lever, the inside of the bell.
 
 **Left out.** The rear sheet, the side doors, and the small pins, washers and springs that the drawn page took from his other clocks. This one does not show them.
+
+# The Amsterdam clock
+
+49 solids of the clock of about 1690 to 1694 by Ahasuerus Fromanteel II, Metropolitan Museum of Art 46.107a–h, modelled part by part in Claude 3D Builds. `amsterdam/` holds the source of each, `amsterdam.bin` what `../amsterdam.js` puts on the running model, and `../live/amsterdam/` the pictures the solids wear. The movement's and the dial's new pieces were checked against each other at rest: none overlaps another.
+
+Source: https://www.metmuseum.org/art/collection/search/199759 and its four public domain photographs, DP293510 (the case), DP293511 (the hood), DP293512 (the movement from the side) and DP293513 (the movement from behind).
+
+**Printed there.** Height 223.5 cm, width 48.9, depth 27.6. Dial plate 26.7 cm. Case of walnut and rosewood veneer on oak and gilded limewood; dial of gilded and silvered brass; movement of brass and steel.
+
+**Measured on the photographs against those sizes.** Every molding, the twist of the columns, the dial and its rings, the hands, the plates and pillars, the bells, the hammers and their straps, the count wheel and its cuts, the great wheels (96 teeth), the back cock, the crutch, the alarm and its seventeen teeth.
+
+**Worked out.** How deep the carving is cut, the wheels between the plates that show only in part, the foot of the bell stand, the inside of the half-hour bell, the winding squares, the depth of the alarm's lever.
+
+**Left bare.** The going barrel, weights, pulleys, bob, and the back and inside of the case: no photograph shows them. **Left out.** Pins, washers and springs that no photograph shows.

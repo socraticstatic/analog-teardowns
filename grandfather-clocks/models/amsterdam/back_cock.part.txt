@@ -1,0 +1,26 @@
+partdown 2
+part "Back cock" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#b79a63"
+  made by "cast, then file"
+  // two feet, a bridge and an arm slit for the pendulum spring; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm; its reach from the side view
+  sketch a1_plan on xz(-99) { outline = polygon([[-16, 1864.6], [-30.4, 1864.6], [-30.4, 1858], [-30.4, 1856.6], [-30.033, 1854.251], [-28.968, 1852.133], [-27.308, 1850.451], [-25.218, 1849.372], [-22.9, 1849], [-20.582, 1849.372], [-18.492, 1850.451], [-16.832, 1852.133], [-15.767, 1854.251], [-15.4, 1856.6], [-15.4, 1858]]) }
+  a1 = extrude(a1_plan, 3)
+  sketch a2_plan on xz(-99) { outline = polygon([[16, 1864.6], [30.4, 1864.6], [30.4, 1858], [30.4, 1856.6], [30.033, 1854.251], [28.968, 1852.133], [27.308, 1850.451], [25.218, 1849.372], [22.9, 1849], [20.582, 1849.372], [18.492, 1850.451], [16.832, 1852.133], [15.767, 1854.251], [15.4, 1856.6], [15.4, 1858]]) }
+  a2 = extrude(a2_plan, 3)
+  sketch a3_plan on xz(-112) { outline = rect(29, 10, center: [0, 1859.6], corner: 0.6) }
+  a3 = extrude(a3_plan, 3.4)
+  sketch a4_plan on xy(1854.6) { outline = polygon([[-14.5, 112], [-14.5, 108.6], [-11.4, 108.6], [-17, 96], [-20.2, 96]]) }
+  a4 = extrude(a4_plan, 10)
+  sketch a5_plan on xy(1854.6) { outline = polygon([[14.5, 112], [14.5, 108.6], [11.4, 108.6], [17, 96], [20.2, 96]]) }
+  a5 = extrude(a5_plan, 10)
+  sketch a6_plan on xz(-112) { outline = polygon([[-7.4, 1855], [7.4, 1855], [3.9, 1850.6], [-3.9, 1850.6]]) }
+  a6 = extrude(a6_plan, 3.4)
+  sketch a7_plan on xz(-137) { outline = rect(6.2, 8.4, center: [0, 1860]) }
+  a7 = extrude(a7_plan, 26)
+  sketch a8_plan on xy(1865) { outline = rect(0.9, 20, center: [0, 128]) }
+  a8 = cut(a8_plan, depth: 11)
+  sketch a9_plan on xz(-108) { outline = circle(d: 1.8, center: [0, 1852.4]) }
+  a9 = cut(a9_plan, depth: 5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

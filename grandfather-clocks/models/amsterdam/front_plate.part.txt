@@ -1,0 +1,14 @@
+partdown 2
+part "Front plate" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#b79a63"
+  made by "custom"
+  // as the back plate; its edge shows in the side view
+  sketch a1_plan on xz(-37.2) { outline = rect(136.176, 200.16, center: [-1.421, 1789.08]) }
+  a1 = extrude(a1_plan, 2.6)
+  sketch a2_plan on xz(-34) { outline = repeat(circle(d: 9), at: [[41, 1765], [-44, 1765]]) }
+  a2 = cut(a2_plan, depth: 4)
+  sketch a3_plan on xz(-34) { outline = circle(d: 9, center: [0, 1779]) }
+  a3 = cut(a3_plan, depth: 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

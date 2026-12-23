@@ -1,0 +1,12 @@
+partdown 2
+part "Barrel arbor" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#8d8f92"
+  made by "turn, then file"
+  // the winding square is worked out
+  sketch body_plan on xy { half = polygon([[0, 97.8], [1.9, 97.8], [1.9, 93.4], [2.9, 93], [2.9, 37.4], [4.3, 37.2], [4.3, 28], [0, 28]]) }
+  body = revolve(body_plan, axis: y)
+  sketch a1_plan on xz(-28) { outline = rect(5.6, 5.6) }
+  a1 = extrude(a1_plan, 25)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

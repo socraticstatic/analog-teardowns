@@ -1,0 +1,12 @@
+partdown 2
+part "Calendar ring" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#b79a63"
+  made by "turn"
+  // a dark ring on the back of the dial, seen edge on in the side view; its width is worked out
+  sketch a1_plan on xz(-13) { outline = circle(d: 134, center: [0, 0]) }
+  a1 = extrude(a1_plan, 2)
+  sketch a2_plan on xz(-10) { outline = circle(d: 100, center: [0, 0]) }
+  a2 = cut(a2_plan, depth: 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

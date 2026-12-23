@@ -1,0 +1,30 @@
+partdown 2
+part "Hood" {
+  material "Walnut" (density: 640 kg/m3)
+  color "#6e341c"
+  made by "custom"
+  // the box of the hood, the dial opening and the boards behind the rear columns; measured on the photograph of the hood against the printed dial plate, 26.7 cm
+  sketch a1_plan on xy(1610) { outline = rect(308, 194, center: [0, 78]) }
+  a1 = extrude(a1_plan, 349)
+  sketch a2_plan on xy(1610) { outline = rect(384, 12, center: [0, 169]) }
+  a2 = extrude(a2_plan, 349)
+  sketch a3_plan on xy(1965) { outline = rect(286, 172, center: [0, 78]) }
+  a3 = cut(a3_plan, depth: 360)
+  sketch a4_plan on xz(30) { outline = rect(267, 266, center: [0, 1777.6]) }
+  a4 = cut(a4_plan, depth: 35)
+  sketch a5_plan on xy(1904) { outline = rect(8, 85, center: [-151, 122.5]) }
+  a5 = cut(a5_plan, depth: 244)
+  sketch a6_plan on xy(1904) { outline = rect(8, 85, center: [151, 122.5]) }
+  a6 = cut(a6_plan, depth: 244)
+  sketch a7_plan on xz(30) { outline = rect(289.5, 288.5, center: [0, 1777.6]) }
+  a7 = cut(a7_plan, depth: 13)
+  sketch a8_plan on xz(30) { outline = rect(285, 284, center: [0, 1777.6]) }
+  a8 = cut(a8_plan, depth: 14.2)
+  sketch a9_plan on xz(30) { outline = rect(279, 278, center: [0, 1777.6]) }
+  a9 = cut(a9_plan, depth: 15.4)
+  sketch a10_plan on xz(30) { outline = rect(274, 273, center: [0, 1777.6]) }
+  a10 = cut(a10_plan, depth: 17.4)
+  sketch a11_plan on xz(30) { outline = rect(270.4, 269.4, center: [0, 1777.6]) }
+  a11 = cut(a11_plan, depth: 19.2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
