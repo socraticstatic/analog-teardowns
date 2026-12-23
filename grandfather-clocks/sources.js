@@ -26,9 +26,13 @@ export const SOURCES = {
   },
   harborough: {
     who: ['bm', 'James Jordan, Market Harborough, 1725–35'],
-    refs: { bm: ['The British Museum, 2010,8029.56', 'https://www.britishmuseum.org/collection/object/H_2010-8029-56'] },
-    colors: { brass: ['named', 'bm', 'Plates, pillars and wheels', 'brass'], dialBrass: ['named', 'bm', 'Dial', 'brass'], brassCast: ['named', 'bm', 'Dial', 'brass'], gilt: ['named', 'bm', 'Corners of the dial', 'gilt brass'], silver: ['named', 'bm', 'Chapter ring', 'silvered'], ironBright: ['named', 'bm', 'Pinions and striking work', 'steel'], sheet: ['named', 'bm', 'Hand', 'steel'], lead: ['named', 'bm', 'Pendulum bob', 'lead'] },
-    leave: true, out: ['The museum has the movement and dial. The oak case that stood here was taken from no real clock, so it is gone.', 'The driving weight and the date ring are missing from the clock.'],
+    refs: { bm: ['The British Museum, 2010,8029.56: its record and two photographs, © The Trustees of the British Museum, CC BY-NC-SA 4.0', 'https://www.britishmuseum.org/collection/object/H_2010-8029-56'] },
+    colors: {
+      brass: ['seen', 'bm', 'Bars, posts and wheels', 'brass', '#a6885c'], plate: ['seen', 'bm', 'Top and bottom plates', 'brass, dull and dusty', '#beb295'], count: ['seen', 'bm', 'Count wheel', 'brass', '#c7b890'], strap: ['seen', 'bm', 'Spring on the count wheel', 'brass, gone dark', '#8a7d6b'], brassCast: ['seen', 'bm', 'Cocks, bell nut', 'brass', '#7b6747'],
+      castIron: ['seen', 'bm', 'Bell', 'metal, gone dark and pitted', '#8c8377'], ironBright: ['seen', 'bm', 'Arbors, levers, crutch', 'steel, rusted brown', '#755e45'], iron: ['seen', 'bm', 'Bell stand, hammer', 'steel, dark', '#583b26'], trainDark: ['seen', 'bm', 'Chain', 'dark', '#261d16'], lead: ['seen', 'bm', 'Lead ring', 'lead', '#736d64'],
+      dialBrass: ['seen', 'bm', 'Dial plate', 'brass; the photograph itself', '#a8834c'], dialSilver: ['seen', 'bm', 'Chapter ring', 'silvered brass; the photograph itself', '#dcd6d6'], gilt: ['seen', 'bm', 'Corners of the dial', 'gilt brass; the photograph itself', '#9a7a48'], sheet: ['seen', 'bm', 'Hand', 'steel', '#776d72'],
+    },
+    leave: true, out: ['The dial wears the museum’s own photograph, laid flat, with the hand lifted off: © The Trustees of the British Museum, CC BY-NC-SA 4.0, so no commercial use.', 'The museum has the movement and dial. The case, the driving weight, the date ring and its works are lost, so none is drawn.', 'The record prints three sizes: 33.5 cm high, 26 wide, 17 deep. Every other size is read off the photographs through the camera that took them.', 'No tooth count is printed. The great wheel’s teeth measure 97 to the turn and the dial wheel’s 55, give or take one: 96 and 54 fit the time they must keep. The hidden teeth follow from those.', 'Both photographs have a pink cast. The shades here are balanced on the white the clock stands before.', 'The record names seven pieces that the photographs hide or show only in part: the escape wheel, the last two wheels of the strike, the fly, the chain’s pulley, the pendulum’s rod and its bob. Their shapes are worked out and say so.', 'How long the pendulum and the chain are is not recorded. The pendulum is set out to beat seconds. How it hangs, and the nut that sets it, are not recorded either: the nut is left out.'],
   },
   bornholm: {
     refs: { ur: ['Urmagerne.dk, history of the Bornholm clock', 'https://www.urmagerne.dk/historie/bornholm.shtml'] },
@@ -77,23 +81,23 @@ export const SOURCES = {
 // a piece whose metal differs from the rest of its kind
 const BRIGHT = { iron: 'ironBright' };
 const DARK = { brass: 'trainDark' };
-const OTHER = { amsterdam: { 'centre-wheel': DARK, 'third-wheel': DARK, 'escape-wheel': DARK, 'pin-wheel': DARK, 'hoop-wheel': DARK, 'warning-wheel': DARK, fly: 'brass' }, comtoise: { 'time-wheel': BRIGHT, 'contrate-wheel': BRIGHT, 'crown-wheel': BRIGHT, 'strike-wheel': BRIGHT, 'locking-wheel': BRIGHT, 'fly-arbor': BRIGHT, 'small-detent': BRIGHT, 'large-detent': BRIGHT, 'jointed-arm': BRIGHT, 'half-lever': BRIGHT, 'rack-guide': BRIGHT, 'half-hammer-spring': BRIGHT, 'hour-hammer-spring': BRIGHT, tirant: BRIGHT, potence: BRIGHT }, harborough: { 'pendulum-bob': 'lead' }, bornholm: { 'name-plate': 'none', 'alarm-ring': 'none' } };
+const OTHER = { amsterdam: { 'centre-wheel': DARK, 'third-wheel': DARK, 'escape-wheel': DARK, 'pin-wheel': DARK, 'hoop-wheel': DARK, 'warning-wheel': DARK, fly: 'brass' }, comtoise: { 'time-wheel': BRIGHT, 'contrate-wheel': BRIGHT, 'crown-wheel': BRIGHT, 'strike-wheel': BRIGHT, 'locking-wheel': BRIGHT, 'fly-arbor': BRIGHT, 'small-detent': BRIGHT, 'large-detent': BRIGHT, 'jointed-arm': BRIGHT, 'half-lever': BRIGHT, 'rack-guide': BRIGHT, 'half-hammer-spring': BRIGHT, 'hour-hammer-spring': BRIGHT, tirant: BRIGHT, potence: BRIGHT }, bornholm: { 'name-plate': 'none', 'alarm-ring': 'none' } };
 
 // pieces whose shape is worked out though a photograph shows part of them, and so what they are made of
-const SHOWS = { amsterdam: ['pin-wheel', 'hoop-wheel', 'warning-wheel', 'fly', 'hammer-triggers'] };
-// kind: the material's name in the model; how: how the piece came to be drawn (photo, text, drawing or practice)
+const SHOWS = { harborough: ['pendulum-rod', 'pendulum-bob', 'chain-pulley', 'fly', 'escape-wheel', 'hoop-wheel', 'warning-wheel'], amsterdam: ['pin-wheel', 'hoop-wheel', 'warning-wheel', 'fly', 'hammer-triggers'] };
+// kind: the material's name in the model; how: how the piece came to be drawn (photo, text, drawing, record or practice): record is a piece the clock's own record names without giving its shape
 export function rests(id, kind, part, how) {
   const other = OTHER[id]?.[part], k = other && kind !== 'ink' ? (other[kind] ?? (typeof other === 'string' ? other : kind)) : kind, row = SOURCES[id].colors[k];
   if (kind === 'glass') return { kind, grade: 'glass' };
   if (kind === 'ink') return { kind, grade: row?.[0] ?? 'figures', hex: row?.[4] };   // figures and hands stay dark, so that the time can be read
   if (/^(hour-|minute-|seconds-)?hand$/.test(part) && row?.[0] !== 'seen') return { kind: 'ink', grade: 'figures' };
-  return (how === 'practice' && !SHOWS[id]?.includes(part)) || row?.[0] !== 'seen' ? { kind: k, grade: 'bare' } : { kind: k, grade: row[0], hex: row[4] };
+  return (/^(practice|record)$/.test(how) && !SHOWS[id]?.includes(part)) || row?.[0] !== 'seen' ? { kind: k, grade: 'bare' } : { kind: k, grade: row[0], hex: row[4] };
 }
 
 // what the page says of a clock where the drawn page's own words no longer hold: the cover, and what the case rests on
 export const WORDS = {
   amsterdam: ['In its case, 2.235 m to the top of the crest: walnut and rosewood on oak. Twisted columns stand free at the hood’s corners, wound opposite ways; two gilt eagles sit on the crest; an oval glass in the door shows the bob of a seconds pendulum.', 'The height, width and depth are the museum’s: 223.5 by 48.9 by 27.6 cm. Every level and width between is read off its photographs through the cameras that took them, and the wood wears those photographs.'],
-  harborough: ['As the museum has it: the movement and the dial, with no case. One weight hangs in a loop of chain; behind it, a seconds pendulum.', 'The museum holds the movement and dial only. The driving weight is lost, so the one here is drawn from practice, and left bare.', 'With the dial off: the brass plates and the wheels between them.'],
+  harborough: ['As the museum has it: the movement and the dial, with no case. The brass pulley hangs empty in its loop of chain, for the driving weight is lost; the lead ring keeps the other loop taut. Behind them, a seconds pendulum.', 'The dial wears the museum’s photograph, © The Trustees of the British Museum, CC BY-NC-SA 4.0. The museum holds the movement and dial only.', 'With the dial off: two brass plates, four posts, and three bars between them that carry the wheels. One great wheel stands behind the other, the going train in front.'],
   bornholm: ['In its case, 1.94 m high. The feet are missing. The door is shut, as the museum shows it; the pendulum’s bob swings behind its window.', null],
   comtoise: ['The movement as Lucien Josien photographed it, with two weights and a pendulum of nine links and a lead pear, 1.6 m long. Its case is in none of his pictures, so none is drawn.', 'Josien says the foot of its cage stood 2.23 m above the floor, in a case he does not show.', 'With the dial off. The going train is on the left, the striking train on the right. The snail and the toothed rack above it count the hours; a second hammer strikes the half hours. The sizes come from Josien’s own figures and his photographs of its four sides.'],
   roxbury: [null, 'The height, and the width and depth at the hood’s lower moulding, are the dealer’s; every level and width between is read off his photograph against that height, good to a centimetre or two. The fret’s outline is traced from the photograph; the dial’s flowers are drawn after it, not copied petal for petal. The doors are shut, as he shows them.'],

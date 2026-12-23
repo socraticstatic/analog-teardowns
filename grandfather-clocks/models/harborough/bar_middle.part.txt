@@ -1,0 +1,22 @@
+partdown 2
+part "Middle bar" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "cast and file"
+  // both trains run in it; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch a1_plan on xz(-69) { outline = polygon([[-13.6, 1720], [13.6, 1720], [13.6, 1883.6], [-13.6, 1883.6]]) }
+  a1 = extrude(a1_plan, 4.5)
+  sketch a2_plan on xz(-63.5) { outline = circle(d: 5, center: [0, 1768.5]) }
+  a2 = cut(a2_plan, depth: 7)
+  sketch a3_plan on xz(-63.5) { outline = circle(d: 2.4, center: [5, 1817.1]) }
+  a3 = cut(a3_plan, depth: 7)
+  sketch a4_plan on xz(-63.5) { outline = circle(d: 2.4, center: [0, 1855.3]) }
+  a4 = cut(a4_plan, depth: 7)
+  sketch a5_plan on xz(-63.5) { outline = circle(d: 2.4, center: [0, 1816]) }
+  a5 = cut(a5_plan, depth: 7)
+  sketch a6_plan on xz(-63.5) { outline = circle(d: 2.4, center: [9, 1853.9]) }
+  a6 = cut(a6_plan, depth: 7)
+  sketch a7_plan on xz(-63.5) { outline = circle(d: 3.2, center: [-3, 1870]) }
+  a7 = cut(a7_plan, depth: 7)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

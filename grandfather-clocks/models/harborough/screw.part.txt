@@ -1,0 +1,12 @@
+partdown 2
+part "Screw" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#5b4a48"
+  made by "turn"
+  // a flat head with a slot
+  sketch body_plan on xz { half = polygon([[0, -6], [1.6, -6], [1.6, 0], [4, 0], [4, 1.6], [3.4, 2.3], [0, 2.3]]) }
+  body = revolve(body_plan, axis: y)
+  sketch a1_plan on xy(3) { outline = rect(1, 12) }
+  a1 = cut(a1_plan, depth: 1.8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

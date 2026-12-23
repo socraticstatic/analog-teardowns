@@ -1,0 +1,10 @@
+partdown 2
+part "Pallet arbor" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#2e2622"
+  made by "turn"
+  // it lies above the top plate; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch body_plan on xy { half = polygon([[0, 139], [1.2, 139], [1.2, 134], [2.4, 134], [2.4, 58.8], [5, 58.8], [5, 50], [3, 50], [2.7, 25.5], [1.2, 25.5], [1.2, 21.5], [0, 21.5]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

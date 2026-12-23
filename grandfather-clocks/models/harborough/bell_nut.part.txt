@@ -1,0 +1,12 @@
+partdown 2
+part "Bell nut" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#6b5533"
+  made by "file"
+  // measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch a1_plan on xy(2011) { outline = polygon([[-7, -3], [-4, -5], [4, -5], [7, -3], [7, 3], [4, 5], [-4, 5], [-7, 3]]) }
+  a1 = extrude(a1_plan, 4)
+  sketch a2_plan on xy(2016) { outline = circle(d: 5.2, center: [0, 0]) }
+  a2 = cut(a2_plan, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

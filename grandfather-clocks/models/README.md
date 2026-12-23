@@ -25,3 +25,19 @@ Source: https://www.metmuseum.org/art/collection/search/199759 and its four publ
 **Worked out.** How deep the carving is cut, the wheels between the plates that show only in part, the foot of the bell stand, the inside of the half-hour bell, the winding squares, the depth of the alarm's lever.
 
 **Left bare.** The going barrel, weights, pulleys, bob, and the back and inside of the case: no photograph shows them. **Left out.** Pins, washers and springs that no photograph shows.
+
+# The Market Harborough clock
+
+56 solids of the thirty-hour clock of 1725 to 1735 by James Jordan, British Museum 2010,8029.56, modelled part by part in Claude 3D Builds. `harborough/` holds the source of each, `harborough.bin` what `../harborough.js` puts on the running model, and `../live/harborough/` the picture the dial wears. The pieces between the plates were checked against each other at rest: none overlaps another. The chain is drawn link by link on the page itself.
+
+Source: https://www.britishmuseum.org/collection/object/H_2010-8029-56, its record and its two photographs, of the dial and of the movement from behind.
+
+**Licence.** The photographs are © The Trustees of the British Museum, shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). `../live/harborough/dial.webp` (cropped, laid flat, its colors balanced, the hand lifted off) and `castings-form.webp` (the outline and shade of the corner castings) are made from them and are under that same licence. They may not be used commercially.
+
+**Printed there.** Height 33.5 cm, width 26, depth 17. Brass top and bottom plates, four pillars, three bars, the going train in front. Two wheels and an escape wheel, three striking wheels, all with four crossings; a fly with a brass vane; an anchor; a plain steel pendulum rod with a brass-fronted lead bob; an endless chain on brass sprockets with brass shrouds, a brass pulley, a lead ring; a star wheel of twelve; a brass count wheel on the rear bar with a brass spring. The case, the driving weight, the date ring and its works are missing.
+
+**Measured on the photographs against those sizes.** The frame and its openings, the bars, the bell and its stand, the cocks, the crutch, the count wheel and its cuts, the two arbors at the side and their arms, the great wheels and their shrouds, the dial, the hand, the links of the chain, the lead ring. The great wheel's teeth measure 97 to the turn and the dial wheel's 55, give or take one: they are drawn with 96 and 54, which keep time.
+
+**Worked out.** The other tooth counts, the pallets, the hammer's head, the inside of the bell, the width of the pulley, the size of the bob, and the length of the pendulum and of the chain.
+
+**Left out.** The driving weight, the seat board, the nut under the bob, and the wedges, pins and washers the drawn page took from practice.

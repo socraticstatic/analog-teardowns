@@ -1,0 +1,14 @@
+partdown 2
+part "Front cock" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a28a55"
+  made by "file"
+  // measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch a1_plan on xz(-24) { outline = polygon([[-5, 1887], [5, 1887], [4.4, 1898], [3, 1900], [-3, 1900], [-4.4, 1898]]) }
+  a1 = extrude(a1_plan, 3.6)
+  sketch a2_plan on xy(1887) { outline = polygon([[-5, 35.4], [5, 35.4], [5, 20.4], [-5, 20.4]]) }
+  a2 = extrude(a2_plan, 2.4)
+  sketch a3_plan on xz(-19) { outline = circle(d: 2.8, center: [0, 1896.5]) }
+  a3 = cut(a3_plan, depth: 8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -61,7 +61,7 @@ test('the French pendulum comes back into step every ten seconds', () => {
 test('every color on a clock is graded, cited and used, and what rests on practice alone is bare', async () => {
   const { SOURCES, rests } = await import('../grandfather-clocks/sources.js');
   for (const id of Object.keys(IDS)) {
-    const { refs, colors } = SOURCES[id], kinds = new Set(glb(id).materials.map((m) => m.name)), rebuilt = id === 'amsterdam' ? read('amsterdam.js') + read('sources.js').split('\n').filter((l) => /^const (DARK|OTHER)/.test(l)).join('') : '';
+    const { refs, colors } = SOURCES[id], kinds = new Set(glb(id).materials.map((m) => m.name)), rebuilt = /^(amsterdam|harborough)$/.test(id) ? read(`${id}.js`) + read('sources.js').split('\n').filter((l) => /^const (DARK|OTHER)/.test(l)).join('') : '';
     for (const [kind, [grade, ref, covers, material, hex]] of Object.entries(colors)) {
       assert.ok(kinds.has(kind) || rebuilt.includes(`'${kind}'`), `${id} ${kind} is in the model`); assert.match(grade, /^(seen|named)$/); assert.match(refs[ref][1], /^https:/, `${id} ${kind} has a link`); assert.ok(covers && material);
       if (grade === 'seen') assert.match(hex, /^#[0-9a-f]{6}$/, `${id} ${kind} has a sampled shade`);

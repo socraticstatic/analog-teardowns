@@ -45,7 +45,7 @@ export function asPhotographed(data) {
 
 // ---------- pictures laid on solids
 const LIVE = 'live/amsterdam/', pictures = new THREE.TextureLoader();
-const picture = async (name) => { const t = await pictures.loadAsync(`${LIVE}${name}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+export const picture = async (name, from = LIVE) => { const t = await pictures.loadAsync(`${from}${name}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 // the two cameras, worked back from the photographs: the hood's, square on, 3.2 m off with its eye at 2.08 m; the whole case's, from the left
 const SEEN = `
   uniform sampler2D hoodPic, casePic, veneerPic; uniform vec3 sawn; varying vec3 vAt, vN;
@@ -68,7 +68,7 @@ function wears(base, { hood, whole, veneer, box }) {   // the wood of the case, 
   };
   m.customProgramCacheKey = () => `seen${box ? 'box' : ''}`; return m;
 }
-function dialled(base, map, behind, edge) {   // the front of a flat piece shows its place in the photograph of the dial; its edges and back are plain metal
+export function dialled(base, map, behind, edge) {   // the front of a flat piece shows its place in the photograph of the dial; its edges and back are plain metal
   const m = base.clone(); m.color.set('#ffffff'); m.userData = { ...base.userData }; m.toneMapped = false; m.metalness = 0; m.roughness = 0.5; m.envMapIntensity = 0.22;
   const plain = new THREE.Color(edge);
   m.onBeforeCompile = (s) => {
@@ -91,13 +91,13 @@ const onDial = (g, x, y) => { const a = g.attributes.position, uv = new Float32A
 
 // Carving. The outline and the shade are the photograph's own. How far each part stands forward is worked out: from its
 // distance to the nearest edge, and from the light on it.
-async function form(name) {
-  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(`${LIVE}${name}-form.webp`)); i.src = `${LIVE}${name}-form.webp`; });
+export async function form(name, from = LIVE) {
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(`${from}${name}-form.webp`)); i.src = `${from}${name}-form.webp`; });
   const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
   return { w: c.width, h: c.height, px: g.getImageData(0, 0, c.width, c.height).data };
 }
 // place(u, v, height) gives a point in mm; step is the mesh of the sheet in picture points
-function carved({ w, h, px }, step, place, flip = 1) {
+export function carved({ w, h, px }, step, place, flip = 1) {
   const nx = Math.ceil(w / step), ny = Math.ceil(h / step), pos = [], uv = [], ix = [], on = [];
   for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
     const u = i / nx, v = j / ny, k = (Math.min(h - 1, Math.round(v * (h - 1))) * w + Math.min(w - 1, Math.round(u * (w - 1)))) * 4;
@@ -107,7 +107,7 @@ function carved({ w, h, px }, step, place, flip = 1) {
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)]; if (!q.some((n) => on[n])) continue; if (flip > 0) ix.push(q[0], q[2], q[1], q[1], q[2], q[3]); else ix.push(q[0], q[1], q[2], q[1], q[3], q[2]); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
 }
-function cutOut({ w, h, px }) {   // the outline, as a mask the page can read
+export function cutOut({ w, h, px }) {   // the outline, as a mask the page can read
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), d = g.createImageData(w, h); for (let i = 0; i < px.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = px[i]; d.data[i + 3] = 255; } g.putImageData(d, 0, 0);
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
 }
@@ -121,7 +121,7 @@ function without(o, gone, touch = false) {
 
 export async function rebuild({ root, scale, bodiesOf, kindOf, material, made }) {
   const names = ['crest', 'crest-side', 'eagles', 'frieze', 'frieze-side', 'swag', 'oval', 'panel'];
-  const [solids, hood, whole, dial, count, plate, dialBack, veneer, castings, ...rest] = await Promise.all([unpack(THREE, new URL('models/amsterdam.bin', import.meta.url).href, 1), picture('hood'), picture('case'), picture('dial'), picture('count'), picture('plate'), picture('dial-back'), picture('veneer'), form('castings'), ...names.map(picture), ...names.map(form)]);
+  const [solids, hood, whole, dial, count, plate, dialBack, veneer, castings, ...rest] = await Promise.all([unpack(THREE, new URL('models/amsterdam.bin', import.meta.url).href, 1), picture('hood'), picture('case'), picture('dial'), picture('count'), picture('plate'), picture('dial-back'), picture('veneer'), form('castings'), ...names.map((n) => picture(n)), ...names.map((n) => form(n))]);
   veneer.wrapS = veneer.wrapT = THREE.MirroredRepeatWrapping;
   const art = Object.fromEntries(names.map((n, i) => [n, { map: rest[i], form: rest[names.length + i] }]));
   root.updateMatrixWorld(true);

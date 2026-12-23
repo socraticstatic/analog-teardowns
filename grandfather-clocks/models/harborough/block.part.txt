@@ -1,0 +1,12 @@
+partdown 2
+part "Brass block" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#5c4a26"
+  made by "file"
+  // on the top plate with a screw through it; what it held is not recorded; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch a1_plan on xy(1887) { outline = polygon([[-81, 34], [-80, 45], [-69, 50], [-61, 45], [-68, 35]]) }
+  a1 = extrude(a1_plan, 4.4)
+  sketch a2_plan on xy(1892) { outline = circle(d: 3.4, center: [-71, 42]) }
+  a2 = cut(a2_plan, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

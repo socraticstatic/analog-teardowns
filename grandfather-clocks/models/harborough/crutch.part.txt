@@ -1,0 +1,17 @@
+partdown 2
+part "Crutch" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#5b4a48"
+  made by "forge"
+  // a plain rod that ends in a long loop for the pendulum; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  rod = tube(along: [[0, 131, 0.5], [0, 131, -7.5], [0, 131.4, -23.5], [0, 129, -43.5], [0, 128.4, -71.5], [0, 129, -87.5], [0, 130.4, -93.5], [0, 133.5, -95.9], [0, 138, -96.3]], d: 2.7, bend: 2.5)
+  sketch a1_plan on xy(-97.3) { outline = rect(7.4, 17.6, center: [0, 146.1], corner: 3.6) }
+  a1 = extrude(a1_plan, 2)
+  sketch a2_plan on xy(-90) { outline = rect(3.4, 13.6, center: [0, 146.1], corner: 1.6) }
+  a2 = cut(a2_plan, depth: 10)
+  sketch a3_plan on xz(-132.6) { outline = circle(d: 8, center: [0, 0]) }
+  a3 = extrude(a3_plan, 3.2)
+  sketch a4_plan on xz(-128) { outline = circle(d: 4.8, center: [0, 0]) }
+  a4 = cut(a4_plan, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

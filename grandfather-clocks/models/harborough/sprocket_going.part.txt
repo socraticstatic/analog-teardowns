@@ -1,0 +1,40 @@
+partdown 2
+part "Going sprocket" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "cast and turn"
+  // between two brass shrouds, printed; 65 across, read through the crossings of the wheel behind it; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch a1_plan on xz(-48) { outline = circle(d: 65, center: [0, 0]) }
+  a1 = extrude(a1_plan, 1.4)
+  sketch a2_plan on xz(-46.6) { outline = circle(d: 40.8, center: [0, 0]) }
+  a2 = extrude(a2_plan, 6.4)
+  sketch a3_plan on xz(-40.2) { outline = circle(d: 65, center: [0, 0]) }
+  a3 = extrude(a3_plan, 1.4)
+  sketch sp4_p on xz(-44.2) { outline = polygon([[19.6, -1.8], [26, -0.5], [26, 0.5], [19.6, 1.8]]) }
+  sp4 = extrude(sp4_p, 1.6)
+  sketch sp5_p on xz(-44.2) { outline = polygon([[17.874, 8.241], [22.767, 12.567], [22.267, 13.433], [16.074, 11.359]]) }
+  sp5 = extrude(sp5_p, 1.6)
+  sketch sp6_p on xz(-44.2) { outline = polygon([[11.359, 16.074], [13.433, 22.267], [12.567, 22.767], [8.241, 17.874]]) }
+  sp6 = extrude(sp6_p, 1.6)
+  sketch sp7_p on xz(-44.2) { outline = polygon([[1.8, 19.6], [0.5, 26], [-0.5, 26], [-1.8, 19.6]]) }
+  sp7 = extrude(sp7_p, 1.6)
+  sketch sp8_p on xz(-44.2) { outline = polygon([[-8.241, 17.874], [-12.567, 22.767], [-13.433, 22.267], [-11.359, 16.074]]) }
+  sp8 = extrude(sp8_p, 1.6)
+  sketch sp9_p on xz(-44.2) { outline = polygon([[-16.074, 11.359], [-22.267, 13.433], [-22.767, 12.567], [-17.874, 8.241]]) }
+  sp9 = extrude(sp9_p, 1.6)
+  sketch sp10_p on xz(-44.2) { outline = polygon([[-19.6, 1.8], [-26, 0.5], [-26, -0.5], [-19.6, -1.8]]) }
+  sp10 = extrude(sp10_p, 1.6)
+  sketch sp11_p on xz(-44.2) { outline = polygon([[-17.874, -8.241], [-22.767, -12.567], [-22.267, -13.433], [-16.074, -11.359]]) }
+  sp11 = extrude(sp11_p, 1.6)
+  sketch sp12_p on xz(-44.2) { outline = polygon([[-11.359, -16.074], [-13.433, -22.267], [-12.567, -22.767], [-8.241, -17.874]]) }
+  sp12 = extrude(sp12_p, 1.6)
+  sketch sp13_p on xz(-44.2) { outline = polygon([[-1.8, -19.6], [-0.5, -26], [0.5, -26], [1.8, -19.6]]) }
+  sp13 = extrude(sp13_p, 1.6)
+  sketch sp14_p on xz(-44.2) { outline = polygon([[8.241, -17.874], [12.567, -22.767], [13.433, -22.267], [11.359, -16.074]]) }
+  sp14 = extrude(sp14_p, 1.6)
+  sketch sp15_p on xz(-44.2) { outline = polygon([[16.074, -11.359], [22.267, -13.433], [22.767, -12.567], [17.874, -8.241]]) }
+  sp15 = extrude(sp15_p, 1.6)
+  sketch a16_plan on xz(-37.4) { outline = circle(d: 6, center: [0, 0]) }
+  a16 = cut(a16_plan, depth: 12)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

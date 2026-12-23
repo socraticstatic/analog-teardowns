@@ -1,0 +1,15 @@
+partdown 2
+part "Hammer" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#2e2622"
+  made by "forge"
+  // its stem passes the slot in the top plate; its head hides in the bell and is worked out
+  stem = tube(along: [[-64, 68, 1813], [-64, 65.5, 1887], [-64, 65, 1931], [-57, 63, 1957]], d: 5, bend: 30)
+  sketch a1_plan on xz(-68) { outline = rect(17, 10, center: [-51.5, 1960]) }
+  a1 = extrude(a1_plan, 10)
+  sketch a2_plan on xz(-104) { outline = rect(9, 12, center: [-64, 1814]) }
+  a2 = extrude(a2_plan, 40)
+  sketch a3_plan on xz(-112.4) { outline = circle(d: 2.2, center: [-55, 1811.5]) }
+  a3 = extrude(a3_plan, 47.4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

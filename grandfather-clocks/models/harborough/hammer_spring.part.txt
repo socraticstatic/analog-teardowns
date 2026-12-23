@@ -1,0 +1,13 @@
+partdown 2
+part "Hammer spring" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#2e2622"
+  made by "forge"
+  // a broad strap that stands on the bottom plate; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch sp0 on xy(1720) { outline = rect(2.6, 15, center: [-68.5, 81.49]) }
+  sketch sp1 on xy(1777) { outline = rect(2.2, 15, center: [-70, 71.8]) }
+  sketch sp2 on xy(1837) { outline = rect(1.8, 15, center: [-71.5, 61.6]) }
+  sketch sp3 on xy(1877) { outline = rect(1.5, 15, center: [-70.5, 54.8]) }
+  strap = loft([sp0, sp1, sp2, sp3])
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

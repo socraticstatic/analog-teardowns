@@ -6,6 +6,7 @@ import { GLTFLoader } from '../vendor/three-0.160/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/three-0.160/libs/meshopt_decoder.module.js';
 import * as amsterdam from './amsterdam.js';
 import * as comtoise from './comtoise.js';
+import * as harborough from './harborough.js';
 import { DATES, dateTurn } from './dates.js';
 import { plain, FACES, face as picture, hand, lay } from './faces.js';
 import { BARE, SOURCES, WORDS, rests } from './sources.js';
@@ -30,7 +31,9 @@ export const KIND = {
 const FORGED = { iron: [0.56, 0.2], ironBright: [0.4, 0.09], bronze: [0.44, 0.1], lead: [0.5, 0.26], brass: [0.4, 0.06], sheet: [0.6, 0.26] };
 // the Amsterdam movement: brushed plates, a dull gray bell, a count wheel gone green and brown, wheels gone dark
 const WORN = { plate: [0.42, 0.12, 'brushed'], brass: [0.34, 0.03, '', 1], count: [0.5, 0.34], castIron: [0.5, 0.04, '', 0.45], trainDark: [0.45, 0.06], ironBright: [0.38, 0.08], iron: [0.5, 0.14], brassCast: [0.5, 0.12], dialDark: [0.6, 0.4] };
-const REBUILT = { amsterdam, comtoise }, WORKED = { amsterdam: WORN, comtoise: FORGED };
+// Market Harborough: dull, handled brass with dust on it, rusted steel, a pitted bell
+const AGED = { plate: [0.7, 0.05, '', 0], brass: [0.38, 0.05, '', 0.95], count: [0.6, 0.05, '', 0], brassCast: [0.44, 0.07, '', 0.95], strap: [0.6, 0.08, '', 0], castIron: [0.52, 0.16, '', 0], ironBright: [0.55, 0.16], iron: [0.6, 0.2], sheet: [0.45, 0.12], trainDark: [0.55, 0.1], lead: [0.75, 0.4] };
+const REBUILT = { amsterdam, comtoise, harborough }, WORKED = { amsterdam: WORN, comtoise: FORGED, harborough: AGED };
 // what no source gives a colour to: bare plaster
 const PLASTER = { color: BARE, rough: 0.95, metal: 0, pale: 1 };
 const GRAIN = `
@@ -40,7 +43,7 @@ const GRAIN = `
 function make(spec, map, clip) {
   const m = new THREE.MeshStandardMaterial({ color: spec.color, roughness: spec.rough, metalness: spec.metal, map: map ?? null, side: THREE.DoubleSide, transparent: !!spec.clear, opacity: spec.clear ?? 1, depthWrite: !spec.clear });
   m.envMapIntensity = spec.metal ? 1 : spec.pale ? 0.36 : 0.55; if (!spec.metal && spec.color !== '#f7f3e8') m.color.multiplyScalar(spec.pale || spec.seen ? 1 : 0.8);
-  m.userData = { clear: spec.clear ?? 1 }; if (spec.seen) { m.toneMapped = false; if (spec.forged) plain(m.color); if (!spec.metal) m.envMapIntensity = 0.3; }   // a sampled shade is shown as sampled
+  m.userData = { clear: spec.clear ?? 1 }; if (spec.seen) { m.toneMapped = false; if (spec.forged && spec.metal) plain(m.color); if (!spec.metal) m.envMapIntensity = 0.3; }   // a sampled shade is shown as sampled
   if (clip) { m.clippingPlanes = [clip]; m.clipShadows = true; m.shadowSide = THREE.DoubleSide; }
   if (spec.forged) {
     m.onBeforeCompile = (s) => {

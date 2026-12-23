@@ -1,0 +1,18 @@
+partdown 2
+part "Locking arbor" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#7d5a54"
+  made by "forge and file"
+  // the upper of two, with a flat arm to the hoop wheel, a tail in front and the detent that drops into the count wheel; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch a1_plan on xz(-106.2) { outline = rect(4.6, 5.2, center: [52.5, 1832.8]) }
+  a1 = extrude(a1_plan, 73.6)
+  sketch a2_plan on xz(-112) { outline = circle(d: 2.2, center: [52.5, 1832.8]) }
+  a2 = extrude(a2_plan, 91)
+  sketch a3_plan on xy(1833.2) { outline = polygon([[52.5, 59], [33, 59], [21, 58], [20, 68], [33, 69], [52.5, 82]]) }
+  a3 = extrude(a3_plan, 1.8)
+  sketch a4_plan on xz(-25.6) { outline = polygon([[49, 1834.4], [59, 1837], [81, 1841.8], [81, 1839.4], [59, 1823.4], [51, 1829]]) }
+  a4 = extrude(a4_plan, 1.8)
+  sketch a5_plan on xz(-116.2) { outline = polygon([[55, 1830.4], [50, 1830.4], [3, 1845.6], [-0.6, 1844], [-1.2, 1842.6], [-6, 1842.6], [-5.4, 1847.4], [2.8, 1850.8], [55, 1835.6]]) }
+  a5 = extrude(a5_plan, 4.2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

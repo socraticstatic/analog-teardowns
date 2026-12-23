@@ -1,0 +1,10 @@
+partdown 2
+part "Striking great arbor" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#5b4a48"
+  made by "turn"
+  // worked out
+  sketch body_plan on xy { half = polygon([[0, 113], [2.4, 113], [2.4, 106.5], [3, 106.5], [3, 69.8], [2.4, 69.8], [2.4, 68.4], [0, 68.4]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

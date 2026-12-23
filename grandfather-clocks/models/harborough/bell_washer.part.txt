@@ -1,0 +1,10 @@
+partdown 2
+part "Bell washer" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#6b5a4a"
+  made by "turn"
+  // measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch body_plan on xz { half = polygon([[4, 2010.1], [12, 2009.95], [12.2, 2010.5], [4, 2011]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

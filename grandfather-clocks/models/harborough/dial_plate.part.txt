@@ -1,0 +1,14 @@
+partdown 2
+part "Dial plate" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "cast and file"
+  // 26 cm, printed; the square hole for the lost date ring; measured on the photograph of the dial against its printed width, 26 cm
+  sketch a1_plan on xz(-2.2) { outline = rect(260, 260) }
+  a1 = extrude(a1_plan, 2.2)
+  sketch a2_plan on xz(1) { outline = rect(11.8, 11.4, center: [-0.1, -44]) }
+  a2 = cut(a2_plan, depth: 4)
+  sketch a3_plan on xz(1) { outline = circle(d: 10, center: [0, 0]) }
+  a3 = cut(a3_plan, depth: 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

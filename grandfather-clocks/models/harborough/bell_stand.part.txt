@@ -1,0 +1,19 @@
+partdown 2
+part "Bell stand" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#6d4236"
+  made by "forge"
+  // a square post on a long flat foot; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch a1_plan on xy(1887) { outline = polygon([[15, 51], [15, 64], [23, 72], [37, 77], [51, 76], [64, 72], [66, 64], [59, 57], [47, 51], [33, 49], [23, 48]]) }
+  a1 = extrude(a1_plan, 2)
+  sketch bs0 on xy(1888) { outline = rect(8, 8, center: [22, 63]) }
+  sketch bs1 on xy(1917) { outline = rect(7.4, 7.4, center: [26.5, 63]) }
+  sketch bs2 on xy(1943) { outline = rect(7, 7, center: [26, 64]) }
+  sketch bs3 on xy(1975) { outline = rect(7, 7, center: [19, 70]) }
+  sketch bs4 on xy(1995) { outline = rect(7, 7, center: [9, 76]) }
+  sketch bs5 on xy(2006) { outline = rect(7.4, 7.4, center: [2, 79]) }
+  post = loft([bs0, bs1, bs2, bs3, bs4, bs5])
+  sketch a2_plan on xy(2004) { outline = circle(d: 5, center: [2, 79]) }
+  a2 = extrude(a2_plan, 14)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

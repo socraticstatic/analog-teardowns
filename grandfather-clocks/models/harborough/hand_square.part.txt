@@ -1,0 +1,10 @@
+partdown 2
+part "Square and pin" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#5b4a48"
+  made by "file"
+  // the end of the pipe and the pin that keeps the hand on, as the photograph shows
+  sketch a1_plan on xz(-6) { outline = rect(4.5, 4.5) }
+  a1 = extrude(a1_plan, 9.2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

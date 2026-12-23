@@ -1,0 +1,14 @@
+partdown 2
+part "Count wheel spring" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#7d6e70"
+  made by "saw and bend"
+  // a slit plate that holds the wheel to its stud; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch a1_plan on xz(-118) { outline = polygon([[24, 10], [-10, 14.3], [-15, -31], [14, -28]]) }
+  a1 = extrude(a1_plan, 1.1)
+  sketch a2_plan on xz(-115) { outline = polygon([[-0.6, -1], [-6.2, -32], [-4, -32], [1, -1]]) }
+  a2 = cut(a2_plan, depth: 4)
+  sketch a3_plan on xz(-115) { outline = circle(d: 3.8, center: [0, 0]) }
+  a3 = cut(a3_plan, depth: 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

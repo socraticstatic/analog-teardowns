@@ -1,0 +1,40 @@
+partdown 2
+part "Count wheel" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a08a5e"
+  made by "saw and file"
+  // the cuts at 11.6, -34, -76, -113, -145 and -175 degrees in the photograph fit the count from 1 to 12, so the hidden ones follow it; a raised rim round a thinner middle; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch a1_plan on xz(-116) { outline = circle(d: 80, center: [0, 0]) }
+  a1 = extrude(a1_plan, 3)
+  sketch a2_plan on xz(-112) { outline = polygon([[-33.433, -2.594], [-41.87, -3.63], [-41.504, -6.607], [-33.067, -5.571]]) }
+  a2 = cut(a2_plan, depth: 5)
+  sketch a3_plan on xz(-112) { outline = polygon([[-28.398, -17.834], [-35.387, -22.672], [-33.68, -25.138], [-26.691, -20.3]]) }
+  a3 = cut(a3_plan, depth: 5)
+  sketch a4_plan on xz(-112) { outline = polygon([[-14.47, -30.251], [-17.791, -38.075], [-15.03, -39.247], [-11.709, -31.423]]) }
+  a4 = cut(a4_plan, depth: 5)
+  sketch a5_plan on xz(-112) { outline = polygon([[6.605, -32.877], [8.65, -41.127], [11.562, -40.405], [9.517, -32.155]]) }
+  a5 = cut(a5_plan, depth: 5)
+  sketch a6_plan on xz(-112) { outline = polygon([[26.745, -20.229], [33.747, -25.048], [35.448, -22.577], [28.446, -17.758]]) }
+  a6 = cut(a6_plan, depth: 5)
+  sketch a7_plan on xz(-112) { outline = polygon([[33.116, 5.276], [41.442, 6.987], [40.838, 9.926], [32.512, 8.214]]) }
+  a7 = cut(a7_plan, depth: 5)
+  sketch a8_plan on xz(-112) { outline = polygon([[16.858, 28.988], [20.798, 36.52], [18.139, 37.911], [14.199, 30.379]]) }
+  a8 = cut(a8_plan, depth: 5)
+  sketch a9_plan on xz(-112) { outline = polygon([[-14.281, 30.341], [-18.241, 37.862], [-20.896, 36.464], [-16.935, 28.943]]) }
+  a9 = cut(a9_plan, depth: 5)
+  sketch a10_plan on xz(-112) { outline = polygon([[-16.676, 29.093], [-21.228, 36.271], [-23.762, 34.664], [-19.209, 27.486]]) }
+  a10 = cut(a10_plan, depth: 5)
+  sketch a11_plan on xz(-112) { outline = polygon([[-21.127, 26.041], [-26.772, 32.396], [-29.015, 30.404], [-23.37, 24.049]]) }
+  a11 = cut(a11_plan, depth: 5)
+  sketch a12_plan on xz(-112) { outline = polygon([[-26.745, 20.229], [-33.747, 25.048], [-35.448, 22.577], [-28.446, 17.758]]) }
+  a12 = cut(a12_plan, depth: 5)
+  sketch a13_plan on xz(-112) { outline = polygon([[-31.774, 10.718], [-39.942, 13.072], [-40.773, 10.19], [-32.605, 7.836]]) }
+  a13 = cut(a13_plan, depth: 5)
+  sketch a14_plan on xz(-114.4) { outline = circle(d: 57, center: [0, 0]) }
+  a14 = cut(a14_plan, depth: 2.6)
+  sketch a15_plan on xz(-112) { outline = polygon([[-15.491, 29.741], [-19.751, 37.097], [-22.347, 35.593], [-18.087, 28.238]]) }
+  a15 = cut(a15_plan, depth: 5)
+  sketch a16_plan on xz(-112) { outline = circle(d: 4, center: [0, 0]) }
+  a16 = cut(a16_plan, depth: 5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

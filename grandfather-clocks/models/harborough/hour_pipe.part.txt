@@ -1,0 +1,10 @@
+partdown 2
+part "Pipe of the hand" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "turn"
+  // worked out
+  sketch body_plan on xy { half = polygon([[3.6, 23], [4.4, 23], [4.4, -15.6], [3.6, -15.6]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

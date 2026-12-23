@@ -33,19 +33,19 @@ const VIEWS = [
     text: () => (oneHand() ? 'One hand is all it has. The ring is marked in quarters of an hour, and it is read to the nearest one. Slide to turn the hand on.' : 'It keeps your time while you watch, at its own beat. Slide to turn the hands on, and the wheels behind the dial go with them.'),
     basis: (d) => first(d.text.truthCase), slide: ['Hands turned on', (v) => (v < 0.005 ? 'not at all' : `${Math.floor(v * 12)} h ${String(Math.floor(v * 720 % 60)).padStart(2, '0')} min`), 0], az: 13, el: 4, frame: ['dial', 'hands'], room: 1.22, across: 1.38, name: /^$/ },
   { id: 'clock', nav: 'Clock', title: () => (bared() && S.values.clock >= 0.5 ? 'The movement, by itself' : 'The clock, whole'), text: (d) => (S.values.clock < 0.5 ? d.text.cover.text : caseless() ? behind() : 'Sawn open just behind its face. The weights hang on their lines and turn the wheels behind the dial; the pendulum hangs behind them and sets the pace.'), basis: (d) => first(d.text.truthCase),
-    slide: ['Front of the case cut away', percent, 0], az: 24, el: 7, show: (b) => b.group !== 'none', room: 1.08, name: /^(dial plate|dial|bob|pendulum bob|pear|going weight|weight|seat-board)$/i },
+    slide: ['Front of the case cut away', percent, 0], az: 24, el: 7, show: (b) => b.group !== 'none', room: 1.08, name: /^(dial plate|dial|bob|pendulum bob|pear|going weight|weight|pulley|chain pulley|suspension spring|seat-board)$/i },
   { id: 'going', nav: 'Going', title: () => 'The train that keeps time',
     text: () => { const n = turnsAnHour(); return `The weight pulls on the first wheel, and each wheel turns the next one faster. The last goes round ${n ? `${n} times an hour` : 'fastest'}, and the pendulum holds it back.`; },
     basis: () => 'Speed it up and only the wheels run ahead: the pendulum is shown at its true pace.',
-    slide: ['Speed', (v) => (v < 0.02 ? 'true pace' : `${Math.round(pace(v))} times`), 0], az: 38, el: 14, solid: ['going', 'esc', 'motion'], gone: ['dial', 'front', 'case', 'weights', 'strikeweight', 'hands', 'pend', 'seat'], frame: ['going', 'esc'], room: 1.1, name: /wheel|barrel|pallet|escape|verge|crown|cannon/i },
+    slide: ['Speed', (v) => (v < 0.02 ? 'true pace' : `${Math.round(pace(v))} times`), 0], az: 38, el: 14, solid: ['going', 'esc', 'motion'], gone: ['dial', 'front', 'case', 'weights', 'strikeweight', 'hands', 'pend', 'seat'], frame: ['going', 'esc'], room: 1.1, name: /wheel|barrel|click|pallet|escape|verge|crown|cannon/i },
   { id: 'escapement', nav: 'Escapement', title: () => (S.clock.id === 'comtoise' ? 'The tick, from a crown wheel' : 'The tick, up close'),
     text: () => (S.clock.id === 'comtoise' ? 'Two flags on the verge take turns to stop the crown wheel. Each swing lets it on by half a tooth, and the tooth pushes back enough to keep the pendulum going.' : 'The two arms of the anchor take turns to stop the wheel. Each swing lets it on by half a tooth, and the tooth pushes back enough to keep the pendulum going.'),
     basis: () => 'Watch the wheel after each tick: the swing carries on a little, and presses it back.',
     slide: ['One swing there and back', percent, 0], play: 9, loop: true, az: 16, el: 10, solid: ['esc'], faint: 0.94, gone: ['dial', 'front', 'case', 'weights', 'strikeweight', 'hands', 'strike', 'frame', 'seat'], frame: ['esc'], room: 1.15, name: /pallet|anchor|escape|crown|verge/i },
   { id: 'apart', nav: 'Apart', title: () => 'Taken apart, in order', text: (d) => d.text.note.replace(/\s+/g, ' '), basis: () => `The order is the one on the ink page, where each step is explained: <a href="${CLOCKS[S.clock.id][1]}-teardown.html">see it drawn</a>.`,
-    slide: ['Step', (v) => { const n = stepAt(S.clock, v), all = S.clock.data.steps; return v < 0.02 ? 'whole' : all[n]; }, 1], az: 52, el: 13, gone: ['case'], spread: true, frame: ['dial', 'going', 'strike', 'frame', 'front', 'esc', 'motion', 'hands', 'seat'], room: 1.04, name: /dial plate|^dial$|back plate|^bell$|hour bell|escape wheel|minute hand|countwheel|count wheel|great wheel|cage|front bar|rear bar|pallets/i },
+    slide: ['Step', (v) => { const n = stepAt(S.clock, v), all = S.clock.data.steps; return v < 0.02 ? 'whole' : all[n]; }, 1], az: 52, el: 13, gone: ['case'], spread: true, frame: ['dial', 'going', 'strike', 'frame', 'front', 'esc', 'motion', 'hands', 'seat'], room: 1.04, name: /dial plate|^dial$|back plate|back cock|^bell$|hour bell|escape wheel|minute hand|countwheel|count wheel|great wheel|cage|front bar|rear bar|pallets/i },
   { id: 'sources', nav: 'Sources', title: () => 'What the color rests on', list: true,
-    text: () => 'A piece has color only where its shade was taken from a photograph. Everything else stays bare, in plaster.', basis: (d) => { const all = Object.values(d.parts), n = all.filter((p) => p[2] === 'practice').length; return `${all.length - n} of ${all.length} kinds of piece are drawn from a photograph, a drawing or a record. ${n === 1 ? 'The other is' : `The other ${n} are`} set out from the trade’s practice, and bare unless a photograph shows what they are made of.`; },
+    text: () => 'A piece has color only where its shade was taken from a photograph. Everything else stays bare, in plaster.', basis: (d) => { const all = Object.values(d.parts), of = (how) => all.filter((p) => p[2] === how).length, n = of('practice'), r = of('record'); return `${all.length - n - r} of ${all.length} kinds of piece are drawn from a photograph, a drawing or a record. ${r ? `The clock’s record names ${n ? r : `the other ${r}`} and gives no shape: that is worked out. ` : ''}${n ? `${n === 1 ? 'The other is' : `The other ${n} are`} set out from the trade’s practice, and bare unless a photograph shows what they are made of.` : ''}`.trim(); },
     slide: ['', () => '', 0], az: 24, el: 7, room: 1.08, name: /^$/ },
 ];
 const S = { n: -1, clock: null, playing: false, swings: 0, train: 0, set: 0, still: calm.matches, values: Object.fromEntries(VIEWS.map((v) => [v.id, v.slide[2]])) };
@@ -112,7 +112,8 @@ function dress() {
   }
   c.root.traverse((o) => { if (o.isMesh && o.userData.group) { o.castShadow = !fade[o.userData.group] && o.material.userData.clear === 1; o.renderOrder = fade[o.userData.group] ? 2 : 0; } });
   // what the camera has to hold, and where the paper stands behind it
-  const box = new Box3(); for (const b of c.bodies) if (v.frame ? v.frame.includes(b.group) && !/hook|cord|line|washer|chain/.test(b.part) : true) box.union(b.box);
+  const box = new Box3(), crown = (b) => v.id === 'time' && c.id === 'harborough' && /^bell/.test(b.part);   // its bell stands clear above the dial
+  for (const b of c.bodies) if (v.frame ? (v.frame.includes(b.group) && !/hook|cord|line|washer|chain/.test(b.part)) || crown(b) : true) box.union(b.box);
   if (!v.frame) c.root.traverse((o) => { if (o.isMesh && o.userData.group === 'case') box.union(new Box3().setFromObject(o)); });
   // a faint bell, or a faint post that runs off the page, says nothing here and crowds what does
   const tall = box.getSize(new Vector3()).y; for (const b of c.bodies) b.quiet = fade[b.group] > 0 && (/^bell/.test(b.part) || b.size.y > tall * 1.4 || (b.group === 'strike' && b.box.max.y > box.max.y + tall * 0.05));
@@ -184,10 +185,10 @@ function names(dt) {
   const rank = (b) => b.size.length() + (marks.shown(key(b)) ? 1e6 : 0);
   const off = bared() && S.values.clock > 0.02, name = off ? /^(bell|crown wheel|snail|rack|fly|large detent)$/i : v.name;
   if (showing) for (const b of S.clock.bodies.slice().sort((a, c) => rank(c) - rank(a))) {
-    if (!name.test(b.name) || (off && OFF.includes(b.group)) || /washer|pin$|screw|spring|collet|stud|gathering/i.test(b.name) || seen.has(b.name) || fade[b.group] || (v.frame && !v.frame.includes(b.group)) || list.length >= (small ? 4 : 8)) continue;
+    if (!name.test(b.name) || (off && OFF.includes(b.group)) || /washer|pin$|screw|(?<!suspension )spring|collet|stud|gathering/i.test(b.name) || seen.has(b.name) || fade[b.group] || (v.frame && !v.frame.includes(b.group)) || list.length >= (small ? 4 : 8)) continue;
     p.copy(b.spot); if (v.spread) p.addScaledVector(b.away, 1); p.project(camera); if (p.z > 1) continue;
     const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H, s = marks.slack(key(b)); if (sx < frame.left - s || sx > W + s || sy < frame.top - s || sy > H - frame.bottom + s) continue;
-    seen.add(b.name); list.push({ key: key(b), name: b.name[0].toUpperCase() + b.name.slice(1), note: S.clock.data.parts[b.part]?.[2] === 'practice' ? 'worked out' : '', x: sx, y: sy });
+    seen.add(b.name); list.push({ key: key(b), name: b.name[0].toUpperCase() + b.name.slice(1), note: { practice: 'worked out', record: 'shape worked out' }[S.clock.data.parts[b.part]?.[2]] ?? '', x: sx, y: sy });
   }
   // names stand clear of the clock where there is room for them
   let wall = [W, 0]; if (list.length && !small) for (const b of S.clock.bodies) if (!fade[b.group] && b.node.visible && (!v.frame || v.frame.includes(b.group))) for (let i = 0; i < 8; i++) {
