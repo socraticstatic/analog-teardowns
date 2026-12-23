@@ -1,0 +1,12 @@
+partdown 2
+part "Bell nut" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#4a4a4c"
+  made by "forge, then file"
+  // square, with the end of the stand through it; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm
+  sketch a1_plan on xy(1963.2) { outline = rect(11.6, 11.6, center: [0, 64], corner: 0.8, turn: 20 deg) }
+  a1 = extrude(a1_plan, 3.6)
+  sketch a2_plan on xy(1966.8) { outline = circle(d: 4, center: [0, 64]) }
+  a2 = extrude(a2_plan, 1.6)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

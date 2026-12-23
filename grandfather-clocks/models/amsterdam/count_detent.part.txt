@@ -1,0 +1,14 @@
+partdown 2
+part "Count wheel detent" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#8d8f92"
+  made by "forge, then file"
+  // measured on the photograph of the movement from behind, against the dial plate, 26.7 cm
+  sketch a1_plan on xz(-101.4) { outline = polygon([[8.003, -3.309], [57.366, -47.075], [56.349, -48.602], [6.476, -5.854]]) }
+  a1 = extrude(a1_plan, 2)
+  sketch a2_plan on xz(-104.5) { outline = polygon([[8.511, -1.782], [3.931, 3.307], [-2.176, -1.528], [2.659, -5.599]]) }
+  a2 = extrude(a2_plan, 5.5)
+  sketch a3_plan on xz(-101.4) { outline = polygon([[57.366, -47.075], [52.532, -51.146], [53.295, -51.91], [57.875, -48.347]]) }
+  a3 = extrude(a3_plan, 3.2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Alarm stud" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#8d8f92"
+  made by "forge, then file"
+  // the bar from the plate that carries the wheel; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm; its depth is worked out
+  sketch a1_plan on xz(-104) { outline = polygon([[76.463, 1860.02], [65.14, 1860.402], [65.14, 1855.695], [76.463, 1855.567]]) }
+  a1 = extrude(a1_plan, 2.4)
+  sketch a2_plan on xz(-104) { outline = rect(6, 5, center: [62.14, 1858.048]) }
+  a2 = extrude(a2_plan, 8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

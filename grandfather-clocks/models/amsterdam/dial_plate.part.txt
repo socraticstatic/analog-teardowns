@@ -1,0 +1,10 @@
+partdown 2
+part "Dial plate" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#b79a63"
+  made by "custom"
+  // 26.7 cm square, printed; its feet as the side view shows them
+  sketch a1_plan on xz(-2) { outline = rect(267, 267, center: [0, 0]) }
+  a1 = extrude(a1_plan, 2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

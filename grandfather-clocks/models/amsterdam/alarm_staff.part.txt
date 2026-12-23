@@ -1,0 +1,11 @@
+partdown 2
+part "Alarm staff and hammer" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#4a4a4c"
+  made by "forge"
+  // the upright staff and its bent arm to the bell; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm; its bend from the side view
+  sketch a1_plan on xy(1833.155) { outline = circle(d: 2.4, center: [75.263, 94]) }
+  a1 = extrude(a1_plan, 68)
+  arm = tube(along: [[75.263, 94, 1896.171], [55.263, 93.6, 1895.571], [34, 93.2, 1896.571], [29.5, 92, 1902.671]], d: 2.4, bend: 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

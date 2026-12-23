@@ -1,0 +1,10 @@
+partdown 2
+part "Alarm lever" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#8d8f92"
+  made by "forge, then file"
+  // a bright arm out from between the plates, turned down over the wheel; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm; its depth is worked out
+  sketch a1_plan on xz(-89.6) { outline = polygon([[64.822, 1883.048], [72.137, 1883.939], [76.272, 1884.575], [80.407, 1881.267], [81.17, 1875.924], [76.272, 1875.669], [75.763, 1879.995], [72.137, 1879.995], [64.822, 1879.232]]) }
+  a1 = extrude(a1_plan, 1.8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

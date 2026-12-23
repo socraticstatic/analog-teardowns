@@ -1,0 +1,14 @@
+partdown 2
+part "Bell stand" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#8d8f92"
+  made by "forge"
+  // a strap that rises from behind the front plate and turns under the bell; its foot is worked out
+  sketch a1_plan on yz(-3) { outline = polygon([[37.4, 1889], [39.8, 1889], [39.8, 1890], [44, 1894], [52, 1896.8], [61, 1897.4], [61, 1899.8], [51, 1899], [42, 1895.4], [37.4, 1892]]) }
+  a1 = extrude(a1_plan, 6)
+  sketch a2_plan on xz(-39.8) { outline = polygon([[-3, 1889], [8, 1889], [8, 1872], [15, 1872], [15, 1892], [-3, 1892]]) }
+  a2 = extrude(a2_plan, 2.4)
+  sketch a3_plan on xy(1897.4) { outline = circle(d: 5, center: [0, 64]) }
+  a3 = extrude(a3_plan, 65)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

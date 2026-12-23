@@ -1,0 +1,12 @@
+partdown 2
+part "Alarm arbor" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#8d8f92"
+  made by "turn, then pin"
+  // it ends beyond the pulley in a cross pin; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm
+  sketch body_plan on xz { half = polygon([[0, 0], [1.4, 0], [1.4, 17.4], [1, 17.8], [0, 17.8]]) }
+  body = revolve(body_plan, axis: y)
+  sketch pin_plan on xz(-4.6) { outline = circle(d: 1, center: [0, 15.6]) }
+  pin = extrude(pin_plan, 9.2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

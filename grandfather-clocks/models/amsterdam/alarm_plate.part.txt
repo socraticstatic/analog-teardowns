@@ -1,0 +1,18 @@
+partdown 2
+part "Alarm bracket" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#7d5a44"
+  made by "cut"
+  // a plate on two screws, a lug above and below for the staff; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm
+  sketch a1_plan on xz(-98.2) { outline = polygon([[64.051, 1867.911], [47.848, 1867.911], [47.848, 1887.405], [55.696, 1887.405], [55.696, 1898.291], [64.051, 1898.291]]) }
+  a1 = extrude(a1_plan, 2.2)
+  sketch a2_plan on xy(1898.271) { outline = rect(28, 8, center: [65.763, 94.2]) }
+  a2 = extrude(a2_plan, 2.2)
+  sketch a3_plan on xy(1834.189) { outline = polygon([[56, 90.2], [79.763, 90.2], [79.763, 98.2], [67, 98.2], [67, 93.3], [56, 93.3]]) }
+  a3 = extrude(a3_plan, 2.2)
+  sketch a4_plan on xy(1901.271) { outline = circle(d: 2.6, center: [75.263, 94]) }
+  a4 = cut(a4_plan, depth: 4)
+  sketch a5_plan on xy(1837.189) { outline = circle(d: 2.6, center: [75.263, 94]) }
+  a5 = cut(a5_plan, depth: 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

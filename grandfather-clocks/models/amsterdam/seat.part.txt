@@ -1,0 +1,14 @@
+partdown 2
+part "Seat board" {
+  material "Oak" (density: 720 kg/m3)
+  color "#3a2c25"
+  made by "saw"
+  // dark oak, notched for the pendulum and housed once at the back; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm
+  sketch a1_plan on xy(1666.4) { outline = rect(286, 136, center: [0, 78]) }
+  a1 = extrude(a1_plan, 22.4)
+  sketch a2_plan on xy(1690) { outline = rect(60, 50, center: [-6, 136]) }
+  a2 = cut(a2_plan, depth: 26)
+  sketch a3_plan on xy(1690) { outline = rect(19, 12, center: [-103.015, 146]) }
+  a3 = cut(a3_plan, depth: 26)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

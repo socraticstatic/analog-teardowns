@@ -1,0 +1,10 @@
+partdown 2
+part "Count wheel hub" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#4a4a4c"
+  made by "turn, then pin"
+  // a collet and cross pin; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm
+  sketch body_plan on xy { half = polygon([[0, 105.2], [1.9, 105.2], [1.9, 103.4], [4.4, 103.4], [5.2, 102.6], [5.2, 100.65], [2.9, 100.65], [2.9, 97.85], [0, 97.85]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -12,7 +12,8 @@ import numpy as np
 import fast_simplification as fs
 
 # triangles for the parts that need fewer than they were exported with
-TARGET = {'bell': 5200, 'go_lead': 3600, 'st_lead': 3600, 'eye': 1500, 'pear': 2600}
+TARGET = {'bell': 5200, 'go_lead': 3600, 'st_lead': 3600, 'eye': 1500, 'pear': 2600,
+          'column_left': 15000, 'column_right': 15000, 'capital': 17000, 'rope': 6000, 'half_bell': 4000}
 
 def load(path):
     raw = open(path, 'rb').read()

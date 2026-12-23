@@ -1,0 +1,79 @@
+partdown 2
+part "Left column" {
+  material "Walnut" (density: 640 kg/m3)
+  color "#4a2a1c"
+  made by "custom"
+  // one strand, its turns read off the photograph, the left and right columns wound opposite ways; measured on the photograph of the hood against the printed dial plate, 26.7 cm
+  sketch s0 on xy(1644.241) { outline = circle(d: 22.6, center: [-0, -0]) }
+  sketch s1 on xy(1646.913) { outline = circle(d: 22.569, center: [-1.043, -0.282]) }
+  sketch s2 on xy(1649.586) { outline = circle(d: 22.538, center: [-2.105, 0.484]) }
+  sketch s3 on xy(1652.259) { outline = circle(d: 22.508, center: [-2.444, 2.127]) }
+  sketch s4 on xy(1654.932) { outline = circle(d: 22.477, center: [-1.54, 4.036]) }
+  sketch s5 on xy(1657.605) { outline = circle(d: 22.446, center: [0.677, 5.357]) }
+  sketch s6 on xy(1662.377) { outline = circle(d: 22.391, center: [3.596, 4.028]) }
+  sketch s7 on xy(1667.15) { outline = circle(d: 22.336, center: [5.247, 1.277]) }
+  sketch s8 on xy(1671.923) { outline = circle(d: 22.281, center: [5.045, -1.925]) }
+  sketch s9 on xy(1676.696) { outline = circle(d: 22.226, center: [3.063, -4.447]) }
+  sketch s10 on xy(1681.469) { outline = circle(d: 22.171, center: [0, -5.4]) }
+  sketch s11 on xy(1685.86) { outline = circle(d: 22.12, center: [-3.174, -4.369]) }
+  sketch s12 on xy(1690.251) { outline = circle(d: 22.069, center: [-5.136, -1.669]) }
+  sketch s13 on xy(1694.642) { outline = circle(d: 22.019, center: [-5.136, 1.669]) }
+  sketch s14 on xy(1699.033) { outline = circle(d: 21.968, center: [-3.174, 4.369]) }
+  sketch s15 on xy(1703.424) { outline = circle(d: 21.917, center: [-0, 5.4]) }
+  sketch s16 on xy(1708.006) { outline = circle(d: 21.865, center: [3.174, 4.369]) }
+  sketch s17 on xy(1712.588) { outline = circle(d: 21.812, center: [5.136, 1.669]) }
+  sketch s18 on xy(1717.169) { outline = circle(d: 21.759, center: [5.136, -1.669]) }
+  sketch s19 on xy(1721.751) { outline = circle(d: 21.706, center: [3.174, -4.369]) }
+  sketch s20 on xy(1726.333) { outline = circle(d: 21.653, center: [0, -5.4]) }
+  sketch s21 on xy(1730.629) { outline = circle(d: 21.604, center: [-3.174, -4.369]) }
+  sketch s22 on xy(1734.924) { outline = circle(d: 21.554, center: [-5.136, -1.669]) }
+  sketch s23 on xy(1739.22) { outline = circle(d: 21.505, center: [-5.136, 1.669]) }
+  sketch s24 on xy(1743.515) { outline = circle(d: 21.455, center: [-3.174, 4.369]) }
+  sketch s25 on xy(1747.811) { outline = circle(d: 21.406, center: [-0, 5.4]) }
+  sketch s26 on xy(1752.202) { outline = circle(d: 21.355, center: [3.174, 4.369]) }
+  sketch s27 on xy(1756.593) { outline = circle(d: 21.304, center: [5.136, 1.669]) }
+  sketch s28 on xy(1760.984) { outline = circle(d: 21.254, center: [5.136, -1.669]) }
+  sketch s29 on xy(1765.375) { outline = circle(d: 21.203, center: [3.174, -4.369]) }
+  sketch s30 on xy(1769.766) { outline = circle(d: 21.152, center: [0, -5.4]) }
+  sketch s31 on xy(1774.062) { outline = circle(d: 21.103, center: [-3.174, -4.369]) }
+  sketch s32 on xy(1778.357) { outline = circle(d: 21.053, center: [-5.136, -1.669]) }
+  sketch s33 on xy(1782.653) { outline = circle(d: 21.004, center: [-5.136, 1.669]) }
+  sketch s34 on xy(1786.948) { outline = circle(d: 20.954, center: [-3.174, 4.369]) }
+  sketch s35 on xy(1791.244) { outline = circle(d: 20.905, center: [0, 5.4]) }
+  sketch s36 on xy(1795.73) { outline = circle(d: 20.853, center: [3.174, 4.369]) }
+  sketch s37 on xy(1800.217) { outline = circle(d: 20.801, center: [5.136, 1.669]) }
+  sketch s38 on xy(1804.703) { outline = circle(d: 20.749, center: [5.136, -1.669]) }
+  sketch s39 on xy(1809.19) { outline = circle(d: 20.698, center: [3.174, -4.369]) }
+  sketch s40 on xy(1813.676) { outline = circle(d: 20.646, center: [0, -5.4]) }
+  sketch s41 on xy(1817.781) { outline = circle(d: 20.599, center: [-3.174, -4.369]) }
+  sketch s42 on xy(1821.885) { outline = circle(d: 20.551, center: [-5.136, -1.669]) }
+  sketch s43 on xy(1825.99) { outline = circle(d: 20.504, center: [-5.136, 1.669]) }
+  sketch s44 on xy(1830.095) { outline = circle(d: 20.457, center: [-3.174, 4.369]) }
+  sketch s45 on xy(1834.199) { outline = circle(d: 20.409, center: [0, 5.4]) }
+  sketch s46 on xy(1838.113) { outline = circle(d: 20.364, center: [3.174, 4.369]) }
+  sketch s47 on xy(1842.027) { outline = circle(d: 20.319, center: [5.136, 1.669]) }
+  sketch s48 on xy(1845.94) { outline = circle(d: 20.274, center: [5.136, -1.669]) }
+  sketch s49 on xy(1849.854) { outline = circle(d: 20.229, center: [3.174, -4.369]) }
+  sketch s50 on xy(1853.768) { outline = circle(d: 20.183, center: [-0, -5.4]) }
+  sketch s51 on xy(1857.682) { outline = circle(d: 20.138, center: [-3.174, -4.369]) }
+  sketch s52 on xy(1861.595) { outline = circle(d: 20.093, center: [-5.136, -1.669]) }
+  sketch s53 on xy(1865.509) { outline = circle(d: 20.048, center: [-5.136, 1.669]) }
+  sketch s54 on xy(1869.423) { outline = circle(d: 20.003, center: [-3.174, 4.369]) }
+  sketch s55 on xy(1873.336) { outline = circle(d: 19.958, center: [0, 5.4]) }
+  sketch s56 on xy(1876.964) { outline = circle(d: 19.916, center: [3.007, 4.485]) }
+  sketch s57 on xy(1880.591) { outline = circle(d: 19.874, center: [4.995, 2.051]) }
+  sketch s58 on xy(1884.219) { outline = circle(d: 19.832, center: [5.291, -1.078]) }
+  sketch s59 on xy(1887.846) { outline = circle(d: 19.79, center: [3.794, -3.842]) }
+  sketch s60 on xy(1891.473) { outline = circle(d: 19.749, center: [0.843, -4.42]) }
+  sketch s61 on xy(1894.051) { outline = circle(d: 19.719, center: [-0.585, -3.552]) }
+  sketch s62 on xy(1896.628) { outline = circle(d: 19.689, center: [-1.33, -2.349]) }
+  sketch s63 on xy(1899.205) { outline = circle(d: 19.659, center: [-1.372, -1.165]) }
+  sketch s64 on xy(1901.783) { outline = circle(d: 17.83, center: [-0.845, -0.31]) }
+  sketch s65 on xy(1904.36) { outline = circle(d: 17.8, center: [-0, 0]) }
+  shaft = loft([s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31, s32, s33, s34, s35, s36, s37, s38, s39, s40, s41, s42, s43, s44, s45, s46, s47, s48, s49, s50, s51, s52, s53, s54, s55, s56, s57, s58, s59, s60, s61, s62, s63, s64, s65])
+  sketch foot_plan on xz { half = polygon([[0, 1621.808], [17.4, 1621.808], [18.4, 1623.808], [18.7, 1626.408], [18.2, 1628.808], [16.6, 1630.608], [15, 1631.108], [14.7, 1632.808], [13.2, 1634.008], [11.9, 1636.008], [12, 1637.808], [13.6, 1638.608], [14.2, 1639.808], [13.7, 1641.208], [12.4, 1641.608], [12.2, 1643.208], [11.4, 1643.808], [11.2, 1645.808], [0, 1645.808]]) }
+  foot = revolve(foot_plan, axis: y)
+  sketch neck_plan on xz { half = polygon([[0, 1902.405], [11, 1903.405], [12.6, 1904.205], [13.4, 1905.805], [13.2, 1907.805], [11.8, 1909.005], [0, 1909.005]]) }
+  neck = revolve(neck_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

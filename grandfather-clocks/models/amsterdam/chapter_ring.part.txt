@@ -1,0 +1,12 @@
+partdown 2
+part "Chapter ring" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#b79a63"
+  made by "turn"
+  // silvered brass; measured on the photograph of the hood against the printed dial plate, 26.7 cm
+  sketch a1_plan on xz(0) { outline = circle(d: 257.2, center: [0, 0]) }
+  a1 = extrude(a1_plan, 2.4)
+  sketch a2_plan on xz(3.4) { outline = circle(d: 149.2, center: [0, 0]) }
+  a2 = cut(a2_plan, depth: 4.4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

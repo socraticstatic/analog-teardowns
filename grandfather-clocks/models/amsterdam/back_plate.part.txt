@@ -1,0 +1,18 @@
+partdown 2
+part "Back plate" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#b79a63"
+  made by "custom"
+  // its outline, the opening for the pallets and the small holes; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm
+  sketch a1_plan on xz(-96) { outline = rect(136.176, 200.16, center: [-1.421, 1789.08]) }
+  a1 = extrude(a1_plan, 2.6)
+  sketch a2_plan on xz(-92) { outline = polygon([[16.435, 1845.613], [13.668, 1847.123], [10.146, 1849.387], [6.623, 1851.903], [1.088, 1854.168], [-5.957, 1854.419], [-9.982, 1852.658], [-14.008, 1849.891], [-17.027, 1846.368], [-18.788, 1842.594], [-10.737, 1842.091], [-12.498, 1845.211], [-7.97, 1847.626], [-2.938, 1848.633], [2.094, 1848.633], [5.617, 1847.626], [8.133, 1845.613], [9.391, 1843.601], [10.397, 1840.078]]) }
+  a2 = cut(a2_plan, depth: 5)
+  sketch a3_plan on xz(-92) { outline = circle(d: 3.4, center: [48.837, 1851.434]) }
+  a3 = cut(a3_plan, depth: 5)
+  sketch a4_plan on xz(-92) { outline = repeat(circle(d: 2.7), at: [[40.568, 1855.052], [40.31, 1847.3]]) }
+  a4 = cut(a4_plan, depth: 5)
+  sketch a5_plan on xz(-92) { outline = repeat(circle(d: 4), at: [[41, 1765], [-44, 1765]]) }
+  a5 = cut(a5_plan, depth: 5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

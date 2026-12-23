@@ -1,0 +1,12 @@
+partdown 2
+part "Screw" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#8d8f92"
+  made by "turn"
+  // domed head with a slot
+  sketch body_plan on xy { half = polygon([[0, 0], [2.9, 0], [2.9, -1], [2.2, -1.9], [0, -2.3]]) }
+  body = revolve(body_plan, axis: y)
+  sketch a1_plan on xz(3) { outline = rect(6.4, 0.9) }
+  a1 = cut(a1_plan, depth: 1.8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

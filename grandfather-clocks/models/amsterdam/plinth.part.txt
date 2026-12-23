@@ -1,0 +1,10 @@
+partdown 2
+part "Column plinth" {
+  material "Walnut" (density: 640 kg/m3)
+  color "#4a2a1c"
+  made by "saw"
+  // square, set cornerwise; measured on the photograph of the hood against the printed dial plate, 26.7 cm
+  sketch a1_plan on xy(1610) { outline = rect(41, 41, center: [0, 0], turn: 45 deg) }
+  a1 = extrude(a1_plan, 11.808)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

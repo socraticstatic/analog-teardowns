@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three-0.160/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/three-0.160/libs/meshopt_decoder.module.js';
-import { asPhotographed, rebuild } from './comtoise.js';
+import * as amsterdam from './amsterdam.js';
+import * as comtoise from './comtoise.js';
 import { DATES, dateTurn } from './dates.js';
 import { plain, FACES, face as picture, hand, lay } from './faces.js';
 import { BARE, SOURCES, WORDS, rests } from './sources.js';
@@ -17,7 +18,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 // ---------- what things are made of
 const metal = (color, rough) => ({ color, rough, metal: 1 }), stuff = (color, rough = 0.7) => ({ color, rough, metal: 0 }), wood = (color, rough = 0.55) => ({ color, rough, metal: 0, grain: 1 });
 export const KIND = {
-  brass: metal('#dfb562', 0.3), plate: metal('#dab061', 0.36), count: metal('#dfb562', 0.34), dialBrass: metal('#cfa14a', 0.42), brassCast: metal('#c79543', 0.5), brassGilt: metal('#e2b455', 0.38), gilt: metal('#e2b455', 0.38), caseBrass: metal('#d8a94c', 0.34), caseFlute: metal('#c99b45', 0.4),
+  brass: metal('#dfb562', 0.3), plate: metal('#dab061', 0.36), count: metal('#dfb562', 0.34), dialBrass: metal('#cfa14a', 0.42), brassCast: metal('#c79543', 0.5), trainDark: metal('#46392d', 0.45), strap: metal('#7a5a48', 0.6), brassGilt: metal('#e2b455', 0.38), gilt: metal('#e2b455', 0.38), caseBrass: metal('#d8a94c', 0.34), caseFlute: metal('#c99b45', 0.4),
   bell: metal('#c99a62', 0.24), bronze: metal('#c99a62', 0.24), silver: metal('#dcdcd6', 0.42), pewter: metal('#a9abab', 0.45), tin: metal('#b8babb', 0.42), lead: metal('#7d8187', 0.62), weight: metal('#7d8187', 0.6),
   steel: metal('#c3c7cc', 0.3), ironBright: metal('#b7bbc0', 0.34), pallet: metal('#dfe3e8', 0.2), iron: metal('#6a6c70', 0.5), castIron: metal('#55565a', 0.62), sheet: metal('#4a4f5c', 0.4), blued: metal('#2f4a9c', 0.28),
   gut: stuff('#c39a62', 0.6), hemp: stuff('#b79a6c', 0.9), thread: stuff('#d8ccb4', 0.9), ink: stuff('#171b28', 0.6), enamel: stuff('#f7f3e8', 0.22), paint: { ...stuff('#f1eadb', 0.45), pale: 1 }, paintGreen: stuff('#476552', 0.5), dialDark: stuff('#2a2c33', 0.5), bush: stuff('#d8c7a0', 0.6),
@@ -27,6 +28,9 @@ export const KIND = {
 };
 // the Franche-Comté movement is forged and filed, not polished: its photographs show grain in the iron, the bell and the lead, and soft lights on the brass
 const FORGED = { iron: [0.56, 0.2], ironBright: [0.4, 0.09], bronze: [0.44, 0.1], lead: [0.5, 0.26], brass: [0.4, 0.06], sheet: [0.6, 0.26] };
+// the Amsterdam movement: brushed plates, a dull gray bell, a count wheel gone green and brown, wheels gone dark
+const WORN = { plate: [0.42, 0.12, 'brushed'], brass: [0.34, 0.03, '', 1], count: [0.5, 0.34], castIron: [0.5, 0.04, '', 0.45], trainDark: [0.45, 0.06], ironBright: [0.38, 0.08], iron: [0.5, 0.14], brassCast: [0.5, 0.12], dialDark: [0.6, 0.4] };
+const REBUILT = { amsterdam, comtoise }, WORKED = { amsterdam: WORN, comtoise: FORGED };
 // what no source gives a colour to: bare plaster
 const PLASTER = { color: BARE, rough: 0.95, metal: 0, pale: 1 };
 const GRAIN = `
@@ -42,9 +46,9 @@ function make(spec, map, clip) {
     m.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt;${GRAIN}`)
-        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat f1 = gn(vAt * .16), f2 = gn(vAt * .55 + 7.), fw = (f1 * .6 + f2 * .4 - .5) * 2.; diffuseColor.rgb *= 1. + fw * ${spec.forged.toFixed(2)}; roughnessFactor = clamp(roughnessFactor - fw * .16, .05, 1.);`);
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${spec.brushed ? 'float f1 = gn(vAt * vec3(1.4, .02, 1.)), f2 = gn(vAt * vec3(6., .05, 1.) + 7.)' : 'float f1 = gn(vAt * .16), f2 = gn(vAt * .55 + 7.)'}, fw = (f1 * .6 + f2 * .4 - .5) * 2.; diffuseColor.rgb *= 1. + fw * ${spec.forged.toFixed(2)}; roughnessFactor = clamp(roughnessFactor - fw * ${spec.even ? '.02' : '.16'}, .05, 1.);`);
     };
-    m.customProgramCacheKey = () => `forged${spec.forged}`;
+    m.customProgramCacheKey = () => `forged${spec.forged}${spec.brushed ?? ''}${spec.even ?? ''}`;
   }
   if (spec.grain || clip) {
     m.onBeforeCompile = (s) => {
@@ -64,7 +68,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), pictures = ne
 export async function read(id) {
   const [file, data] = await Promise.all([loader.loadAsync(`live/${id}.glb`), fetch(`live/${id}.json`).then((r) => { if (!r.ok) throw new Error(`live/${id}.json: ${r.status}`); return r.json(); })]);
   const [cover, basis] = WORDS[id] ?? []; if (cover) data.text.cover.text = cover; if (basis) data.text.truthCase = basis;
-  if (id === 'comtoise') asPhotographed(data);
+  REBUILT[id]?.asPhotographed(data);
   const root = new THREE.Group(), nodes = []; root.scale.setScalar(SCALE); root.add(file.scene);
   file.scene.traverse((o) => { const m = /^n(\d+)$/.exec(o.name); if (m) nodes[+m[1]] = o; });
   const clip = new THREE.Plane(new Vector3(0, 0, -1), 1e4), made = new Map(), art = {};
@@ -77,7 +81,7 @@ export async function read(id) {
   // a piece keeps materials of its own group, so that a group can fade while the rest stays solid
   const material = (named, group, layer, part = '') => {
     const r = rests(id, named, part, data.parts[part]?.[2]), bare = r.grade === 'bare', key = `${bare ? (art[named] ? `bare ${named}` : 'bare') : r.kind}|${group}`;
-    if (!made.has(key)) { let spec = KIND[r.kind] ?? KIND.iron; const f = id === 'comtoise' && FORGED[r.kind]; if (f) spec = { ...spec, rough: f[0], forged: f[1] }; made.set(key, make(bare ? PLASTER : r.hex ? { ...spec, color: drawn?.on === named ? '#ffffff' : r.hex, seen: 1 } : spec, art[named] ?? null, isCase(layer) ? clip : null)); }
+    if (!made.has(key)) { let spec = KIND[r.kind] ?? KIND.iron; const f = WORKED[id]?.[r.kind]; if (f) spec = { ...spec, rough: f[0], forged: f[1], brushed: f[2], metal: f[3] ?? spec.metal, even: f[3] !== undefined }; made.set(key, make(bare ? PLASTER : r.hex ? { ...spec, color: drawn?.on === named ? '#ffffff' : r.hex, seen: 1 } : spec, art[named] ?? null, isCase(layer) ? clip : null)); }
     return made.get(key);
   };
   const bodiesOf = (part) => data.bodies.filter((b) => b[1] === part).map((b) => nodes[b[0]]);
@@ -100,7 +104,7 @@ export async function read(id) {
     if (id === 'comtoise') node.traverse((o) => { if (o.isMesh) { Object.assign(use, { group: o.userData.group, layer: o.userData.layer }); o.visible = false; } });
     for (const g of solids) { const m = new THREE.Mesh(g, material(id === 'comtoise' ? 'brassCast' : 'caseHead', use.group, use.layer, use.part)); m.scale.setScalar(1 / SCALE); m.castShadow = m.receiveShadow = true; m.userData = { ...use }; root.add(m); root.updateMatrixWorld(true); node.attach(m); }
   }
-  if (id === 'comtoise') await rebuild({ root, scale: SCALE, bodiesOf, kindOf, material });
+  await REBUILT[id]?.rebuild({ root, scale: SCALE, bodiesOf, kindOf, material, made });
   if (id === 'mora') clear(bodiesOf('dial-screws'), bodiesOf('dial')[0], made.get('paint|dial'));
   for (const [i, part] of data.bodies) {
     const node = nodes[i], box = new Box3().setFromObject(node); let group = '', layer = ''; node.traverse((o) => { if (o.isMesh && o.userData.group) ({ group, layer } = o.userData); });
@@ -127,11 +131,11 @@ export async function read(id) {
   cap.visible = false;
   const ring = DATES[id] && calendar(bodiesOf(DATES[id].part)[0], DATES[id]);
   // the hands as photographed, put on at the time the old ones showed, so that they turn with the same wheels
-  if (drawn) {
+  if (drawn || REBUILT[id]?.hand) {
     const was = shown({ root, nodes, data, period: data.period });
     for (const [which, turn] of [['hour', was.hour / 12], ['minute', was.minute]]) {
       const node = bodiesOf(`${which}-hand`)[0], z = new Box3().setFromObject(node).min.z, r = rests(id, id === 'connecticut' ? 'pewter' : id === 'comtoise' ? 'brass' : 'sheet', `${which}-hand`, 'photo');
-      const { made: h, material: m } = hand(id, which, { ...KIND[r.kind], color: r.hex ?? KIND[r.kind].color }, turn, z); let turns = node; node.traverse((o) => { if (o.isMesh) { o.visible = false; o.userData.old = true; turns = o.parent; } }); made.set(`${which}|hands`, m); root.add(h); h.scale.setScalar(1 / SCALE); h.position.divideScalar(SCALE); root.updateMatrixWorld(true); turns.attach(h);
+      const { made: h, material: m } = REBUILT[id]?.hand ? await REBUILT[id].hand(which, turn, z) : hand(id, which, { ...KIND[r.kind], color: r.hex ?? KIND[r.kind].color }, turn, z); let turns = node; node.traverse((o) => { if (o.isMesh) { o.visible = false; o.userData.old = true; turns = o.parent; } }); made.set(`${which}|hands`, m); root.add(h); h.scale.setScalar(1 / SCALE); h.position.divideScalar(SCALE); root.updateMatrixWorld(true); turns.attach(h);
     }
   }
   const rest = nodes.map((o) => o && { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() });

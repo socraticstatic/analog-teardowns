@@ -1,0 +1,18 @@
+partdown 2
+part "Hammer arm" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#8d8f92"
+  made by "forge"
+  // an arm from the arbor of the hammer to an open eye that takes the strap; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm
+  sketch a1_plan on xz(-1) { outline = polygon([[-3, -1.5], [-3, 1.5], [-11, 0.9], [-11, -1.1]]) }
+  a1 = extrude(a1_plan, 2)
+  sketch a2_plan on xz(-2.4) { outline = circle(d: 8, center: [0, 0]) }
+  a2 = extrude(a2_plan, 4.8)
+  sketch a3_plan on xz(-1) { outline = circle(d: 5.6, center: [-13, -0.4]) }
+  a3 = extrude(a3_plan, 2)
+  sketch a4_plan on xz(2) { outline = circle(d: 2.6, center: [-13, -0.4]) }
+  a4 = cut(a4_plan, depth: 4)
+  sketch a5_plan on xz(4) { outline = circle(d: 3.2, center: [0, 0]) }
+  a5 = cut(a5_plan, depth: 8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

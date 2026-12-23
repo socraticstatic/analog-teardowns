@@ -11,11 +11,12 @@ export const SOURCES = {
     who: ['met', 'Ahasuerus Fromanteel II, c. 1690–94'],
     refs: { met: ['The Metropolitan Museum of Art, 46.107a–h', 'https://www.metmuseum.org/art/collection/search/199759'] },
     colors: {
-      caseWood: ['named', 'met', 'Case', 'walnut veneer on oak'], caseHead: ['named', 'met', 'Hood', 'walnut veneer on oak; the crest is limewood'], caseDark: ['named', 'met', 'Moldings', 'walnut'], caseDoor: ['named', 'met', 'Door', 'rosewood veneer'],
-      gilt: ['named', 'met', 'Eagles, oval window, corners of the dial', 'gilded limewood; gilded brass'], dialBrass: ['named', 'met', 'Dial', 'gilded brass'], brassCast: ['named', 'met', 'Dial', 'gilded brass'], silver: ['named', 'met', 'Rings of the dial', 'silvered brass'],
-      brass: ['named', 'met', 'Movement', 'brass'], ironBright: ['named', 'met', 'Movement', 'steel'],
+      caseWood: ['seen', 'met', 'Case', 'walnut and rosewood veneer on oak', '#77341f'], caseDark: ['seen', 'met', 'Columns, capitals', 'dark carved wood', '#5e3d2e'], caseHead: ['seen', 'met', 'Crest, frieze, swag', 'dark carved wood', '#5a4032'], gilt: ['seen', 'met', 'Eagles, frame of the window, corners of the dial', 'gilded limewood; gilded brass', '#bd813c'],
+      dialBrass: ['seen', 'met', 'Center of the dial', 'gilded brass, engraved', '#c8ab6a'], dialSilver: ['seen', 'met', 'Rings of the dial', 'silvered brass', '#f7ecd6'], sheet: ['seen', 'met', 'Hands', 'gold colored, pierced', '#ad8e57'],
+      plate: ['seen', 'met', 'Front and back plates', 'brass, brushed', '#cfa461'], brass: ['seen', 'met', 'Pillars, wheels, back cock', 'brass', '#dcb06a'], trainDark: ['seen', 'met', 'Wheels between the plates', 'brass, gone dark', '#5a4d3d'], strap: ['seen', 'met', 'Straps of the hammers', 'red brown metal', '#7d5f4b'], count: ['seen', 'met', 'Count wheel', 'brass, gone green and brown', '#958a65'], brassCast: ['seen', 'met', 'Alarm bracket', 'red brown metal', '#a58769'], dialDark: ['seen', 'met', 'Back of the dial, alarm pulley', 'brass, gone dark', '#4d4740'],
+      ironBright: ['seen', 'met', 'Hammers, arbors, levers, screws', 'steel', '#b9aea5'], iron: ['seen', 'met', 'Crutch, bell nut, alarm staff', 'steel, dark', '#594431'], castIron: ['seen', 'met', 'Bells', 'dark gray metal', '#6c6a65'], caseRed: ['seen', 'met', 'Washer on the bell', 'red', '#be634f'], gut: ['seen', 'met', 'Line on the striking barrel', 'straw colored', '#deb680'], wood: ['seen', 'met', 'Seat board', 'dark wood', '#4b3e39'],
     },
-    out: ['The museum does not say what the bells, hands, weights and lines are made of.'],
+    out: ['The museum names walnut and rosewood veneer on oak, gilded limewood, gilded and silvered brass, brass and steel. It does not say what the bells, hands, straps, weights and lines are made of: only their shade is known.', 'The wood, the carving, the dial and the plate behind wear the museum’s own photographs. The right side of the case is in none of them: it mirrors the left. The back of the case and its inside are in none either, and stand bare.', 'How deep the carving is cut is worked out from its outline and the light on it.', 'Where the hands cover the engraved center in the photograph, it is taken from the other side, which mirrors it. Where both sides are covered, the metal is left plain. The 7 and 8 on the alarm disc follow from its row of numbers. Behind the movement’s levers the plate’s brushing is carried on; the back of the dial is photographed at its two sides, and its middle repeats their metal.', 'Dark wheels show between the plates in two photographs, so they are dark here. How many teeth they have cannot be counted there: the counts are the drawn page’s, worked out to keep time. The two great wheels are counted, 96 teeth, and so are the cuts of the count wheel.', 'The going barrel, the weights, the pulleys and the bob are not in any picture. They stand bare. The foot of the bell stand, the inside of the half-hour bell and the depth of the alarm’s lever are worked out. Pins, washers and springs that no picture shows are gone.'],
   },
   london: {
     who: ['bm', 'John Draper, London, about 1705'],
@@ -75,19 +76,23 @@ export const SOURCES = {
 };
 // a piece whose metal differs from the rest of its kind
 const BRIGHT = { iron: 'ironBright' };
-const OTHER = { comtoise: { 'time-wheel': BRIGHT, 'contrate-wheel': BRIGHT, 'crown-wheel': BRIGHT, 'strike-wheel': BRIGHT, 'locking-wheel': BRIGHT, 'fly-arbor': BRIGHT, 'small-detent': BRIGHT, 'large-detent': BRIGHT, 'jointed-arm': BRIGHT, 'half-lever': BRIGHT, 'rack-guide': BRIGHT, 'half-hammer-spring': BRIGHT, 'hour-hammer-spring': BRIGHT, tirant: BRIGHT, potence: BRIGHT }, harborough: { 'pendulum-bob': 'lead' }, bornholm: { 'name-plate': 'none', 'alarm-ring': 'none' } };
+const DARK = { brass: 'trainDark' };
+const OTHER = { amsterdam: { 'centre-wheel': DARK, 'third-wheel': DARK, 'escape-wheel': DARK, 'pin-wheel': DARK, 'hoop-wheel': DARK, 'warning-wheel': DARK, fly: 'brass' }, comtoise: { 'time-wheel': BRIGHT, 'contrate-wheel': BRIGHT, 'crown-wheel': BRIGHT, 'strike-wheel': BRIGHT, 'locking-wheel': BRIGHT, 'fly-arbor': BRIGHT, 'small-detent': BRIGHT, 'large-detent': BRIGHT, 'jointed-arm': BRIGHT, 'half-lever': BRIGHT, 'rack-guide': BRIGHT, 'half-hammer-spring': BRIGHT, 'hour-hammer-spring': BRIGHT, tirant: BRIGHT, potence: BRIGHT }, harborough: { 'pendulum-bob': 'lead' }, bornholm: { 'name-plate': 'none', 'alarm-ring': 'none' } };
 
+// pieces whose shape is worked out though a photograph shows part of them, and so what they are made of
+const SHOWS = { amsterdam: ['pin-wheel', 'hoop-wheel', 'warning-wheel', 'fly', 'hammer-triggers'] };
 // kind: the material's name in the model; how: how the piece came to be drawn (photo, text, drawing or practice)
 export function rests(id, kind, part, how) {
   const other = OTHER[id]?.[part], k = other && kind !== 'ink' ? (other[kind] ?? (typeof other === 'string' ? other : kind)) : kind, row = SOURCES[id].colors[k];
   if (kind === 'glass') return { kind, grade: 'glass' };
   if (kind === 'ink') return { kind, grade: row?.[0] ?? 'figures', hex: row?.[4] };   // figures and hands stay dark, so that the time can be read
   if (/^(hour-|minute-|seconds-)?hand$/.test(part) && row?.[0] !== 'seen') return { kind: 'ink', grade: 'figures' };
-  return how === 'practice' || row?.[0] !== 'seen' ? { kind: k, grade: 'bare' } : { kind: k, grade: row[0], hex: row[4] };
+  return (how === 'practice' && !SHOWS[id]?.includes(part)) || row?.[0] !== 'seen' ? { kind: k, grade: 'bare' } : { kind: k, grade: row[0], hex: row[4] };
 }
 
 // what the page says of a clock where the drawn page's own words no longer hold: the cover, and what the case rests on
 export const WORDS = {
+  amsterdam: ['In its case, 2.235 m to the top of the crest: walnut and rosewood on oak. Twisted columns stand free at the hood’s corners, wound opposite ways; two gilt eagles sit on the crest; an oval glass in the door shows the bob of a seconds pendulum.', 'The height, width and depth are the museum’s: 223.5 by 48.9 by 27.6 cm. Every level and width between is read off its photographs through the cameras that took them, and the wood wears those photographs.'],
   harborough: ['As the museum has it: the movement and the dial, with no case. One weight hangs in a loop of chain; behind it, a seconds pendulum.', 'The museum holds the movement and dial only. The driving weight is lost, so the one here is drawn from practice, and left bare.', 'With the dial off: the brass plates and the wheels between them.'],
   bornholm: ['In its case, 1.94 m high. The feet are missing. The door is shut, as the museum shows it; the pendulum’s bob swings behind its window.', null],
   comtoise: ['The movement as Lucien Josien photographed it, with two weights and a pendulum of nine links and a lead pear, 1.6 m long. Its case is in none of his pictures, so none is drawn.', 'Josien says the foot of its cage stood 2.23 m above the floor, in a case he does not show.', 'With the dial off. The going train is on the left, the striking train on the right. The snail and the toothed rack above it count the hours; a second hammer strikes the half hours. The sizes come from Josien’s own figures and his photographs of its four sides.'],

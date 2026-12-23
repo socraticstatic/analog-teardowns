@@ -1,0 +1,15 @@
+partdown 2
+part "Hour hammer" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#8d8f92"
+  made by "forge, then file"
+  // measured on the photograph of the movement from behind, against the dial plate, 26.7 cm; its place between the plates from the side view
+  sketch a1_plan on xz(-81) { outline = rect(14.4, 10.6, center: [-70.312, 1918.62], corner: 1, turn: -8 deg) }
+  a1 = extrude(a1_plan, 10)
+  stem = tube(along: [[-61, 76, 1881], [-60.8, 76, 1890], [-68.912, 76, 1914.32]], d: 2.3, bend: 9)
+  sketch a2_plan on xz(-93.3) { outline = circle(d: 3.4, center: [-61, 1881]) }
+  a2 = extrude(a2_plan, 56)
+  sketch a3_plan on xz(-79) { outline = circle(d: 6.4, center: [-61, 1881]) }
+  a3 = extrude(a3_plan, 6)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -61,9 +61,9 @@ test('the French pendulum comes back into step every ten seconds', () => {
 test('every color on a clock is graded, cited and used, and what rests on practice alone is bare', async () => {
   const { SOURCES, rests } = await import('../grandfather-clocks/sources.js');
   for (const id of Object.keys(IDS)) {
-    const { refs, colors } = SOURCES[id], kinds = new Set(glb(id).materials.map((m) => m.name));
+    const { refs, colors } = SOURCES[id], kinds = new Set(glb(id).materials.map((m) => m.name)), rebuilt = id === 'amsterdam' ? read('amsterdam.js') + read('sources.js').split('\n').filter((l) => /^const (DARK|OTHER)/.test(l)).join('') : '';
     for (const [kind, [grade, ref, covers, material, hex]] of Object.entries(colors)) {
-      assert.ok(kinds.has(kind), `${id} ${kind} is in the model`); assert.match(grade, /^(seen|named)$/); assert.match(refs[ref][1], /^https:/, `${id} ${kind} has a link`); assert.ok(covers && material);
+      assert.ok(kinds.has(kind) || rebuilt.includes(`'${kind}'`), `${id} ${kind} is in the model`); assert.match(grade, /^(seen|named)$/); assert.match(refs[ref][1], /^https:/, `${id} ${kind} has a link`); assert.ok(covers && material);
       if (grade === 'seen') assert.match(hex, /^#[0-9a-f]{6}$/, `${id} ${kind} has a sampled shade`);
     }
     for (const kind of kinds) if (!/^(ink|glass)$/.test(kind)) { assert.equal(rests(id, kind, 'x', 'practice').grade, 'bare'); if (!colors[kind]) assert.equal(rests(id, kind, 'x', 'photo').grade, 'bare'); }
@@ -89,4 +89,23 @@ test('every new French piece is on the page, and what no source shows is off it'
   const head = JSON.parse(size.subarray(4, 4 + size.readUInt32LE(0)).toString()), names = Object.keys(head.parts ?? head), drawn = readdirSync(new URL('../grandfather-clocks/models/comtoise', import.meta.url)).map((f) => f.replace('.part.txt', ''));
   assert.deepEqual(names.slice().sort(), drawn.slice().sort()); for (const n of drawn) assert.match(js, new RegExp(`\\b${n}: '`), n);
   for (const p of [...list('LEFT_OUT'), ...list('SHOWN')]) assert.ok(data.parts[p], p); for (const p of list('LEFT_OUT')) assert.equal(data.parts[p][2], 'practice', `${p} was in no photograph`);
+});
+
+// The Amsterdam clock, rebuilt in 3D Builds from the Metropolitan Museum's printed sizes and its four photographs
+const dutch = (name) => read(`models/amsterdam/${name}.part.txt`), numbers = (text) => [...text.matchAll(/\[(-?[\d.]+), (-?[\d.]+)\]/g)].map((m) => [+m[1], +m[2]]);
+test('the Amsterdam case has the sizes the museum prints, 223.5 by 48.9 by 27.6 cm, and its dial plate 26.7', () => {
+  const cornice = numbers(dutch('entablature')), wide = Math.max(...cornice.map(([x]) => x)) - Math.min(...cornice.map(([x]) => x)), deep = Math.max(...cornice.map(([, y]) => y)) - Math.min(...cornice.map(([, y]) => y));
+  assert.ok(Math.abs(wide - 489) < 25, `width ${wide}`); assert.ok(Math.abs(deep - 276) < 8, `depth ${deep}`); assert.match(dutch('dial_plate'), /rect\(267, 267/);
+  assert.match(read('amsterdam.js'), /2074 \+ 138 \* v/);
+});
+test('the Amsterdam count wheel is cut for 1, 1, 2, 2 and so on to 12, 12, and its great wheels have the 96 teeth the photograph shows', () => {
+  const ring = numbers(dutch('count_wheel')), low = ring.map(([x, y]) => Math.hypot(x, y) < 38), cuts = low.filter((v, i) => v && !low.at(i - 1)).length; assert.ok(cuts >= 22 && cuts <= 24, `${cuts} cuts`);
+  assert.match(dutch('great_wheel'), /96 teeth/); assert.equal(Math.max(...[...dutch('great_wheel').matchAll(/polygon\(\[(.*?)\]\)/g)].map((m) => m[1].split('], [').length)), 96 * 7);
+});
+test('every new Amsterdam piece is on the page, and the inner wheels stay marked as worked out', async () => {
+  const js = read('amsterdam.js'), data = JSON.parse(read('live/amsterdam.json')), { rests } = await import('../grandfather-clocks/sources.js'), size = Buffer.from(readFileSync(new URL('../grandfather-clocks/models/amsterdam.bin', import.meta.url)));
+  const head = JSON.parse(size.subarray(4, 4 + size.readUInt32LE(0)).toString()), names = Object.keys(head.parts ?? head), drawn = readdirSync(new URL('../grandfather-clocks/models/amsterdam', import.meta.url)).map((f) => f.replace('.part.txt', ''));
+  assert.deepEqual(names.slice().sort(), drawn.slice().sort()); for (const n of drawn) assert.match(js, new RegExp(`'${n}'`), n);
+  for (const p of ['pin-wheel', 'hoop-wheel', 'warning-wheel']) { assert.equal(data.parts[p][2], 'practice'); assert.equal(rests('amsterdam', 'brass', p, 'practice').kind, 'trainDark'); }
+  for (const p of ['going-weight', 'pendulum-bob', 'going-barrel']) assert.equal(rests('amsterdam', 'brass', p, data.parts[p][2]).grade, 'bare', p);
 });

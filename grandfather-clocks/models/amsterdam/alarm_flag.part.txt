@@ -1,0 +1,10 @@
+partdown 2
+part "Alarm pallet" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#8d8f92"
+  made by "file"
+  // one of two flags on the staff; measured on the photograph of the movement from behind, against the dial plate, 26.7 cm
+  sketch a1_plan on xy(-3) { outline = rect(1.2, 4.2, center: [0, 3.32]) }
+  a1 = extrude(a1_plan, 6)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
