@@ -32,7 +32,7 @@ export const SOURCES = {
       castIron: ['seen', 'bm', 'Bell', 'metal, gone dark and pitted', '#8c8377'], ironBright: ['seen', 'bm', 'Arbors, levers, crutch', 'steel, rusted brown', '#755e45'], iron: ['seen', 'bm', 'Bell stand, hammer', 'steel, dark', '#583b26'], trainDark: ['seen', 'bm', 'Chain', 'dark', '#261d16'], lead: ['seen', 'bm', 'Lead ring', 'lead', '#736d64'],
       dialBrass: ['seen', 'bm', 'Dial plate', 'brass; the photograph itself', '#a8834c'], dialSilver: ['seen', 'bm', 'Chapter ring', 'silvered brass; the photograph itself', '#dcd6d6'], gilt: ['seen', 'bm', 'Corners of the dial', 'gilt brass; the photograph itself', '#9a7a48'], sheet: ['seen', 'bm', 'Hand', 'steel', '#776d72'],
     },
-    leave: true, out: ['The dial wears the museum’s own photograph, laid flat, with the hand lifted off: © The Trustees of the British Museum, CC BY-NC-SA 4.0, so no commercial use.', 'The museum has the movement and dial. The case, the driving weight, the date ring and its works are lost, so none is drawn.', 'The record prints three sizes: 33.5 cm high, 26 wide, 17 deep. Every other size is read off the photographs through the camera that took them.', 'No tooth count is printed. The great wheel’s teeth measure 97 to the turn and the dial wheel’s 55, give or take one: 96 and 54 fit the time they must keep. The hidden teeth follow from those.', 'Both photographs have a pink cast. The shades here are balanced on the white the clock stands before.', 'How long the pendulum and the chain are is not recorded. The pendulum is set out to beat seconds.'],
+    leave: true, out: ['The dial wears the museum’s own photograph, laid flat, with the hand lifted off: © The Trustees of the British Museum, CC BY-NC-SA 4.0, so no commercial use.', 'The museum has the movement and dial. The case, the driving weight, the date ring and its works are lost, so none is drawn.', 'The record prints three sizes: 33.5 cm high, 26 wide, 17 deep. Every other size is read off the photographs through the camera that took them.', 'No tooth count is printed. The great wheel’s teeth measure 97 to the turn and the dial wheel’s 55, give or take one: 96 and 54 fit the time they must keep. The hidden teeth follow from those.', 'Both photographs have a pink cast. The shades here are balanced on the white the clock stands before.', 'The record names seven pieces that the photographs hide or show only in part: the escape wheel, the last two wheels of the strike, the fly, the chain’s pulley, the pendulum’s rod and its bob. Their shapes are worked out and say so.', 'How long the pendulum and the chain are is not recorded. The pendulum is set out to beat seconds. How it hangs, and the nut that sets it, are not recorded either: the nut is left out.'],
   },
   bornholm: {
     refs: { ur: ['Urmagerne.dk, history of the Bornholm clock', 'https://www.urmagerne.dk/historie/bornholm.shtml'] },
@@ -84,14 +84,14 @@ const DARK = { brass: 'trainDark' };
 const OTHER = { amsterdam: { 'centre-wheel': DARK, 'third-wheel': DARK, 'escape-wheel': DARK, 'pin-wheel': DARK, 'hoop-wheel': DARK, 'warning-wheel': DARK, fly: 'brass' }, comtoise: { 'time-wheel': BRIGHT, 'contrate-wheel': BRIGHT, 'crown-wheel': BRIGHT, 'strike-wheel': BRIGHT, 'locking-wheel': BRIGHT, 'fly-arbor': BRIGHT, 'small-detent': BRIGHT, 'large-detent': BRIGHT, 'jointed-arm': BRIGHT, 'half-lever': BRIGHT, 'rack-guide': BRIGHT, 'half-hammer-spring': BRIGHT, 'hour-hammer-spring': BRIGHT, tirant: BRIGHT, potence: BRIGHT }, bornholm: { 'name-plate': 'none', 'alarm-ring': 'none' } };
 
 // pieces whose shape is worked out though a photograph shows part of them, and so what they are made of
-const SHOWS = { harborough: ['pendulum-rod', 'pendulum-bob', 'pendulum-nut', 'chain-pulley', 'fly', 'warning-wheel'], amsterdam: ['pin-wheel', 'hoop-wheel', 'warning-wheel', 'fly', 'hammer-triggers'] };
-// kind: the material's name in the model; how: how the piece came to be drawn (photo, text, drawing or practice)
+const SHOWS = { harborough: ['pendulum-rod', 'pendulum-bob', 'chain-pulley', 'fly', 'escape-wheel', 'hoop-wheel', 'warning-wheel'], amsterdam: ['pin-wheel', 'hoop-wheel', 'warning-wheel', 'fly', 'hammer-triggers'] };
+// kind: the material's name in the model; how: how the piece came to be drawn (photo, text, drawing, record or practice): record is a piece the clock's own record names without giving its shape
 export function rests(id, kind, part, how) {
   const other = OTHER[id]?.[part], k = other && kind !== 'ink' ? (other[kind] ?? (typeof other === 'string' ? other : kind)) : kind, row = SOURCES[id].colors[k];
   if (kind === 'glass') return { kind, grade: 'glass' };
   if (kind === 'ink') return { kind, grade: row?.[0] ?? 'figures', hex: row?.[4] };   // figures and hands stay dark, so that the time can be read
   if (/^(hour-|minute-|seconds-)?hand$/.test(part) && row?.[0] !== 'seen') return { kind: 'ink', grade: 'figures' };
-  return (how === 'practice' && !SHOWS[id]?.includes(part)) || row?.[0] !== 'seen' ? { kind: k, grade: 'bare' } : { kind: k, grade: row[0], hex: row[4] };
+  return (/^(practice|record)$/.test(how) && !SHOWS[id]?.includes(part)) || row?.[0] !== 'seen' ? { kind: k, grade: 'bare' } : { kind: k, grade: row[0], hex: row[4] };
 }
 
 // what the page says of a clock where the drawn page's own words no longer hold: the cover, and what the case rests on

@@ -28,7 +28,7 @@ Source: https://www.metmuseum.org/art/collection/search/199759 and its four publ
 
 # The Market Harborough clock
 
-57 solids of the thirty-hour clock of 1725 to 1735 by James Jordan, British Museum 2010,8029.56, modelled part by part in Claude 3D Builds. `harborough/` holds the source of each, `harborough.bin` what `../harborough.js` puts on the running model, and `../live/harborough/` the picture the dial wears. The pieces between the plates were checked against each other at rest: none overlaps another. The chain is drawn link by link on the page itself.
+56 solids of the thirty-hour clock of 1725 to 1735 by James Jordan, British Museum 2010,8029.56, modelled part by part in Claude 3D Builds. `harborough/` holds the source of each, `harborough.bin` what `../harborough.js` puts on the running model, and `../live/harborough/` the picture the dial wears. The pieces between the plates were checked against each other at rest: none overlaps another. The chain is drawn link by link on the page itself.
 
 Source: https://www.britishmuseum.org/collection/object/H_2010-8029-56, its record and its two photographs, of the dial and of the movement from behind.
 
@@ -40,4 +40,4 @@ Source: https://www.britishmuseum.org/collection/object/H_2010-8029-56, its reco
 
 **Worked out.** The other tooth counts, the pallets, the hammer's head, the inside of the bell, the width of the pulley, the size of the bob, and the length of the pendulum and of the chain.
 
-**Left out.** The driving weight, the seat board, and the wedges, pins and washers the drawn page took from practice.
+**Left out.** The driving weight, the seat board, the nut under the bob, and the wedges, pins and washers the drawn page took from practice.

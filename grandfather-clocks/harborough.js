@@ -13,7 +13,7 @@ const POSTS = corners([-81.2, 67.2], [-116, -4]);   // the four corner posts, 13
 // the arbors, as the photograph of the movement has them, each with the pieces that ride on it
 const ARBOR = {
   'going-great-wheel': [0, 1768.5], 'report-pinion': [0, 1768.5], 'strike-great-wheel': [0, 1768.5], 'strike-sprocket': [0, 1768.5], 'second-wheel': [5, 1817.1], 'escape-wheel': [0, 1855.3], pallets: [0, 1896.5],
-  'dial-wheel': HANDS, hand: HANDS, 'hoop-wheel': [0, 1816], 'warning-wheel': [9, 1853.9], fly: [-3, 1870], 'count-wheel': [0, 1802], 'count-spring': [0, 1802], 'pendulum-rod': [0, 1896.5], 'pendulum-bob': [0, 1896.5], 'pendulum-nut': [0, 1896.5],
+  'dial-wheel': HANDS, hand: HANDS, 'hoop-wheel': [0, 1816], 'warning-wheel': [9, 1853.9], fly: [-3, 1870], 'count-wheel': [0, 1802], 'count-spring': [0, 1802], 'pendulum-rod': [0, 1896.5], 'pendulum-bob': [0, 1896.5],
 };
 const SWING = -150, BOB = 1896.5 - 994;   // the pendulum hangs in the slit of the back cock; one second a beat is 994 mm
 // a piece: its new solids, each [name, what it is made of, where it stands]. Those with no place are drawn where they belong,
@@ -31,16 +31,16 @@ const NEW = {
   'dial-plate': [['dial_plate', 'dialBrass', at(...HANDS, FRONT)], ...[-81.2, 67.2].map((x) => ['dial_foot', 'brass', at(x, FOOT, FRONT)])], 'chapter-ring': [['chapter_ring', 'dialSilver', at(...HANDS, FRONT)]],
   hand: [['hand', 'sheet', at(...HANDS, 16.4)], ['hand_square', 'ironBright', at(...HANDS, 16.4)]],
   'chain-pulley': [['pulley', 'brass', { ...at(-25, 1345, -68.7), lie: 1 }]], counterweight: [['lead_ring', 'lead', { ...at(25, 649.3, -68.7), up: 1 }]],
-  'pendulum-rod': [['pendulum_rod', 'ironBright', at(0, 1896.5, SWING)]], 'pendulum-bob': [['bob_lead', 'lead', at(0, BOB, SWING)], ['bob_face', 'brass', at(0, BOB, SWING)]], 'pendulum-nut': [['rating_nut', 'brass', at(0, BOB - 54, SWING)]],
+  'pendulum-rod': [['pendulum_rod', 'ironBright', at(0, 1896.5, SWING)]], 'pendulum-bob': [['bob_lead', 'lead', at(0, BOB, SWING)], ['bob_face', 'brass', at(0, BOB, SWING)]],
 };
 // what the drawn page took from practice, and neither the photographs nor the record show; and the driving weight, which the museum says is lost
-export const LEFT_OUT = ['seat-board', 'rear-wedge', 'middle-wedge', 'front-wedge', 'report-pinion-pin', 'lifting-piece', 'lifting-piece-pin', 'hand-collet', 'hand-pin', 'sprocket-washer', 'sprocket-pin', 'count-wheel-pin', 'count-pinion', 'count-detent', 'count-detent-pin', 'hammer-spring-screw', 'dial-pins', 'chapter-ring-pins', 'spandrel-screws', 'weight'];
+export const LEFT_OUT = ['seat-board', 'rear-wedge', 'middle-wedge', 'front-wedge', 'report-pinion-pin', 'lifting-piece', 'lifting-piece-pin', 'hand-collet', 'hand-pin', 'sprocket-washer', 'sprocket-pin', 'count-wheel-pin', 'count-pinion', 'count-detent', 'count-detent-pin', 'hammer-spring-screw', 'dial-pins', 'chapter-ring-pins', 'spandrel-screws', 'weight', 'pendulum-nut'];
 
 export function asPhotographed(data) {
   const gone = data.bodies.filter(([, part]) => LEFT_OUT.includes(part)); data.hidden = [...data.hidden, ...gone.map(([i]) => i)]; data.bodies = data.bodies.filter((b) => !gone.includes(b));
   for (const part of LEFT_OUT) delete data.parts[part];
   for (const part of ['second-wheel', 'report-pinion', 'dial-wheel', 'strike-sprocket', 'count-spring', 'hammer-spring', 'back-cock-screws', 'bell-nut', 'bell-stand-screw']) data.parts[part][2] = 'photo';   // the photographs show these
-  for (const part of ['pendulum-rod', 'pendulum-bob', 'chain-pulley', 'fly', 'warning-wheel']) data.parts[part][2] = 'practice';   // printed, or half in sight; how large they are is worked out
+  for (const part of ['pendulum-rod', 'pendulum-bob', 'chain-pulley', 'fly', 'escape-wheel', 'hoop-wheel', 'warning-wheel']) data.parts[part][2] = 'record';   // the record names each and what it is made of, or it is half in sight; its shape is worked out
   data.text.note = data.text.note.replace(/\d+ pieces/, `${data.bodies.length} pieces`);
 }
 
