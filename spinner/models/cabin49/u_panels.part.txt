@@ -1,0 +1,22 @@
+partdown 2
+part "Small panels" {
+  material "6061-T6"
+  color "#262c2e"
+  made by machine then "powder coat"
+  // follows film frames of the cabin; sizes worked out
+  sketch a1_plan on yz(611) { outline = rect(70, 40, center: [600, 878], corner: 3) }
+  a1 = extrude(a1_plan, 5)
+  sketch a2_plan on yz(611) { outline = rect(130, 40, center: [494, 868], corner: 3) }
+  a2 = extrude(a2_plan, 5)
+  sketch a3_plan on yz(611) { outline = polygon([[150, 884], [158, 846], [118, 846], [118, 854]], corner: 1) }
+  a3 = extrude(a3_plan, 5)
+  sketch r4_plan on yz(612) { outline = rect(286, 220, center: [511, 740], corner: 6) }
+  r4 = extrude(r4_plan, 4)
+  sketch a5_plan on yz(626) { outline = rect(244, 188, center: [511, 748], corner: 9) }
+  a5 = cut(a5_plan, depth: 20)
+  sketch r6_plan on yz(612) { outline = polygon([[354, 630], [354, 850], [108, 850], [78, 824], [78, 630]], corner: 6) }
+  r6 = extrude(r6_plan, 4)
+  sketch a7_plan on yz(626) { outline = rect(244, 188, center: [216, 748], corner: 9) }
+  a7 = cut(a7_plan, depth: 20)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

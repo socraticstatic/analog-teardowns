@@ -1,0 +1,12 @@
+partdown 2
+part "Key" {
+  material "ABS"
+  color "#17191a"
+  made by mold
+  // follows film frames of the cabin; sizes worked out
+  sketch a1_plan on xy(0) { outline = rect(16, 12, corner: 1.5) }
+  a1 = extrude(a1_plan, 4)
+  sketch a2_plan on xy(3) { outline = rect(12.5, 8.5, corner: 1.2) }
+  a2 = extrude(a2_plan, 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

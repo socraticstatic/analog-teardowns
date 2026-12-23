@@ -1,0 +1,22 @@
+partdown 2
+part "Ribbed boot" {
+  material "Rubber" (density: 1200 kg/m3)
+  color "#141616"
+  made by mold
+  // follows film frames of the cabin; sizes worked out
+  sketch core_plan on xy(-60) { outline = circle(d: 22, center: [0, 0]) }
+  core = extrude(core_plan, 62)
+  sketch a1_plan on xy(-62) { outline = circle(d: 74, center: [0, 0]) }
+  a1 = extrude(a1_plan, 7)
+  sketch a2_plan on xy(-51) { outline = circle(d: 68, center: [0, 0]) }
+  a2 = extrude(a2_plan, 7)
+  sketch a3_plan on xy(-40) { outline = circle(d: 62, center: [0, 0]) }
+  a3 = extrude(a3_plan, 7)
+  sketch a4_plan on xy(-29) { outline = circle(d: 56, center: [0, 0]) }
+  a4 = extrude(a4_plan, 7)
+  sketch a5_plan on xy(-18) { outline = circle(d: 50, center: [0, 0]) }
+  a5 = extrude(a5_plan, 7)
+  sketch a6_plan on xy(-8) { outline = circle(d: 44, center: [0, 0]) }
+  a6 = extrude(a6_plan, 7)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,18 @@
+partdown 2
+part "Door control post" {
+  material "6061-T6"
+  color "#8b8f88"
+  made by cast then machine
+  // follows film frames of the cabin; sizes worked out
+  sketch a1_plan on xz(-27) { outline = slot(from: [0, 0], to: [0, 118], width: 46) }
+  a1 = extrude(a1_plan, 10)
+  sketch a2_plan on xz(17) { outline = slot(from: [0, 0], to: [0, 118], width: 46) }
+  a2 = extrude(a2_plan, 10)
+  sketch a3_plan on xz(-27) { outline = rect(74, 40, center: [0, -20], corner: 6) }
+  a3 = extrude(a3_plan, 54)
+  sketch a4_plan on xz(-32) { outline = repeat(circle(d: 24, center: [0, 0]), at: [[0, 118]]) }
+  a4 = extrude(a4_plan, 64)
+  sketch a5_plan on xz(-32) { outline = repeat(circle(d: 12, center: [0, 0]), at: [[0, 40], [0, 78]]) }
+  a5 = extrude(a5_plan, 64)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

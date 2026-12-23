@@ -1,0 +1,12 @@
+partdown 2
+part "Arm bolts" {
+  material "304 stainless"
+  color "#8c8f8c"
+  made by turn
+  // follows film frames of the cabin; sizes worked out
+  sketch a1_plan on xz(-28) { outline = repeat(circle(d: 22, center: [0, 0]), at: [[0, 32], [0, -32], [178, 32], [178, -32]]) }
+  a1 = extrude(a1_plan, 56)
+  sketch a2_plan on xz(-23) { outline = repeat(circle(d: 9, center: [0, 0]), at: [[0, 32], [0, -32], [178, 32], [178, -32]]) }
+  a2 = cut(a2_plan, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

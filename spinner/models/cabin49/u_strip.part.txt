@@ -1,0 +1,12 @@
+partdown 2
+part "Key strip" {
+  material "ABS"
+  color "#17191a"
+  made by mold
+  // follows film frames of the cabin; sizes worked out
+  sketch a1_plan on yz(605) { outline = rect(30, 226, center: [364, 747], corner: 4) }
+  a1 = extrude(a1_plan, 7)
+  sketch a2_plan on yz(600) { outline = repeat(rect(24, 28, corner: 2.5), at: [[364, 752], [364, 718]]) }
+  a2 = extrude(a2_plan, 5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

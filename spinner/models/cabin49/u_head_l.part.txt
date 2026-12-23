@@ -1,0 +1,15 @@
+partdown 2
+part "Door control head" {
+  material "6061-T6"
+  color "#7f837d"
+  made by cast then machine
+  // follows film frames of the cabin; sizes worked out
+  sketch head_plan on xz(-27) { outline = polygon([[-26, 250], [-30, 300], [-12, 330], [34, 330], [48, 308], [44, 250]], corner: 10) }
+  head = extrude(head_plan, 54)
+  f1 = fillet(edges(head.start, head.sides) + edges(head.end, head.sides), 6)
+  sketch a2_plan on xz(-24) { outline = circle(d: 20, center: [10, 300]) }
+  a2 = cut(a2_plan, depth: 5)
+  sketch a3_plan on xz(29) { outline = circle(d: 20, center: [10, 300]) }
+  a3 = cut(a3_plan, depth: 5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

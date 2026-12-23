@@ -1,0 +1,12 @@
+partdown 2
+part "Rocker switch" {
+  material "ABS"
+  color "#1b1d1e"
+  made by mold
+  // follows film frames of the cabin; sizes worked out
+  sketch rim_plan on xy(0) { outline = rect(13, 28, corner: 1.5) }
+  rim = extrude(rim_plan, 4)
+  sketch key_plan on yz(-5) { outline = polygon([[-12, 3], [-12, 9], [0, 6], [12, 5], [12, 3]], corner: 1) }
+  key = extrude(key_plan, 10)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

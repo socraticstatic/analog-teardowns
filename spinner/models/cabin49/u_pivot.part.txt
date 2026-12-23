@@ -1,0 +1,16 @@
+partdown 2
+part "Seat pivots" {
+  material "1018 steel"
+  color "#1d2021"
+  made by machine
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xz(-232) { outline = circle(d: 84, center: [-268, 440]) }
+  a1 = extrude(a1_plan, 14)
+  sketch a2_plan on xz(-232) { outline = slot(from: [-280, 440], to: [-364.593, 534.405], width: 36) }
+  a2 = extrude(a2_plan, 14)
+  sketch a3_plan on xz(218) { outline = circle(d: 84, center: [-268, 440]) }
+  a3 = extrude(a3_plan, 14)
+  sketch a4_plan on xz(218) { outline = slot(from: [-280, 440], to: [-364.593, 534.405], width: 36) }
+  a4 = extrude(a4_plan, 14)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,26 @@
+partdown 2
+part "Air vents" {
+  material "ABS"
+  color "#1a1d1e"
+  made by mold
+  // follows film frames of the cabin; sizes worked out
+  sketch a1_plan on xz(538) { outline = polygon([[588, 730], [588, 734], [608, 742], [608, 738]]) }
+  a1 = extrude(a1_plan, 120)
+  sketch a2_plan on xz(538) { outline = polygon([[588, 748], [588, 752], [608, 760], [608, 756]]) }
+  a2 = extrude(a2_plan, 120)
+  sketch a3_plan on xz(538) { outline = polygon([[588, 766], [588, 770], [608, 778], [608, 774]]) }
+  a3 = extrude(a3_plan, 120)
+  sketch a4_plan on xz(538) { outline = polygon([[588, 784], [588, 788], [608, 796], [608, 792]]) }
+  a4 = extrude(a4_plan, 120)
+  sketch a5_plan on xz(538) { outline = polygon([[588, 802], [588, 806], [608, 814], [608, 810]]) }
+  a5 = extrude(a5_plan, 120)
+  sketch a6_plan on xz(538) { outline = polygon([[588, 820], [588, 824], [608, 832], [608, 828]]) }
+  a6 = extrude(a6_plan, 120)
+  sketch a7_plan on xz(560) { outline = rect(6, 124, center: [609, 778]) }
+  a7 = extrude(a7_plan, 3)
+  sketch a8_plan on xz(598) { outline = rect(6, 124, center: [609, 778]) }
+  a8 = extrude(a8_plan, 3)
+  sketch a9_plan on xz(636) { outline = rect(6, 124, center: [609, 778]) }
+  a9 = extrude(a9_plan, 3)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

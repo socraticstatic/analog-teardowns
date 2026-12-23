@@ -1,0 +1,22 @@
+partdown 2
+part "Arm screen" {
+  material "6061-T6"
+  color "#4c585a"
+  made by machine then "paint"
+  // follows film frames of the cabin; sizes worked out
+  sketch plate_plan on yz(0) { outline = polygon([[186, -138], [186, 138], [-176, 138], [-186, 128], [-186, -128], [-176, -138]], corner: 3) }
+  plate = extrude(plate_plan, 26)
+  sketch window_plan on yz(8) { outline = rect(278, 196, center: [-2, 2], corner: 2) }
+  window = cut(window_plan, depth: 9)
+  sketch n1_plan on yz(11) { outline = polygon([[30, 140], [26, 133], [-60, 133], [-64, 140]]) }
+  n1 = cut(n1_plan, depth: 12)
+  sketch n2_plan on yz(11) { outline = polygon([[120, -140], [116, -133], [70, -133], [66, -140]]) }
+  n2 = cut(n2_plan, depth: 12)
+  sketch n3_plan on yz(11) { outline = polygon([[-20, -140], [-24, -133], [-90, -133], [-94, -140]]) }
+  n3 = cut(n3_plan, depth: 12)
+  sketch slot_plan on yz(2) { outline = rect(60, 9, center: [-120, 120], corner: 4) }
+  slot = cut(slot_plan, depth: 3)
+  sketch h_plan on yz(5) { outline = repeat(circle(d: 5, center: [0, 0]), at: [[176, 128], [-172, 128], [176, -128], [-172, -128]]) }
+  h = cut(h_plan, depth: 6)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

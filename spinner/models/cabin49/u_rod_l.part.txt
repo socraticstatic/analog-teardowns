@@ -1,0 +1,14 @@
+partdown 2
+part "Door control rod" {
+  material "1018 steel"
+  color "#1a1c1c"
+  made by turn then "powder coat"
+  // follows film frames of the cabin; sizes worked out
+  sketch a1_plan on xz(-15) { outline = slot(from: [0, 118], to: [10, 232], width: 30) }
+  a1 = extrude(a1_plan, 30)
+  sketch a2_plan on xz(-20) { outline = rect(38, 70, center: [9, 214.5], corner: 5) }
+  a2 = extrude(a2_plan, 40)
+  sketch a3_plan on xz(30) { outline = circle(d: 24.4, center: [0, 118]) }
+  a3 = cut(a3_plan, depth: 60)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

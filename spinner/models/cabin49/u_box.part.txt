@@ -1,0 +1,16 @@
+partdown 2
+part "Display box" {
+  material "6061-T6"
+  color "#6b7472"
+  made by laser then bend then "paint"
+  // follows film frames of the cabin; sizes worked out
+  sketch case_plan on xz(352) { outline = polygon([[560, 842], [560, 884], [578, 902], [690, 902], [690, 842]], corner: 5) }
+  case = extrude(case_plan, 150)
+  sketch window_plan on yz(564) { outline = rect(74, 26, center: [-446, 872], corner: 2) }
+  window = cut(window_plan, depth: 14)
+  sketch a1_plan on yz(556) { outline = repeat(circle(d: 6, center: [0, 0]), at: [[-364, 886], [-490, 886], [-364, 850], [-490, 850]]) }
+  a1 = extrude(a1_plan, 6)
+  sketch under_plan on xz(372) { outline = polygon([[576, 796], [576, 842], [690, 842], [690, 796]], corner: 3) }
+  under = extrude(under_plan, 116)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

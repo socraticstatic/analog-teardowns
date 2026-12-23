@@ -17,7 +17,10 @@ TARGET = {'e_drum': 5000, 'e_header_l': 2400, 'e_header_r': 2400, 'e_gearbox': 5
           # the cabin of the 2099 car
           'n_grip': 1800, 'n_floor': 9000, 'n_hoses': 6500, 'n_pipes': 3200, 'n_cushion': 5200, 'n_bottle': 1600, 'n_bar': 1500, 'n_back': 5200, 'n_head': 2600, 'n_over_handle': 1500,
           'n_pan': 1600, 'n_loom_a': 5200, 'n_loom_b': 2200, 'n_arm': 1800, 'n_pedal': 2600, 'n_bottle_fit': 1800, 'n_dial': 760, 'n_buckle': 1800, 'n_bezel_l': 2000, 'n_bezel_r': 2000, 'n_bezel_c': 1900,
-          'n_bezel_s': 1500, 'n_bulk_box': 4200, 'n_column': 2000, 'n_hinge': 2400, 'n_boot': 1500, 'n_seat_strut': 1600, 'n_knob': 700, 'n_door_pad': 3000, 'n_door_fit': 2200, 'n_door': 2400, 'n_ring': 2600}
+          'n_bezel_s': 1500, 'n_bulk_box': 4200, 'n_column': 2000, 'n_hinge': 2400, 'n_boot': 1500, 'n_seat_strut': 1600, 'n_knob': 700, 'n_door_pad': 3000, 'n_door_fit': 2200, 'n_door': 2400, 'n_ring': 2600,
+          # the cabin of K's car
+          'u_head': 6000, 'u_wing': 7000, 'u_thigh': 5600, 'u_back': 4200, 'u_cushion': 4600, 'u_rest': 3000, 'u_pedal': 3000, 'u_loom': 6000, 'u_cord': 1600, 'u_bulk_fit': 2600,
+          'u_head_l': 2400, 'u_hump': 3600, 'u_palm': 2400, 'u_gaiter': 2600, 'u_yoke': 1600, 'u_knob': 500, 'u_toggle': 420, 'u_tab_keys': 2000, 'u_screws': 1100, 'u_over_fit': 1600}
 
 def load(path):
     raw = open(path, 'rb').read()

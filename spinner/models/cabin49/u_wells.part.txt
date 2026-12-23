@@ -1,0 +1,20 @@
+partdown 2
+part "Screen surrounds" {
+  material "ABS"
+  color "#1c2022"
+  made by mold
+  // follows film frames of the cabin; sizes worked out
+  sketch a1_plan on yz(616) { outline = rect(246, 190, center: [511, 748], corner: 10) }
+  a1 = extrude(a1_plan, 27)
+  sketch a2_plan on yz(616) { outline = rect(246, 190, center: [216, 748], corner: 10) }
+  a2 = extrude(a2_plan, 27)
+  sketch a3_plan on yz(625) { outline = rect(230, 174, center: [511, 748], corner: 7) }
+  a3 = cut(a3_plan, depth: 20)
+  sketch a4_plan on yz(634) { outline = rect(212, 156, center: [511, 748], corner: 4) }
+  a4 = cut(a4_plan, depth: 29)
+  sketch a5_plan on yz(625) { outline = rect(230, 174, center: [216, 748], corner: 7) }
+  a5 = cut(a5_plan, depth: 20)
+  sketch a6_plan on yz(634) { outline = rect(212, 156, center: [216, 748], corner: 4) }
+  a6 = cut(a6_plan, depth: 29)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

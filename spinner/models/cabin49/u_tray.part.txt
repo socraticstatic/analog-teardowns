@@ -1,0 +1,12 @@
+partdown 2
+part "Console panel" {
+  material "6061-T6"
+  color "#4a5455"
+  made by machine then "paint"
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xy(530) { outline = rect(146, 186, center: [150, 0], corner: 8) }
+  a1 = extrude(a1_plan, 8)
+  sketch a2_plan on xz(-82) { outline = polygon([[-96, 564], [-96, 577], [44, 563], [44, 550]], corner: 2) }
+  a2 = extrude(a2_plan, 164)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

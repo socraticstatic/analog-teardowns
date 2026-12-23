@@ -1,7 +1,7 @@
 // The cabin of the 2099 car, put together from the solid parts in models/cabin99.bin.
 // Both pages use it: live.html through cars.js, and fly.html, whose three.js is inside its own bundle. So this file
-// imports nothing, and takes the constructors it needs as T.
-//
+// takes the constructors it needs as T.
+import { surfaced, workshop } from './workshop.js';
 // What each piece rests on is in models/README.md. In short: the seats, the hoses and the tray behind them, the worn toe
 // board and the lamp follow one production still (galeriemagazine.com, a spinner parked at the Memory House). The rest is
 // worked out, in the manner of the LAPD control wall that the same art department built (vfxvoice.com).
@@ -10,40 +10,6 @@
 const LEATHER = '#5a3613', ROLL = '#6d3f25', SHELL = '#a59a8d', HOSE = '#14140e', TAN = '#97674c', TOE = '#a08a6c', RING = '#b9ac9d';
 // Estimates, after the gray-green paint, bare metal and black plastic of the control wall.
 const PAINT = '#5b6156', DARK = '#40443d', FRAME = '#4a4e47', BARE = '#8f8c86', BLACK = '#1d1d1a', WEB = '#4a463c', RUST = '#8a3a22', ARM = '#4c2d0e', LAMP = '#e09040';
-
-// ---------- the surface of each material, worked out from the piece's own shape: grain, scuffs and dust, no picture files
-const NOISE = `
-varying vec3 vPiece;
-float h31(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
-float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y),
-             mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
-float cell(vec3 p){ vec3 i = floor(p), f = fract(p); float a = 9.; for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) { vec3 g = vec3(x, y, z); vec3 d = g + .5 + .4 * (h31(i + g) - .5) - f; a = min(a, dot(d, d)); } return a; }
-vec3 tilt(vec3 n, float k, float size){ vec3 a = dFdx(vViewPosition), b = dFdy(vViewPosition); float fade = 1. - smoothstep(size * .3, size, length(a) + length(b));
-  vec3 r = cross(b, n), s = cross(n, a); float d = dot(a, r); vec3 g = sign(d) * (dFdx(k) * r + dFdy(k) * s); vec3 o = abs(d) * n - fade * g; float l = dot(o, o); return l > 1e-20 && l < 1e20 ? o * inversesqrt(l) : n; }`;
-// high: how the surface stands up, in metres. tone: what that does to the color and the roughness.
-const SURFACE = {
-  leather: { size: 0.0016, high: 'float c = cell(vPiece * 420.); float high = .0005 * smoothstep(0., .5, c);', tone: 'float w = n3(vPiece * 13.) * .4 + n3(vPiece * 47.) * .35 + n3(vPiece * 160.) * .25; diffuseColor.rgb *= mix(.76, 1.2, smoothstep(.3, .7, w)); worn = -.1 * smoothstep(.45, .75, w);' },
-  paint: { size: 0.0018, high: 'float high = .0003 * n3(vPiece * 480.);', tone: 'float w = n3(vPiece * 9.) * .6 + n3(vPiece * 63.) * .4, q = n3(vPiece * 23.) * .55 + n3(vPiece * 260.) * .45; diffuseColor.rgb *= mix(.72, 1.12, w); float bare = smoothstep(.735, .79, q); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.27, .26, .24), bare * .7); worn = -.2 * bare + .16 * (w - .5);' },
-  metal: { size: 0.0014, high: 'float high = .00012 * n3(vPiece * vec3(60., 900., 900.));', tone: 'float w = n3(vPiece * 14.), q = n3(vPiece * 55.); diffuseColor.rgb *= mix(.68, 1.12, w) * mix(.85, 1.05, q); worn = .22 * (w - .5);' },
-  worn: { size: 0.0018, high: 'float high = .0002 * n3(vPiece * 500.);', tone: 'float w = n3(vPiece * 5.) * .3 + n3(vPiece * 31.) * .3 + n3(vPiece * 150.) * .4, q = n3(vPiece * vec3(30., 30., 420.)); diffuseColor.rgb *= mix(.66, 1.14, smoothstep(.25, .72, w)) * mix(.88, 1.04, q); worn = .3 * (.5 - w);' },
-  web: { size: 0.0016, high: 'float high = .0003 * sin(vPiece.x * 2400.) * sin(vPiece.z * 2400.);', tone: 'diffuseColor.rgb *= mix(.7, 1.1, n3(vPiece * 30.));' },
-  black: { size: 0.001, high: 'float high = .0001 * n3(vPiece * 900.);', tone: 'diffuseColor.rgb *= mix(.75, 1.25, n3(vPiece * 24.));' },
-};
-function surfaced(m, kind) {
-  const s = SURFACE[kind], before = m.onBeforeCompile;
-  m.onBeforeCompile = function (h, r) {
-    before?.call(this, h, r);
-    h.vertexShader = h.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPiece;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPiece = position;');
-    h.fragmentShader = h.fragmentShader.replace('#include <common>', '#include <common>\nfloat worn = 0.;').replace('void main() {', `${NOISE}\nvoid main() {`)
-      // the deeper into the cabin, the less of the sky reaches it
-      .replace('#include <color_fragment>', `#include <color_fragment>\n{ ${s.tone} diffuseColor.rgb *= mix(.42, 1., smoothstep(.34, .86, vPiece.y)); }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + worn, .2, 1.);')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ ${s.high} normal = tilt(normal, high, ${s.size.toFixed(4)}); }`);
-  };
-  m.customProgramCacheKey = () => `cabin99 ${kind}`;
-  return m;
-}
 
 // ---------- the drawn things: dial faces and stencils, on one sheet
 const WORDS = ['LIFT', 'TRIM', 'CELL 1', 'CELL 2', 'FANS', 'COMMS', 'HEAT', 'VENT', 'LAMPS', 'DOORS', 'NAV', 'RADAR', 'PUMP', 'MAIN BUS', 'STANDBY', 'NO STEP'];
@@ -104,9 +70,7 @@ function screens(T) {
 
 // Where the doors are hinged, in metres: how high, and how far from the middle
 const HINGE = [1.3, 0.57], DEG = Math.PI / 180;
-// Parts are in millimetres, x forward, y left, z up. The page is in metres, x forward, y up, z right.
-const at3 = ([x, y, z]) => [x / 1000, z / 1000, -y / 1000];
-// Where a small control sits: which way it points, and which way its top is
+// Which way each panel points, and which way its top is
 const FACE = { dash: [[-1, 0, 0], [0, 1, 0]], top: [[0, 1, 0], [1, 0, 0]], riser: [[-0.713, 0.702, 0], [0.702, 0.713, 0]], over: [[-0.205, -0.979, 0], [-0.979, 0.205, 0]], back: [[1, 0, 0], [0, 1, 0]], door_l: [[0, 0, 1], [0, 1, 0]], door_r: [[0, 0, -1], [0, 1, 0]] };
 
 export function cabin99(T, P) {
@@ -121,38 +85,7 @@ export function cabin99(T, P) {
     screen: new T.MeshStandardMaterial({ color: '#050505', map: null, emissiveMap: view, emissive: '#ffffff', emissiveIntensity: 1.15, roughness: 0.24, metalness: 0 }),
     art: new T.MeshStandardMaterial({ map: art, emissiveMap: art, emissive: '#ffb765', emissiveIntensity: 0.28, roughness: 0.7, transparent: true, alphaTest: 0.35 }),
   };
-  const root = new T.Group(), groups = {}, bins = new Map();
-  const group = (name) => (groups[name] ??= (() => { const g = new T.Group(); g.name = name; root.add(g); return g; })());
-  const add = (name, m, pos, nor, uv) => { const k = `${name}|${m}`; if (!bins.has(k)) bins.set(k, [name, m, []]); bins.get(k)[2].push([pos, nor, uv]); };
-  // set a part down as drawn, or moved
-  const put = (g, part, m, move = [0, 0, 0], mirror = false) => {
-    const { position: p, normal: n } = P[part].attributes, [x, y, z] = at3(move), q = new Float32Array(p.array);
-    if (x || y || z) for (let i = 0; i < q.length; i += 3) { q[i] += x; q[i + 1] += y; q[i + 2] += z; }
-    let w = n.array;
-    if (mirror) {   // to the other side of the car: turn each triangle round as well, so that it still faces out
-      w = new Float32Array(w); for (let i = 2; i < q.length; i += 3) { q[i] *= -1; w[i] *= -1; }
-      for (const a of [q, w]) for (let i = 0; i < a.length; i += 9) for (let k = 3; k < 6; k++) [a[i + k], a[i + k + 3]] = [a[i + k + 3], a[i + k]];
-    }
-    add(g, m, q, w);
-  };
-  const basis = (face, spin = 0, lean = null) => {
-    const [n, u] = lean ?? FACE[face], r = [u[1] * n[2] - u[2] * n[1], u[2] * n[0] - u[0] * n[2], u[0] * n[1] - u[1] * n[0]], c = Math.cos(spin * DEG), s = Math.sin(spin * DEG);
-    return [r.map((v, i) => v * c + u[i] * s), u.map((v, i) => v * c - r[i] * s), n];   // right, up, out
-  };
-  // a small control on a face: at is where its foot stands
-  const fix = (g, part, m, face, at, spin = 0) => {
-    const { position: p, normal: n } = P[part].attributes, [r, u, o] = basis(face, spin), a = at3(at), q = new Float32Array(p.count * 3), w = new Float32Array(p.count * 3);
-    for (let i = 0; i < q.length; i += 3) for (let k = 0; k < 3; k++) {   // the file is loaded as x right, y out, z down
-      q[i + k] = a[k] + p.array[i] * r[k] + p.array[i + 1] * o[k] - p.array[i + 2] * u[k];
-      w[i + k] = n.array[i] * r[k] + n.array[i + 1] * o[k] - n.array[i + 2] * u[k];
-    }
-    add(g, m, q, w);
-  };
-  const card = (g, m, face, at, w, h, [u0, v0, u1, v1] = [0, 0, 1, 1], lift = 1) => {
-    const [r, u, o] = basis(face), a = at3(at), c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => a.map((v, k) => v + (i * w * r[k] + j * h * u[k]) / 2000 + o[k] * lift / 1000));
-    const uv = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], ix = [0, 1, 2, 0, 2, 3];
-    add(g, m, new Float32Array(ix.flatMap((i) => c[i])), new Float32Array(ix.flatMap(() => o)), new Float32Array(ix.flatMap((i) => uv[i])));
-  };
+  const { root, groups, put, fix, card, finish } = workshop(T, P, M, FACE, 'cabin99');
   const word = (g, face, at, i, w = 34) => card(g, 'art', face, at, w, w * 0.35, [(i % 4) / 4, 1 - (352 + 96 * Math.floor(i / 4)) / 1024, (i % 4 + 1) / 4, 1 - (262 + 96 * Math.floor(i / 4)) / 1024]);
   const dial = (g, face, at, i) => { fix(g, 'n_dial', 'black', face, at); card(g, 'art', face, at, 55, 55, [i / 4, 0.75, (i + 1) / 4, 1], 3); };
   const pane = (g, face, at, w, h, k) => { const [a, b, i, j] = PANES[k]; card(g, 'screen', face, at, w, h, [a / 2048, 1 - (b + j) / 1184, (a + i) / 2048, 1 - b / 1184]); };
@@ -216,13 +149,7 @@ export function cabin99(T, P) {
     for (let i = 0; i < 3; i++) fix(d, 'n_toggle', 'black', d, [478 + i * 24, s * 743, 676], i === 1 ? 180 : 0); lampAt(d, d, [478, s * 743, 646]); word(d, d, [514, s * 743, 646], 9, 36);
   }
 
-  // one mesh for each material of each group
-  for (const [name, m, list] of bins.values()) {
-    const n = list.reduce((s, [p]) => s + p.length, 0), pos = new Float32Array(n), nor = new Float32Array(n), uv = m === 'art' || m === 'screen' ? new Float32Array(n / 3 * 2) : null;
-    let i = 0; for (const [p, q, t] of list) { pos.set(p, i); nor.set(q, i); if (uv) uv.set(t, i / 3 * 2); i += p.length; }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); if (uv) g.setAttribute('uv', new T.BufferAttribute(uv, 2));
-    const o = new T.Mesh(g, M[m]); o.name = `cabin99 ${name} ${m}`; o.castShadow = o.receiveShadow = m !== 'art'; group(name).add(o);
-  }
+  finish();
   // the doors hang from the roof, and turn about their hinges
   const doors = ['door_l', 'door_r'].map((k) => { const g = groups[k]; root.remove(g); g.position.set(0, -HINGE[0], k === 'door_l' ? HINGE[1] : -HINGE[1]); return g; });
   return { root, groups, doors, materials: Object.values(M) };

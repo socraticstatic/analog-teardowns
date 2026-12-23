@@ -1,0 +1,13 @@
+partdown 2
+part "Toggle switch" {
+  material "304 stainless"
+  color "#8c8f8c"
+  made by turn
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xy(0) { outline = circle(d: 13) }
+  a1 = extrude(a1_plan, 4)
+  sketch a2_plan on xy(3) { outline = circle(d: 8) }
+  a2 = extrude(a2_plan, 5)
+  t3 = tube(along: [[0, 0, 6], [0, 6, 25]], d: 5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

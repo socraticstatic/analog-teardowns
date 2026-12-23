@@ -1,0 +1,15 @@
+partdown 2
+part "Instrument hood" {
+  material "Polyurethane foam" (density: 60 kg/m3)
+  color "#2f3738"
+  made by mold then "paint"
+  // follows film frames of the cabin; sizes worked out
+  sketch body_plan on yz(508) { outline = polygon([[690, 612], [690, 880], [646, 935], [154, 935], [43, 846], [43, 612]], corner: 32) }
+  body = extrude(body_plan, 236)
+  sketch mouth_plan on yz(534) { outline = polygon([[666, 600], [666, 870], [634, 910], [505, 910], [480, 888], [352, 888], [322, 910], [164, 910], [67, 834], [67, 600]], corner: 9) }
+  mouth = cut(mouth_plan, depth: 34)
+  sketch room_plan on yz(652) { outline = polygon([[666, 611], [666, 870], [634, 910], [164, 910], [67, 834], [67, 611]], corner: 9) }
+  room = cut(room_plan, depth: 132)
+  f1 = fillet(edges(body.start, body.sides), 14)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Dash body" {
+  material "Polyurethane foam" (density: 60 kg/m3)
+  color "#33393a"
+  made by mold then machine
+  // follows film frames of the cabin; sizes worked out
+  sketch body_plan on xz(-690) { outline = polygon([[812, 600], [812, 888], [930, 914], [1056, 862], [1056, 600], [860, 540]], corner: 14) }
+  body = extrude(body_plan, 1380)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

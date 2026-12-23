@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three-0.160/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/three-0.160/libs/meshopt_decoder.module.js';
+import { cabin49, makeRoom, trim } from './cabin49.js';
 import { cabin99 } from './cabin99.js';
 import { load } from './models.js';
 import { CYLINDERS, DOOR_82, DOOR_99, DOOR_K, FORK, LINK, LINK_PIVOTS, REAR_82, clamp, cylinder, legShift, smooth, turned } from './motion.js';
@@ -31,7 +32,7 @@ const still2099 = (name) => STILL_2099.find(([what]) => what.test(name))?.[1];
 
 export async function build() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const [P, P99, ...bodies] = await Promise.all([load('models/parts.bin', 0.001), load('models/cabin99.bin', 0.001), ...CARS.map((c) => loader.loadAsync(`bodies/${c}.glb`))]);
+  const [P, P49, P99, ...bodies] = await Promise.all([load('models/parts.bin', 0.001), load('models/cabin49.bin', 0.001), load('models/cabin99.bin', 0.001), ...CARS.map((c) => loader.loadAsync(`bodies/${c}.glb`))]);
   const metal = (color, roughness, metalness, more) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: 0.9, ...more });
   // The shapes in this file were worked out to fit, not copied. A color is either sampled from a photograph, and says which,
   // or an estimate. ../sources.html#spinner lists both.
@@ -154,22 +155,14 @@ export async function build() {
   {
     const c = cars.k, { G, gear } = c, S = G.k_body.userData.inner;
     G.tub = group(c.body); for (const k of Object.keys(G)) if (/^k_(tub|cockpit|interior|stick)/.test(k)) { G.tub.add(G[k]); delete G[k]; }
-    // the cabin, piece by piece: each has a place to go when it is lifted out
-    const F = fitting(c), piece = (k, to, a = 0, b = 1) => { const g = G[k] = group(G.tub); c.pieces.push([g, to, a, b]); return g; };
-    const dash = piece('dash', [0.42, 0.8, 0]); mesh('k_dash', F(M.kDash), dash); mesh('k_trim', F(M.alu), dash); mesh('k_glow', F(M.glow), dash); for (const z of [-0.34, -0.45, -0.56]) mesh('k_pedal', F(M.alu), dash, { at: [0, 0, z] });
-    const mid = piece('console', [0, 0.72, 0]); mesh('k_console', F(M.shell), mid); mesh('k_rest', F(M.hide), mid); mesh('k_keys', F(M.cream), mid); mesh('k_lever', F(M.ss), mid);
-    const over = piece('over', [0.12, 1.2, 0]); mesh('k_over', F(M.shell), over); mesh('k_lamps', F(M.amber), over);
-    for (const z of [-0.31, 0.31]) {   // two arms carry it from the front edge of the roof
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.29, 12), F(M.alu)); arm.position.set(0.115, 1.233, z); arm.rotation.z = Math.PI / 2 - 0.2; arm.castShadow = true; over.add(arm);
-    }
-    for (let g = -2; g <= 2; g++) for (let i = 0; i < 6; i++) mesh('k_toggle', F(M.ss), over, { at: [0.29, 1.178, -(g * 0.1375 + (i - 2.5) * 0.02)] });
-    for (const [q, s] of [['l', -1], ['r', 1]]) for (const [k, parts, to] of [
-      ['shell', [['s_shell', M.kSeat], ['s_post', M.ss]], [-0.1, 0.92, 0]], ['rail', [['s_rail', M.alu]], [-0.1, 0.66, 0]], ['cushion', [['s_cushion', M.kSeat]], [0.12, 1.02, 0]],
-      ['head', [['s_head', M.kHead]], [-0.06, 1.14, 0]], ['belt', [['s_belt', M.web], ['s_buckle', M.ss]], [0.34, 1.12, 0]]]) {
-      const g = piece(`${k}_${q}`, [to[0], to[1], s * 0.32]); for (const [part, m] of parts) mesh(part, F(m), g, { at: [0, 0, s * 0.43] });
-    }
-    dash.add(G.tub.getObjectByName('k_cockpit_screens')); for (const k of ['k_stickL', 'k_stickC']) mid.add(G.tub.getObjectByName(k));
-    openWell(S);
+    // the cabin, piece by piece: each has a place to go when it is lifted out. The model's own screens and sticks are put away
+    for (const k of ['k_cockpit_screens', 'k_stickL', 'k_stickC']) G.tub.getObjectByName(k).visible = false;
+    const inside = cabin49(THREE, P49); G.tub.add(inside.root);
+    for (const m of inside.materials) { m.userData = { opacity: 1, transparent: m.transparent, depthWrite: true, side: m.side }; c.fittings.push(m); }
+    const OUT = { dash: [0.42, 0.8, 0], screen: [0.24, 1.0, 0], column: [0.3, 0.9, -0.2], console: [0, 0.72, 0], over: [0.12, 1.2, 0], floor: [0, 0.5, 0], back: [-0.2, 0.9, 0] };
+    for (const [q, s] of [['l', -0.32], ['r', 0.32]]) Object.assign(OUT, { [`shell_${q}`]: [-0.1, 0.92, s], [`rail_${q}`]: [-0.1, 0.66, s], [`cushion_${q}`]: [0.12, 1.02, s], [`head_${q}`]: [-0.06, 1.14, s], [`belt_${q}`]: [0.34, 1.12, s] });
+    for (const [k, to] of Object.entries(OUT)) { G[k] = inside.groups[k]; c.pieces.push([G[k], to, 0, 1]); }
+    openWell(c.root, S); makeRoom(THREE, c.root, { body: S, tub: G.tub.getObjectByName('k_tub'), interior: G.tub.getObjectByName('k_interior') });
     G.frame = group(gear); mesh('k_frame', M.frame, G.frame);
     const swing = group(G.frame, [...FORK.pivot, 0]), hold = group(swing, [-FORK.pivot[0], -FORK.pivot[1], 0]); mesh('k_fork', M.live, hold); mesh('k_axle', M.ss, hold);
     const legs = [-0.241, 0.241].map((z) => [z, strut(G.frame, 1.3)]);
@@ -253,17 +246,7 @@ function bare(door) {
   });
 }
 // The model's rear wheel well has a roof that the folding wheel would pass through, so it is opened
-function openWell(node) {
-  node.updateWorldMatrix(true, true); const v = [new Vector3(), new Vector3(), new Vector3()];
-  node.traverse((o) => {
-    if (!o.isMesh || !o.geometry.index) return; const ix = o.geometry.index, p = o.geometry.attributes.position, keep = [];
-    for (let i = 0; i < ix.count; i += 3) {
-      v.forEach((q, k) => q.fromBufferAttribute(p, ix.getX(i + k)).applyMatrix4(o.matrixWorld));
-      if (!v.every((q) => Math.abs(q.z) < 0.312 && q.x > -1.95 && q.x < -0.98 && q.y > 0.44 && q.y < 0.66)) keep.push(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2));
-    }
-    o.geometry.setIndex(keep);
-  });
-}
+const openWell = (root, node) => trim(THREE, root, node, (v) => v.every((q) => Math.abs(q.z) < 0.312 && q.x > -1.95 && q.x < -0.98 && q.y > 0.44 && q.y < 0.66));
 
 // ---------- the flat four, about the middle of its crank. It takes itself apart along x (the crank) and out to both sides.
 function engine(mesh, group, M) {

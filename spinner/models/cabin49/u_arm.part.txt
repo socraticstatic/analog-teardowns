@@ -1,0 +1,18 @@
+partdown 2
+part "Screen arm" {
+  material "6061-T6"
+  color "#a3aca6"
+  made by cast then "paint"
+  // follows film frames of the cabin; sizes worked out
+  sketch a1_plan on xz(-16) { outline = slot(from: [0, 32], to: [178, 32], width: 30) }
+  a1 = extrude(a1_plan, 32)
+  sketch a2_plan on xz(-16) { outline = slot(from: [0, -32], to: [178, -32], width: 30) }
+  a2 = extrude(a2_plan, 32)
+  sketch a3_plan on xz(-12) { outline = slot(from: [40, 32], to: [138, 32], width: 12) }
+  a3 = cut(a3_plan, depth: 6)
+  sketch a4_plan on xz(-12) { outline = slot(from: [40, -32], to: [138, -32], width: 12) }
+  a4 = cut(a4_plan, depth: 6)
+  sketch a5_plan on xz(30) { outline = repeat(circle(d: 22.4, center: [0, 0]), at: [[0, 32], [0, -32], [178, 32], [178, -32]]) }
+  a5 = cut(a5_plan, depth: 60)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

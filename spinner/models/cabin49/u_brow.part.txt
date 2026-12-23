@@ -1,0 +1,12 @@
+partdown 2
+part "Hood cap" {
+  material "Rubber" (density: 1200 kg/m3)
+  color "#191c1c"
+  made by mold
+  // follows film frames of the cabin; sizes worked out
+  sketch cap_plan on yz(530) { outline = polygon([[640, 935], [634, 946], [166, 946], [160, 935]], corner: 3) }
+  cap = extrude(cap_plan, 200)
+  sketch dip_plan on yz(590) { outline = polygon([[520, 954], [500, 940], [330, 940], [310, 954]], corner: 3) }
+  dip = cut(dip_plan, depth: 70)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

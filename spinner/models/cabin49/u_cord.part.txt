@@ -1,0 +1,9 @@
+partdown 2
+part "Screen cord" {
+  material "Rubber" (density: 1200 kg/m3)
+  color "#101212"
+  made by mold then bend
+  // follows film frames of the cabin; sizes worked out
+  t1 = tube(along: [[12, -191, 40], [12, -214, 40], [16, -222, -10], [36, -202, -50], [40, -120, -120]], d: 8, bend: 14)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

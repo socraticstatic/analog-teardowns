@@ -1,0 +1,12 @@
+partdown 2
+part "Floor" {
+  material "1018 steel"
+  color "#2c2b28"
+  made by laser then bend
+  // worked out: no photograph shows this piece up close
+  sketch pan_plan on xy(352) { outline = rect(1328, 1240, center: [-66, 0], corner: 20) }
+  pan = extrude(pan_plan, 8)
+  sketch a1_plan on xy(359) { outline = repeat(rect(520, 8, corner: 4), at: [[330, 170], [330, 216], [330, 262], [330, 308], [330, 354], [330, 400], [330, 446], [330, 492], [330, 538], [330, -170], [330, -216], [330, -262], [330, -308], [330, -354], [330, -400], [330, -446], [330, -492], [330, -538]]) }
+  a1 = extrude(a1_plan, 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

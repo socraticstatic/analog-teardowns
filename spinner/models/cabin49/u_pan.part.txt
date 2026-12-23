@@ -1,0 +1,10 @@
+partdown 2
+part "Seat pan" {
+  material "1018 steel"
+  color "#23282a"
+  made by laser then bend then "powder coat"
+  // worked out: no photograph shows this piece up close
+  sketch pan_plan on xz(-206) { outline = polygon([[150, 392], [166, 408], [-262, 408], [-262, 386], [-240, 376]], corner: 6) }
+  pan = extrude(pan_plan, 412)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
