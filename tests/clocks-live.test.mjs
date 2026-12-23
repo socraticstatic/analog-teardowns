@@ -110,3 +110,13 @@ test('every new Amsterdam piece is on the page, and the inner wheels stay marked
   for (const p of ['going-weight', 'pendulum-bob', 'going-barrel']) assert.equal(rests('amsterdam', 'brass', p, data.parts[p][2]).grade, 'bare', p);
 });
 test('the row of nine keeps the picture on the Amsterdam dial when it draws many pieces as one', () => { assert.match(read('amsterdam.js'), /setAttribute\('dial'/); assert.match(read('nine.js'), /setAttribute\('dial'/); });
+
+test('on the two British clocks a piece is in a photograph or in the record, or is one of seven London could not go without', async () => {
+  const left = {}; for (const id of ['london', 'harborough']) {
+    const js = read(`${id}.js`), data = JSON.parse(read(`live/${id}.json`)), lists = [...js.matchAll(/for \(const part of (\[[^\]]*\]|RECORDED)\) data\.parts\[part\]\[2\] = '(\w+)'/g)], list = (t) => [...t.matchAll(/'([\w-]+)'/g)].map((m) => m[1]);
+    const out = list(js.match(/LEFT_OUT = (\[[^\]]*\])/)[1]); for (const p of out) assert.ok(data.parts[p], p);
+    for (const [, names, how] of lists) for (const p of list(names === 'RECORDED' ? js.match(/RECORDED = (\[[^\]]*\])/)[1] : names)) { assert.ok(data.parts[p] && !out.includes(p), p); data.parts[p][2] = how; }
+    left[id] = Object.keys(data.parts).filter((p) => !out.includes(p) && data.parts[p][2] === 'practice').sort();
+  }
+  assert.deepEqual(left, { london: ['back-cock', 'going-barrel', 'going-click', 'going-pulley', 'strike-click', 'strike-pulley', 'suspension-spring'], harborough: [] });
+});
