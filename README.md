@@ -30,4 +30,6 @@ Mono typefaces (SIL Open Font License 1.1). The fountain pen page loads three.js
 The dial of the Market Harborough clock and the case, dial and front plate of the London clock wear photographs © The Trustees of the
 British Museum, shared under CC BY-NC-SA 4.0. The pictures made from them, in `grandfather-clocks/assets/plate-live.webp`,
 `grandfather-clocks/assets/plate-nine.webp`, `grandfather-clocks/live/harborough/` and
-`grandfather-clocks/live/london/`, are under that licence too: no commercial use, credit the museum, share alike.
+`grandfather-clocks/live/london/`, are under that licence too: no commercial use, credit the museum, share alike. So are the castings in the
+corners of those two dials in the ink drawings, which are cut from the same photographs (`grandfather-clocks/models/harborough.bin`,
+`harborough-ink.bin`, `london.bin`, `london-ink.bin`).
