@@ -123,11 +123,13 @@ const HANDS = {
   },
 };
 // three thin sheets, one behind the other, cut to the hand's outline
+// polished metal mirrors the room: its warm tint is taken out of the French clock's shades, set against its photographs
+export const plain = (color) => color.setRGB(color.r * 0.87, color.g, color.b * 1.24);
 export function hand(id, which, spec, turn, z) {
   const f = FACES[id], long = f.ring * f.hands[which], c = document.createElement('canvas'); c.width = 512; c.height = 1024;
   const g = c.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.setTransform(900, 0, 0, -900, 256, 960); g.lineCap = 'round'; g.lineJoin = 'round'; HANDS[id][which](g); circle(g, 0, 0, 0.055 / (which === 'hour' ? 0.9 : 1.1), 0, '#fff');
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-  const material = new THREE.MeshStandardMaterial({ color: spec.color, roughness: spec.rough, metalness: spec.metal, map, alphaTest: 0.5, side: THREE.DoubleSide }); material.userData = { clear: 1 }; material.toneMapped = false;
+  const material = new THREE.MeshStandardMaterial({ color: spec.color, roughness: spec.rough, metalness: spec.metal, map, alphaTest: 0.5, side: THREE.DoubleSide }); material.userData = { clear: 1 }; material.toneMapped = false; if (id === 'comtoise') plain(material.color);
   const made = new THREE.Group(), wide = long * 512 / 900, high = long * 1024 / 900; made.position.set(...f.mid, z); made.rotation.z = -turn * TAU;
   for (const d of [0, 0.004, 0.008]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(wide, high), material); m.position.set(0, high / 2 - long * 64 / 900, d); m.castShadow = d === 0; m.userData = { group: 'hands', layer: 'hands', part: `${which}-hand`, drawn: true }; made.add(m); }
   return { made, material };

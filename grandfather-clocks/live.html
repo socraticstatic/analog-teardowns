@@ -55,6 +55,7 @@ nav button:hover { color: var(--ink); } nav button[aria-current] { color: var(--
 @media (max-width: 760px) {
   body { font-size: 16.5px; line-height: 1.34; }
   header { top: 0; left: 0; right: 0; padding: calc(6px + env(safe-area-inset-top)) 6px 4px 14px; background: var(--paper); } header a { font-size: 12.5px; letter-spacing: 0.08em; } header > a { padding: 0; margin: 0; }
+  header { gap: 4px; } #pick, #pick select { min-width: 0; } #pick select { font-size: 16.5px; padding: 0; } #pick button { flex: none; }
   #panel { left: 0; right: 0; width: auto; bottom: calc(52px + env(safe-area-inset-bottom)); padding: 26px var(--edge) 6px; background: linear-gradient(transparent, var(--paper) 26px); }
   #panel h1 { font-size: 13px; } #panel h2 { font-size: 26px; margin-top: 1px; } #panel p { margin-top: 6px; } #panel .basis { font-size: 15px; }
   #list { max-height: 27vh; margin-top: 8px; font-size: 16px; } #scrub { margin-top: 6px; } #scrub label { font-size: 16px; }

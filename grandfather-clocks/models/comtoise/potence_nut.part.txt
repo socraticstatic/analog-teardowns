@@ -1,0 +1,12 @@
+partdown 2
+part "Square nut of the potence" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#363a42"
+  made by "forge, then file"
+  // turned a little out of square, as in the front view
+  sketch a1_plan on xz(-26) { outline = polygon([[-47.061, 176.158], [-57.658, 171.439], [-52.939, 160.842], [-42.342, 165.561]]) }
+  a1 = extrude(a1_plan, 2.6)
+  sketch a2_plan on xz(-22) { outline = polygon([[-48.023, 173.649], [-55.149, 170.477], [-51.977, 163.351], [-44.851, 166.523]]) }
+  a2 = cut(a2_plan, depth: 5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

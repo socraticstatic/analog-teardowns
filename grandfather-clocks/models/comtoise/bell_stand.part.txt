@@ -1,0 +1,18 @@
+partdown 2
+part "Bell stand" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#363a42"
+  made by "forge"
+  // measured on Josien's photographs against his printed sizes
+  sketch s_a on xy(244) { outline = rect(13.4, 9.4, center: [0, 65], corner: 1) }
+  sketch s_b on xy(327) { outline = rect(11, 8, center: [0, 65], corner: 1) }
+  bar = loft([s_a, s_b])
+  sketch a1_plan on xy(327) { outline = circle(d: 5.2, center: [0, 65]) }
+  a1 = extrude(a1_plan, 11)
+  sketch s_c on xy(337.6) { outline = circle(d: 5.2, center: [0, 65]) }
+  sketch s_d on xy(346) { outline = circle(d: 1.4, center: [0, 65]) }
+  tip = loft([s_c, s_d])
+  sketch a2_plan on xy(244) { outline = rect(22, 16, center: [0, 65], corner: 2) }
+  a2 = extrude(a2_plan, 2.2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

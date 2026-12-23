@@ -1,0 +1,11 @@
+partdown 2
+part "Squared end of the potence" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#8d939c"
+  made by "forge, then file"
+  // bright inside its nut, as in the front view
+  sketch end_plan on xz(-32) { outline = polygon([[-48.125, 173.385], [-54.885, 170.375], [-51.875, 163.615], [-45.115, 166.625]]) }
+  end = extrude(end_plan, 9.2)
+  f1 = fillet(edges(end.end, end.sides), 0.4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

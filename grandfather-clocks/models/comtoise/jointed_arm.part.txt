@@ -1,0 +1,14 @@
+partdown 2
+part "Jointed arm" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#8d939c"
+  made by "forge, then file"
+  // traced from the rear view
+  sketch a1_plan on xz(-99.3) { outline = polygon([[99.6, 151], [92, 150.9], [57, 160.4], [38, 165.8], [36.6, 168.4], [17.4, 172.2], [5.4, 176.6], [4, 174], [16, 166.6], [15.2, 158.6], [37.4, 157], [56, 154.4], [92, 144.8], [98.2, 144.4], [100.2, 147]], corner: 0.6) }
+  a1 = extrude(a1_plan, 2.4)
+  sketch a2_plan on xz(-96) { outline = circle(d: 4.1, center: [97, 148.5]) }
+  a2 = cut(a2_plan, depth: 4)
+  sketch a3_plan on xz(-96) { outline = repeat(circle(d: 1.6), at: [[22, 163], [32, 161]]) }
+  a3 = cut(a3_plan, depth: 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

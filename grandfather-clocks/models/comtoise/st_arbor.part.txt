@@ -1,0 +1,13 @@
+partdown 2
+part "Striking barrel arbor" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#8d939c"
+  made by "forge, then turn"
+  // short tapered winding square, as Josien says; measured on Josien's photographs against his printed sizes
+  sketch body_plan on xy { half = polygon([[0, 114.5], [1.5, 114.5], [1.5, 108], [2.75, 107.6], [2.75, 47.6], [4.2, 47.6], [3.3, 40], [2.6, 40], [2.6, 24], [0, 24]]) }
+  body = revolve(body_plan, axis: y)
+  sketch sq_a on xz(-24.5) { outline = rect(6.2, 6.2) }
+  sketch sq_b on xz(-12) { outline = rect(4.4, 4.4) }
+  sq = loft([sq_a, sq_b])
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

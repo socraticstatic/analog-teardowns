@@ -1,0 +1,18 @@
+partdown 2
+part "Half-hour hammer" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#363a42"
+  made by "forge"
+  // arm, collar and head measured on the front, rear and right views
+  sketch body_plan on xz { half = polygon([[0, 271.4], [2.9, 271.4], [2.9, 281], [0, 281]]) }
+  body = revolve(body_plan, axis: y)
+  sketch collar_plan on xy(272.4) { outline = rect(6.4, 6.8, corner: 0.8, turn: 14 deg) }
+  collar = extrude(collar_plan, 7.2)
+  f1 = fillet(edges(collar.end, collar.sides) + edges(collar.start, collar.sides), 0.6)
+  sketch a2_plan on xy(284) { outline = circle(d: 4.5, center: [0, 0]) }
+  a2 = cut(a2_plan, depth: 14)
+  arm = tube(along: [[0.78, 2.86, 276.4], [3, 11, 276.6], [9.5, 27, 278.6], [17.4, 42, 282], [25.2, 53.9, 286]], d: 3, bend: 9)
+  t3 = tube(along: [[31.152, 51.289, 286], [19.248, 56.511, 286]], d: 9.6)
+  t4 = tube(along: [[30.237, 51.69, 286], [20.163, 56.11, 286]], d: 11.8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

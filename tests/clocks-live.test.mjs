@@ -1,7 +1,7 @@
 // The nine clocks, running: the page, its data and its models, read as files. Run: node --test tests/clocks-live.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 
 const at = (p) => new URL(`../grandfather-clocks/${p}`, import.meta.url), read = (p) => readFileSync(at(p), 'utf8');
 const html = read('live.html'), page = read('live.js') + read('room.js'), clock = read('clock.js');
@@ -68,4 +68,25 @@ test('every color on a clock is graded, cited and used, and what rests on practi
     }
     for (const kind of kinds) if (!/^(ink|glass)$/.test(kind)) { assert.equal(rests(id, kind, 'x', 'practice').grade, 'bare'); if (!colors[kind]) assert.equal(rests(id, kind, 'x', 'photo').grade, 'bare'); }
   }
+});
+
+// The Franche-Comté movement, rebuilt in 3D Builds from Lucien Josien's printed sizes and photographs
+const part = (name) => read(`models/comtoise/${name}.part.txt`);
+test('the French wheels have the teeth Josien printed', () => {
+  const printed = { go_wheel: 72, st_wheel: 78, go_ratchet: 13, st_ratchet: 13, time_wheel: 72, strike_wheel: 78, locking_wheel: 72, renvoi_disc: 60, renvoi_pinion: 12, cannon_wheel: 30, hour_disc: 72, contrate_wheel: 62 };
+  const points = { go_ratchet: 6, st_ratchet: 6 };   // how many points draw one tooth, where it is not ten
+  for (const [name, teeth] of Object.entries(printed)) {
+    const text = part(name); assert.match(text, new RegExp(`\\b${teeth} (teeth|leaves), printed`), name);
+    const most = Math.max(...[...text.matchAll(/polygon\(\[(.*?)\]\)/g)].map((m) => m[1].split('], [').length)); assert.equal(most, teeth * (name === 'contrate_wheel' ? 4 : points[name] ?? 10), `${name} is cut with ${teeth}`);
+  }
+});
+test('the French cage, pillars, drums, bell and pear have the sizes he printed', () => {
+  assert.match(part('cage'), /rect\(245, 140/); assert.match(part('cage'), /xy\(241\.2\)/); assert.match(part('go_drum'), /\[22\.5, /); assert.match(part('bell'), /\[57\.5, 0\]/); assert.match(part('pear'), /\[14\.5, -37\]/); assert.match(part('pear'), /-51\]/);
+  for (const n of ['go_front', 'go_rear', 'st_front', 'st_rear']) { const x = [...part(n).matchAll(/\[(-?[\d.]+), 241\.2\]/g)].map((m) => +m[1]); assert.ok(Math.abs(Math.max(...x) - Math.min(...x) - 19.5) < 1e-6, n); assert.match(part(n), /bar = extrude\(bar_plan, 6\)/); }
+});
+test('every new French piece is on the page, and what no source shows is off it', async () => {
+  const js = read('comtoise.js'), data = JSON.parse(read('live/comtoise.json')), list = (name) => new RegExp(`${name} = \\[([^\\]]*)\\]`).exec(js)[1].match(/[a-z][a-z-]+/g), size = Buffer.from(readFileSync(new URL('../grandfather-clocks/models/comtoise.bin', import.meta.url)));
+  const head = JSON.parse(size.subarray(4, 4 + size.readUInt32LE(0)).toString()), names = Object.keys(head.parts ?? head), drawn = readdirSync(new URL('../grandfather-clocks/models/comtoise', import.meta.url)).map((f) => f.replace('.part.txt', ''));
+  assert.deepEqual(names.slice().sort(), drawn.slice().sort()); for (const n of drawn) assert.match(js, new RegExp(`\\b${n}: '`), n);
+  for (const p of [...list('LEFT_OUT'), ...list('SHOWN')]) assert.ok(data.parts[p], p); for (const p of list('LEFT_OUT')) assert.equal(data.parts[p][2], 'practice', `${p} was in no photograph`);
 });

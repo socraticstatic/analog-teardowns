@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { columns, labels } from '../shared/labels.js';
 import { CLOCKS, light } from './room.js';
 import { apart, dated, going, read, shown, stepAt, still, KIND } from './clock.js';
-import { BARE, SOURCES } from './sources.js';
+import { BARE, SOURCES, WORDS } from './sources.js';
 
 const $ = (id) => document.getElementById(id), { Box3, Vector3 } = THREE, RAD = Math.PI / 180;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -26,12 +26,13 @@ const paper = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.Shadow
 const IDS = Object.keys(CLOCKS), percent = (v) => `${Math.round(v * 100)}%`, pace = (v) => (v < 0.02 ? 1 : 600 ** v);
 const first = (text) => /^.*?[.](?=\s|$)(?!\s[a-z\d])/.exec(text.replace(/\n/g, ' '))?.[0] ?? text;
 const caseless = () => !!SOURCES[S.clock.id].leave;   // two of the nine have come down without a case of their own
+const bared = () => V().id === 'clock' && caseless(), behind = () => WORDS[S.clock.id][2];   // with no case to saw open, the slider takes the dial off instead
 const oneHand = () => /harborough|bornholm/.test(S.clock.id);
 const VIEWS = [
   { id: 'time', nav: 'Time', title: () => 'Set to your own time',
     text: () => (oneHand() ? 'One hand is all it has. The ring is marked in quarters of an hour, and it is read to the nearest one. Slide to turn the hand on.' : 'It keeps your time while you watch, at its own beat. Slide to turn the hands on, and the wheels behind the dial go with them.'),
     basis: (d) => first(d.text.truthCase), slide: ['Hands turned on', (v) => (v < 0.005 ? 'not at all' : `${Math.floor(v * 12)} h ${String(Math.floor(v * 720 % 60)).padStart(2, '0')} min`), 0], az: 13, el: 4, frame: ['dial', 'hands'], room: 1.22, across: 1.38, name: /^$/ },
-  { id: 'clock', nav: 'Clock', title: () => 'The clock, whole', text: (d) => (S.values.clock < 0.5 || caseless() ? d.text.cover.text : 'Sawn open just behind its face. The weights hang on their lines and turn the wheels behind the dial; the pendulum hangs behind them and sets the pace.'), basis: (d) => first(d.text.truthCase),
+  { id: 'clock', nav: 'Clock', title: () => (bared() && S.values.clock >= 0.5 ? 'The movement, by itself' : 'The clock, whole'), text: (d) => (S.values.clock < 0.5 ? d.text.cover.text : caseless() ? behind() : 'Sawn open just behind its face. The weights hang on their lines and turn the wheels behind the dial; the pendulum hangs behind them and sets the pace.'), basis: (d) => first(d.text.truthCase),
     slide: ['Front of the case cut away', percent, 0], az: 24, el: 7, show: (b) => b.group !== 'none', room: 1.08, name: /^(dial plate|dial|bob|pendulum bob|pear|going weight|weight|seat-board)$/i },
   { id: 'going', nav: 'Going', title: () => 'The train that keeps time',
     text: () => { const n = turnsAnHour(); return `The weight pulls on the first wheel, and each wheel turns the next one faster. The last goes round ${n ? `${n} times an hour` : 'fastest'}, and the pendulum holds it back.`; },
@@ -44,7 +45,7 @@ const VIEWS = [
   { id: 'apart', nav: 'Apart', title: () => 'Taken apart, in order', text: (d) => d.text.note.replace(/\s+/g, ' '), basis: () => `The order is the one on the ink page, where each step is explained: <a href="${CLOCKS[S.clock.id][1]}-teardown.html">see it drawn</a>.`,
     slide: ['Step', (v) => { const n = stepAt(S.clock, v), all = S.clock.data.steps; return v < 0.02 ? 'whole' : all[n]; }, 1], az: 52, el: 13, gone: ['case'], spread: true, frame: ['dial', 'going', 'strike', 'frame', 'front', 'esc', 'motion', 'hands', 'seat'], room: 1.04, name: /dial plate|^dial$|back plate|^bell$|hour bell|escape wheel|minute hand|countwheel|count wheel|great wheel|cage|front bar|rear bar|pallets/i },
   { id: 'sources', nav: 'Sources', title: () => 'What the color rests on', list: true,
-    text: () => 'A piece has color only where its shade was taken from a photograph. Everything else stays bare, in plaster.', basis: (d) => { const all = Object.values(d.parts), n = all.filter((p) => p[2] === 'practice').length; return `${all.length - n} of ${all.length} kinds of piece are drawn from a photograph, a drawing or a record. The other ${n} are set out from the trade’s practice, and are always bare.`; },
+    text: () => 'A piece has color only where its shade was taken from a photograph. Everything else stays bare, in plaster.', basis: (d) => { const all = Object.values(d.parts), n = all.filter((p) => p[2] === 'practice').length; return `${all.length - n} of ${all.length} kinds of piece are drawn from a photograph, a drawing or a record. ${n === 1 ? 'The other is' : `The other ${n} are`} set out from the trade’s practice, and always bare.`; },
     slide: ['', () => '', 0], az: 24, el: 7, room: 1.08, name: /^$/ },
 ];
 const S = { n: -1, clock: null, playing: false, swings: 0, train: 0, set: 0, still: calm.matches, values: Object.fromEntries(VIEWS.map((v) => [v.id, v.slide[2]])) };
@@ -74,11 +75,11 @@ function sync() {
   const v = V(), d = S.clock.data;
   words('place', CLOCKS[S.clock.id][0]); words('title', v.title(d)); words('text', v.text(d)); const b = v.basis(d); if ($('basis').innerHTML !== b) $('basis').innerHTML = b;
   navs.forEach((q, i) => (i === S.n ? q.setAttribute('aria-current', 'step') : q.removeAttribute('aria-current')));
-  $('scrub').hidden = !!v.list || (v.id === 'clock' && caseless()); $('list').hidden = !v.list; if (v.list && $('list').dataset.of !== S.clock.id) ledger(S.clock.id);
+  $('scrub').hidden = !!v.list; $('list').hidden = !v.list; if (v.list && $('list').dataset.of !== S.clock.id) ledger(S.clock.id);
   $('go').hidden = !v.play; words('go', S.playing ? 'Pause' : 'Play'); slider(); dirty = true;
 }
 function slider() {
-  const v = V(), x = S.values[v.id]; words('what', v.slide[0]); words('text', v.text(S.clock.data)); words('value', v.slide[1](x)); $('slide').value = Math.round(x * 1000); $('slide').setAttribute('aria-valuetext', v.slide[1](x));
+  const v = V(), x = S.values[v.id]; words('what', bared() ? 'Dial taken off' : v.slide[0]); words('title', v.title(S.clock.data)); words('text', v.text(S.clock.data)); words('value', v.slide[1](x)); $('slide').value = Math.round(x * 1000); $('slide').setAttribute('aria-valuetext', v.slide[1](x));
 }
 function open(n, instantly = false) {
   if (n === S.n) { hand.az = hand.el = 0; hand.zoom = 1; dirty = true; return; }
@@ -118,8 +119,15 @@ function dress() {
   hold = [box, box.clone()];
   if (v.spread) { hold[1].makeEmpty(); for (const b of c.bodies) if (v.frame.includes(b.group) && !/hook|cord|line|chain/.test(b.part)) hold[1].union(b.box.clone().translate(b.away)); }
   const whole = new Box3(); if (v.id === 'time') c.root.traverse((o) => { if (o.isMesh && o.userData.group === 'case') whole.union(new Box3().setFromObject(o)); });
+  if (bared()) { hold[1].makeEmpty(); for (const b of c.bodies) if (!OFF.includes(b.group) && !/^(weights|strikeweight|pend)$/.test(b.group) && !/hook|cord|line|washer|chain|suspension-(thread|branch)/.test(b.part)) hold[1].union(b.box); }
   const back = Math.min(hold[1].min.z, whole.isEmpty() ? Infinity : whole.min.z - 0.4); paper.position.set(0, 0, back - (v.id === 'clock' ? 0.4 : v.id === 'time' ? 0 : hold[1].getSize(new Vector3()).length() * 0.16));
   caseDepth = [box.min.z, box.max.z];
+}
+
+const OFF = ['dial', 'hands'];
+function uncover(c, x) {
+  for (const g of OFF) for (const m of c.groups[g] ?? []) { const soft = x > 0 || m.userData.clear < 1; if (m.transparent !== soft) { m.transparent = soft; m.needsUpdate = true; } m.visible = x < 1; m.depthWrite = !soft; m.opacity = m.userData.clear * (1 - x); }
+  c.root.traverse((o) => { if (o.isMesh && OFF.includes(o.userData.group)) { o.castShadow = x < 0.5 && o.material.userData.clear === 1; o.renderOrder = x > 0 ? 2 : 0; } });
 }
 
 // ---------- camera: a target, a distance and two angles, carried from view to view
@@ -131,7 +139,7 @@ function measure() {   // the part of the screen the words leave free
   frame = side ? { left: p.right + 12, right: 0, top: 64, bottom: H - n.top + 14 } : { left: 0, right: 0, top: 58, bottom: H - p.top - 14 };
 }
 function goal() {
-  const v = V(), t = v.spread ? ease(S.values.apart) : 0, lo = hold[0].min.clone().lerp(hold[1].min, t), hi = hold[0].max.clone().lerp(hold[1].max, t), size = hi.clone().sub(lo), target = lo.clone().add(hi).multiplyScalar(0.5);
+  const v = V(), t = v.spread || bared() ? ease(S.values[v.id]) : 0, lo = hold[0].min.clone().lerp(hold[1].min, t), hi = hold[0].max.clone().lerp(hold[1].max, t), size = hi.clone().sub(lo), target = lo.clone().add(hi).multiplyScalar(0.5);
   const w = W - frame.left - frame.right, h = Math.max(120, H - frame.top - frame.bottom), tan = Math.tan(camera.fov * RAD / 2), az = (v.az + hand.az) * RAD, el = clamp(v.el + hand.el, -80, 85) * RAD, a0 = v.az * RAD, e0 = v.el * RAD;
   // the size a box shows from this side, held at the view's own angle so that turning it by hand does not pump the zoom
   const vw = size.x * Math.abs(Math.cos(a0)) + size.z * Math.abs(Math.sin(a0)), vh = size.y * Math.cos(e0) + (size.x * Math.abs(Math.sin(a0)) + size.z * Math.abs(Math.cos(a0))) * Math.sin(e0);
@@ -174,8 +182,9 @@ function names(dt) {
   const showing = travel > 0.97 && !(v.id === 'clock' && x < 0.5) && !(v.id === 'apart' && x < 0.93);
   // the largest parts are named first, and one that has its name keeps it while the view turns
   const rank = (b) => b.size.length() + (marks.shown(key(b)) ? 1e6 : 0);
+  const off = bared() && S.values.clock > 0.02, name = off ? /^(bell|crown wheel|snail|rack|fly|large detent)$/i : v.name;
   if (showing) for (const b of S.clock.bodies.slice().sort((a, c) => rank(c) - rank(a))) {
-    if (!v.name.test(b.name) || /washer|pin$|screw|spring|collet|stud|gathering/i.test(b.name) || seen.has(b.name) || fade[b.group] || (v.frame && !v.frame.includes(b.group)) || list.length >= (small ? 4 : 8)) continue;
+    if (!name.test(b.name) || (off && OFF.includes(b.group)) || /washer|pin$|screw|spring|collet|stud|gathering/i.test(b.name) || seen.has(b.name) || fade[b.group] || (v.frame && !v.frame.includes(b.group)) || list.length >= (small ? 4 : 8)) continue;
     p.copy(b.spot); if (v.spread) p.addScaledVector(b.away, 1); p.project(camera); if (p.z > 1) continue;
     const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H, s = marks.slack(key(b)); if (sx < frame.left - s || sx > W + s || sy < frame.top - s || sy > H - frame.bottom + s) continue;
     seen.add(b.name); list.push({ key: key(b), name: b.name[0].toUpperCase() + b.name.slice(1), note: S.clock.data.parts[b.part]?.[2] === 'practice' ? 'worked out' : '', x: sx, y: sy });
@@ -197,7 +206,8 @@ function draw(dt = 0) {
   if (v.id === 'escapement') going(c, x); else if (v.id === 'time') { const on = Math.round(x * 43200 / c.period); going(c, S.swings, S.train + on, false, S.set + on); } else going(c, S.swings, S.train, S.train - S.swings - S.set > 2 && pace(S.values.going) > 8 && v.id === 'going', S.set);
   if (dated(c, new Date(Date.now() + (v.id === 'time' ? x * 43200e3 : 0)).getDate())) renderer.shadowMap.needsUpdate = true;
   apart(c, v.spread ? x : 0);
-  const cut = v.id === 'clock' ? ease(x) : 0; c.clip.constant = cut > 0 ? caseDepth[1] + (c.middle.z - 0.35 - caseDepth[1]) * cut + 0.02 : 1e4;
+  if (bared()) uncover(c, ease(clamp(x * 1.6)));
+  const cut = v.id === 'clock' && !caseless() ? ease(x) : 0; c.clip.constant = cut > 0 ? caseDepth[1] + (c.middle.z - 0.35 - caseDepth[1]) * cut + 0.02 : 1e4;
   c.cap.visible = cut > 0; if (c.cap.userData.sheet) c.cap.userData.sheet.position.z = c.clip.constant - 0.002;
   aim();
   const reach = now.dist * Math.tan(camera.fov * RAD / 2) * 1.25, s = key.shadow.camera; key.target.position.copy(now.target); key.position.copy(now.target).add(new Vector3(-0.55, 0.75, 1).multiplyScalar(reach * 2.2));

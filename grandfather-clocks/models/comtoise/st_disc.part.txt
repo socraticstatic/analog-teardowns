@@ -1,0 +1,10 @@
+partdown 2
+part "Striking front disc" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#363a42"
+  made by "forge, then file"
+  // iron, printed; its width measured on the front view
+  sketch body_plan on xy { half = polygon([[2.75, 49], [30.2, 49], [30.5, 48.7], [30.5, 47.9], [30.2, 47.6], [2.75, 47.6]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

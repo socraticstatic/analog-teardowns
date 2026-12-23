@@ -1,0 +1,12 @@
+partdown 2
+part "Snail screw" {
+  material "Wrought iron" (density: 7750 kg/m3)
+  color "#8d939c"
+  made by "turn"
+  // measured on Josien's photographs against his printed sizes
+  sketch a1_plan on xz(-7.4) { outline = circle(d: 5.2, center: [-10.327, 28.317]) }
+  a1 = extrude(a1_plan, 1.2)
+  sketch a2_plan on xz(-6) { outline = rect(1, 7, center: [-10.327, 28.317], turn: 20 deg) }
+  a2 = cut(a2_plan, depth: 0.8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
