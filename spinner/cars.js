@@ -24,7 +24,7 @@ const CABIN_2019 = { '#1a1b1e': FLOOR, '#4a3826': SEAT, '#2a2018': SEAT, '#08090
 
 // The 2099 car, from a production still of one parked with its doors open
 // (https://galeriemagazine.com/designing-blade-runner-2099s-faded-glory/). The set is dim and lit amber, so the hue of the body
-// is left gray, and its shades are lifted together until the pale stone wall behind the car reads as pale stone (fivefold, in light); the seats sit under the white light of the cabin and keep theirs. Keyed by material name; the rest is bare.
+// is left gray, and its shades are lifted together until the pale stone wall behind the car reads as pale stone (fivefold, in light); the seats sit under the white light of the cabin and keep theirs. Keyed by material name.
 const STILL_2099 = [[/^(armor|paint|zincLow)/, '#525252'], [/^(machinery|gasket|trim|zinc fins|cast)/, '#3f3f3f'], [/^(steel|wheel steel)/, '#676767'], [/^seat cloth/, '#583f2c'], [/^cabin (pad|overhead|pedal)/, '#1e1e1e'], [/^zinc2099/, '#666666']];
 const still2099 = (name) => STILL_2099.find(([what]) => what.test(name))?.[1];
 
@@ -32,12 +32,15 @@ export async function build() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [P, ...bodies] = await Promise.all([load('models/parts.bin', 0.001), ...CARS.map((c) => loader.loadAsync(`bodies/${c}.glb`))]);
   const metal = (color, roughness, metalness, more) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: 0.9, ...more });
-  // Everything in this file was worked out to fit, not copied, so it stands bare, in plaster. ../sources.html#spinner lists it all.
-  const strip = (m, color = PLASTER) => { m.map = m.normalMap = m.emissiveMap = m.metalnessMap = m.roughnessMap = m.aoMap = null; m.vertexColors = false; m.color.set(color); m.emissive.set('#000'); m.roughness = 0.95; m.metalness = 0; m.envMapIntensity = 0.45; };
-  const PLASTER = '#cfc4ae', bare = () => metal(PLASTER, 0.95, 0, { envMapIntensity: 0.45 });
+  // The shapes in this file were worked out to fit, not copied. A color is either sampled from a photograph, and says which,
+  // or an estimate. ../sources.html#spinner lists both.
+  const strip = (m, color) => { m.map = m.normalMap = m.emissiveMap = m.metalnessMap = m.roughnessMap = m.aoMap = null; m.vertexColors = false; m.color.set(color); m.emissive.set('#000'); m.roughness = 0.95; m.metalness = 0; m.envMapIntensity = 0.45; };
   const M = {
-    frame: bare(), steel: bare(), alu: bare(), cast: bare(), copper: bare(), carbon: bare(), rubber: bare(), shroud: bare(), ss: bare(), shell: bare(), pad: bare(), hide: bare(), web: bare(), cream: bare(), glow: bare(), amber: bare(), iron: bare(),
-    mag: bare(), barrel: bare(),
+    // Estimates. No photograph shows these parts, so each wears the usual color of what it would be made of; the console,
+    // the overhead panel and the armrests of K's car follow the dash and the headrest sampled beside them.
+    frame: metal('#3b3f42', 0.6, 0.3), steel: metal('#6d7073', 0.5, 0.45), alu: metal('#a3a5a4', 0.45, 0.45), ss: metal('#8f8c86', 0.4, 0.55), cast: metal('#4a4d4b', 0.7, 0.2), iron: metal('#46484a', 0.6, 0.35),
+    copper: metal('#9a6440', 0.4, 0.6), carbon: metal('#242628', 0.5, 0.1), shell: metal('#5f6459', 0.8, 0), pad: metal('#2b2c2a', 0.85, 0), hide: metal('#4b4c39', 0.75, 0), web: metal('#8a7b5c', 0.9, 0),
+    cream: metal('#b5ad97', 0.7, 0), glow: metal('#cfd8c8', 0.5, 0, { emissive: '#8fa58c', emissiveIntensity: 0.35 }), amber: metal('#d08a35', 0.5, 0, { emissive: '#c9781c', emissiveIntensity: 0.5 }),
     // K's cabin, through the windscreen of the car in the Petersen museum: seats, dash and headrest, sampled
     kSeat: metal('#7d7f70', 0.5, 0.25), kDash: metal('#5f6459', 0.8, 0), kHead: metal('#4b4c39', 0.75, 0),
     live: metal('#e040fb', 0.4, 0.4, { emissive: '#e040fb', emissiveIntensity: 0.12 }),   // magenta marks the part that moves
@@ -45,7 +48,7 @@ export async function build() {
   // The engine wears the shades of three photographs of Volkswagen flat fours, none of them this car's own:
   // one cut open in a museum (crankcase, cylinders, heads, pistons, pulley), one standing bare (fan housing, belt, rocker
   // covers, exhaust pipes, carburettor), and one connecting rod. The black paint mirrors the sky, so only its lightness
-  // was taken. ../sources.html#spinner has all three. The rest stays bare.
+  // was taken. ../sources.html#spinner has all three. The crank, the flywheel, the gearbox, the fan, the generator and the drums are estimates.
   const FOUR = {
     mag: metal('#c5c2b8', 0.6, 0.1), barrel: metal('#302a28', 0.8, 0.1), head: metal('#827869', 0.6, 0.15), piston: metal('#807a74', 0.45, 0.25),
     pulley: metal('#2b282f', 0.35, 0), rod: metal('#545c60', 0.55, 0.25), housing: metal('#4d4d4d', 0.4, 0), cover: metal('#3a3a3a', 0.35, 0), rubber: metal('#393a3c', 0.85, 0),
@@ -73,9 +76,9 @@ export async function build() {
           const m = o.material; seen.set(m, m); m.envMapIntensity = 1.15;
           // The first car's blue is brought to the shade of the one hanging in Seattle, sampled from a photograph: #2e4e74 in the light.
           if (id === '1982' && !m.transparent && (m.map || m.color.b > 0.3)) m.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= mix(vec3(1.), vec3(.8, .82, .37), smoothstep(.08, .2, diffuseColor.b - diffuseColor.g));'); };
-          // The third car wears STILL_2099, and the second car's cabin the shade seen through its windscreen. Pieces neither
-          // photograph shows stand bare. Glass, lamps and the redrawn screens keep theirs.
-          if (id === '2099' ? !/glass|lamp|lens|screens|keypad|tablet|line/.test(m.name) : /^k_(cockpit|interior|stick|tub)/.test(c.name) && /^(material|Palette)/.test(m.name)) strip(m, id === '2099' ? still2099(m.name) : /^k_(tub|interior)/.test(c.name) ? '#20211c' : undefined);
+          // The third car wears STILL_2099, and the second car's cabin the shade seen through its windscreen; its
+          // sticks and screen housings are an estimate, after the headrest. Glass, lamps and the redrawn screens keep theirs.
+          if (id === '2099' ? !/glass|lamp|lens|screens|keypad|tablet|line/.test(m.name) : /^k_(cockpit|interior|stick|tub)/.test(c.name) && /^(material|Palette)/.test(m.name)) strip(m, id === '2099' ? still2099(m.name) ?? '#525252' : /^k_(tub|interior)/.test(c.name) ? '#20211c' : '#4b4c39');
           // K's car wears the shade of the one in the Petersen museum, sampled from a photograph: door #4f4d3d, arm #63614c.
           else if (id === 'k' && /^material/.test(m.name) && !m.transparent) m.color.setRGB(...KS);
           m.userData = { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite, side: m.side };
@@ -84,10 +87,10 @@ export async function build() {
       });
     }
     // what is inside the cabin has materials of its own, so that it can stay solid while the body fades
-    // the first car's cabin wears CABIN_2019; its glass, screens and lit buttons keep theirs, and belts and small buttons stay bare
+    // the first car's cabin wears CABIN_2019; its glass, screens and lit buttons keep theirs, and small buttons wear an estimate, as the model came
     const fittings = [], own = new Map();
     for (const k of Object.keys(G)) if (/^(cabin|interior|k_(cockpit|stick).*)$/.test(k) && !(id === '2099' && k === 'cabin')) G[k].traverse((o) => {
-      if (!o.isMesh) return; const m = o.material; if (!own.has(m)) { const c = m.clone(); c.userData = { ...m.userData }; own.set(m, c); fittings.push(c); if (id === '1982' && c.emissive && !c.transparent && !(c.map?.image.width >= 1024) && c.emissive.r + c.emissive.g + c.emissive.b === 0) strip(c, CABIN_2019[`#${c.color.getHexString()}`]); } o.material = own.get(m);
+      if (!o.isMesh) return; const m = o.material; if (!own.has(m)) { const c = m.clone(); c.userData = { ...m.userData }; own.set(m, c); fittings.push(c); if (id === '1982' && c.emissive && !c.transparent && !(c.map?.image.width >= 1024) && c.emissive.r + c.emissive.g + c.emissive.b === 0) strip(c, CABIN_2019[`#${c.color.getHexString()}`] ?? c.color.clone()); } o.material = own.get(m);
     });
     cars[id] = { id, root, body, gear, G, materials: [...seen.keys()], fittings, pieces: [], apart: APART[id], home: new Map() };
     skins.push(...seen.keys());

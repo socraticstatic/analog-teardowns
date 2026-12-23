@@ -64,7 +64,7 @@ const CHAPTERS = [
       2099: [['Lift fans', '', on('fans', -1.22, 0.39, -0.34), 1], ['Power cell', '', on('cells', -1.8, 0.95, -0.36), 1], ['Tail frame', '', on('frame', -0.93, 0.8, -0.7)], ['Pod mount', '', on('mounts', 1.5, 0.3, -0.53), 1]] } },
   { id: 'engine', nav: 'Engine', pick: ['1982'], solo: true, title: 'Under the jets, a flat four',
     text: 'The film\u2019s press kit gave the car three kinds of engine: combustion, jet and anti-gravity. A Volkswagen chassis carries only the first. Its pistons move out in pairs, so it runs smoothly with no balance shaft.',
-    basis: `Which Volkswagen engine the car had is not recorded. This is a 1600, by its published bore, stroke and rod: ${Math.round(displacement * 1e6).toLocaleString('en')} cc. The castings are simplified. The shades come from photographs of other Volkswagen flat fours; what they do not show stands bare.`,
+    basis: `Which Volkswagen engine the car had is not recorded. This is a 1600, by its published bore, stroke and rod: ${Math.round(displacement * 1e6).toLocaleString('en')} cc. The castings are simplified. The shades come from photographs of other Volkswagen flat fours; what they do not show is an estimate.`,
     slide: ['Taken apart', percent, 0], runs: true, view: { target: [-1.42, 0.56, 0], w: 1.95, h: 1.05, tall: [1.75, 1.6], az: 128, el: 20 }, spread: [-1.5, 0.62, 0, 2.75, 1.65, 2.6, 2.5], late: true,
     marks: { 1982: [['Crankshaft', '69 mm stroke', bit('crank', -0.03, 0.03, 0), 1], ['Case', 'splits down the middle', bit('case_l', -0.1, 0.09, -0.06)], ['Cylinder', '85.5 mm bore', () => garage.cars['1982'].engine.sets[2].barrel.localToWorld(new Vector3(0, 0.05, -0.16)), 1], ['Head', 'one for two cylinders', bit('head_l', 0, 0.05, -0.25), 1], ['Rocker cover', '', bit('cover_l', 0, 0.03, -0.34)], ['Fan housing', 'air cooled', bit('shroud', 0.08, 0.34, 0), 1], ['Generator', 'turns the fan', bit('dynamo', -0.1, 0.26, 0)], ['Flywheel', '', bit('wheel', 0.16, 0.13, 0)], ['Gearbox', 'ahead of the engine', bit('gearbox', 0.45, 0.1, 0), 1], ['Carburettor', 'one a side', bit('carb_l', -0.02, 0.23, -0.25)], ['Exhaust drum', '', bit('drum_l', -0.25, 0.12, -0.59)]] } },
   { id: 'cabin', nav: 'Cabin', pick: CARS, title: { 1982: 'Two seats and no steering wheel', k: 'Two sticks and old screens', 2099: 'A cabin from one photograph' },
@@ -94,7 +94,7 @@ $('go').onclick = () => { S.playing = !S.playing; if (S.playing && S.values[C().
 const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 function sync() {
   const c = C(), v = S.values[c.id];
-  $('panel').classList.toggle('inside', !!c.seat); put('title', said(c.title)); put('text', said(c.text)); const basis = `${said(c.basis)} <a href="../sources.html#spinner">Sources</a>`; if ($('basis').innerHTML !== basis) $('basis').innerHTML = basis;
+  $('panel').classList.toggle('inside', !!c.seat); put('title', said(c.title)); put('text', said(c.text)); const basis = `${said(c.basis)}${guesses(c) ? ' Parts marked estimated have an estimated color too.' : ''} <a href="../sources.html#spinner">Sources</a>`; if ($('basis').innerHTML !== basis) $('basis').innerHTML = basis;
   navs.forEach((b, i) => (i === S.n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
   $('cars').hidden = !c.pick || c.pick.length < 2; $('scrub').hidden = !c.slide; $('go').hidden = !c.play;
   cars.forEach(([k, b]) => b.setAttribute('aria-pressed', k === S.car));
@@ -181,6 +181,13 @@ const OURS = {
   k: ['Fork', 'Gas strut', 'Tube frame', 'Front arm', 'Dock', 'Power cell', 'Dash', 'Overhead panel', 'Headrest', 'Cushion', 'Five-point belt', 'Seat shell', 'Seat rails', 'Console'],
   2099: ['Lift fan', 'Lift fans', 'Tail frame', 'Pod mount', 'Power cell', 'Underside'],
 };
+// of those, the parts whose color no photograph shows either: shape and color are both an estimate
+const GUESSED = {
+  1982: ['Trailing arm', 'Lift fan', 'Floor pan', 'Exhaust drum', 'Belts', 'Generator', 'Flywheel', 'Gearbox'],
+  k: ['Gas strut', 'Tube frame', 'Front arm', 'Dock', 'Power cell', 'Overhead panel', 'Five-point belt', 'Seat rails', 'Console'],
+  2099: ['Lift fan', 'Lift fans', 'Tail frame', 'Pod mount', 'Power cell'],
+};
+const guesses = (c) => ((Array.isArray(c.marks) ? [] : c.marks?.[S.car]) ?? []).some(([name]) => GUESSED[S.car].includes(name));
 let alive = false;
 function names(dt) {
   const c = C(), small = W < 760 || H < 520, list = [], v = new Vector3();
@@ -192,7 +199,7 @@ function names(dt) {
     p.project(camera); if (p.z > 1) continue;
     const key = `${c.id} ${S.car} ${name}`, x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H, s = marks.slack(key);
     if (x < frame.left - s || x > W + s || y < frame.top - s || y > H - frame.bottom + s) continue;
-    list.push({ key, name, note: OURS[S.car].includes(name) ? 'worked out' : small && (c.all || c.id === 'apart') ? '' : note, x, y });
+    list.push({ key, name, note: GUESSED[S.car].includes(name) ? 'estimated' : OURS[S.car].includes(name) ? 'worked out' : small && (c.all || c.id === 'apart') ? '' : note, x, y });
   }
   const wide = (m) => Math.max(m.name.length * (small ? 6.7 : 7.3), m.note.length * (small ? 6.4 : 6.7)) + 12;
   const lay = (ms) => {

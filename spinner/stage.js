@@ -60,7 +60,7 @@ export function stage(renderer) {
   rain.frustumCulled = false; scene.add(rain);
 
   return { scene, key, jet, pad, rain, set({ t, target, eye, below = 0, high = 0, plain = false, reach = 5, lamp: held = 0, even = 0 }) {
-    // bare plaster has to look bare: where it fills the view, the colored lights turn white and drop
+    // a sampled shade has to read true: in the cabin and the engine views the colored lights turn white and drop
     rim.color.lerpColors(PINK, WHITE, even); side.color.lerpColors(CYAN, WHITE, even); rim.intensity = 2.4 - 1.5 * even; side.intensity = 1.2 - 0.6 * even; key.intensity = 2.6 - 0.8 * even; fill.intensity = 1.1 - 0.5 * even;
     time.value = t; pad.material.uniforms.eye.value.copy(eye); pad.visible = shade.visible = eye.y > 0.02 && !plain && high < 40; rain.position.set(target.x, Math.max(0, target.y - 4), target.z); rain.visible = !plain && eye.y > 0; under.intensity = 2.6 * below; lamp.intensity = 5 * held;
     key.target.position.copy(target); key.position.copy(target).add(new Vector3(3.5, 9, -5)); const c = key.shadow.camera;
