@@ -1,0 +1,14 @@
+partdown 2
+part "Door control bracket" {
+  material "1018 steel"
+  color "#23282a"
+  made by bend then weld
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xy(360) { outline = rect(120, 90, corner: 6) }
+  a1 = extrude(a1_plan, 8)
+  sketch a2_plan on xz(-20) { outline = polygon([[-34, 366], [-34, 428], [34, 428], [34, 366]], corner: 3) }
+  a2 = extrude(a2_plan, 40)
+  sketch a3_plan on xy(367) { outline = repeat(circle(d: 12, center: [0, 0]), at: [[48, 34], [48, -34], [-48, 34], [-48, -34]]) }
+  a3 = extrude(a3_plan, 6)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

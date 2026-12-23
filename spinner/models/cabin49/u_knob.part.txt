@@ -1,0 +1,15 @@
+partdown 2
+part "Knob" {
+  material "ABS"
+  color "#17191a"
+  made by mold
+  // follows film frames of the cabin; sizes worked out
+  sketch a1_plan on xy(0) { outline = circle(d: 24, center: [0, 0]) }
+  a1 = extrude(a1_plan, 4)
+  sketch k_plan on xy(3) { outline = circle(d: 19, center: [0, 0]) }
+  k = extrude(k_plan, 12)
+  f2 = fillet(edges(k.end, k.sides), 2)
+  sketch a3_plan on xy(16) { outline = rect(2, 9, center: [0, 5]) }
+  a3 = cut(a3_plan, depth: 2)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

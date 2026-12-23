@@ -1,0 +1,11 @@
+partdown 2
+part "Cables" {
+  material "Rubber" (density: 1200 kg/m3)
+  color "#121414"
+  made by mold then bend
+  // follows film frames of the cabin; sizes worked out
+  t1 = tube(along: [[700, 120, 600], [640, 96, 540], [660, 40, 480], [700, -60, 452]], d: 16, bend: 30)
+  t2 = tube(along: [[700, 96, 600], [622, 70, 530], [640, 10, 470], [690, -90, 442]], d: 11, bend: 30)
+  t3 = tube(along: [[700, -120, 600], [630, -110, 520], [650, -60, 470], [700, 20, 446]], d: 13, bend: 30)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

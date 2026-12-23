@@ -1,0 +1,70 @@
+partdown 2
+part "Bulkhead" {
+  material "Glass fibre" (density: 1700 kg/m3)
+  color "#30373a"
+  made by layup then "paint"
+  // worked out: no photograph shows this piece up close
+  sketch wall_plan on xz(-640) { outline = polygon([[-700, 360], [-700, 1150], [-676, 1150], [-660, 1080], [-660, 360]], corner: 6) }
+  wall = extrude(wall_plan, 1280)
+  sketch b1_plan on yz(-661) { outline = rect(276, 210, center: [320, 900], corner: 22) }
+  b1 = extrude(b1_plan, 13)
+  f2 = fillet(edges(b1.end, b1.sides), 6)
+  sketch a3_plan on yz(-645) { outline = repeat(rect(5, 180, corner: 2), at: [[251, 900], [320, 900], [389, 900]]) }
+  a3 = cut(a3_plan, depth: 10)
+  sketch b4_plan on yz(-661) { outline = rect(276, 230, center: [320, 620], corner: 22) }
+  b4 = extrude(b4_plan, 13)
+  f5 = fillet(edges(b4.end, b4.sides), 6)
+  sketch a6_plan on yz(-645) { outline = repeat(rect(5, 200, corner: 2), at: [[251, 620], [320, 620], [389, 620]]) }
+  a6 = cut(a6_plan, depth: 10)
+  sketch b7_plan on yz(-661) { outline = rect(276, 210, center: [-320, 900], corner: 22) }
+  b7 = extrude(b7_plan, 13)
+  f8 = fillet(edges(b7.end, b7.sides), 6)
+  sketch a9_plan on yz(-645) { outline = repeat(rect(5, 180, corner: 2), at: [[-389, 900], [-320, 900], [-251, 900]]) }
+  a9 = cut(a9_plan, depth: 10)
+  sketch b10_plan on yz(-661) { outline = rect(276, 230, center: [-320, 620], corner: 22) }
+  b10 = extrude(b10_plan, 13)
+  f11 = fillet(edges(b10.end, b10.sides), 6)
+  sketch a12_plan on yz(-645) { outline = repeat(rect(5, 200, corner: 2), at: [[-389, 620], [-320, 620], [-251, 620]]) }
+  a12 = cut(a12_plan, depth: 10)
+  sketch a13_plan on yz(-661) { outline = rect(230, 14, center: [0, 420], corner: 5) }
+  a13 = extrude(a13_plan, 9)
+  sketch a14_plan on yz(-661) { outline = rect(230, 14, center: [0, 466], corner: 5) }
+  a14 = extrude(a14_plan, 9)
+  sketch a15_plan on yz(-661) { outline = rect(230, 14, center: [0, 512], corner: 5) }
+  a15 = extrude(a15_plan, 9)
+  sketch a16_plan on yz(-661) { outline = rect(230, 14, center: [0, 558], corner: 5) }
+  a16 = extrude(a16_plan, 9)
+  sketch a17_plan on yz(-661) { outline = rect(230, 14, center: [0, 604], corner: 5) }
+  a17 = extrude(a17_plan, 9)
+  sketch a18_plan on yz(-661) { outline = rect(230, 14, center: [0, 650], corner: 5) }
+  a18 = extrude(a18_plan, 9)
+  sketch a19_plan on yz(-661) { outline = rect(230, 14, center: [0, 696], corner: 5) }
+  a19 = extrude(a19_plan, 9)
+  sketch a20_plan on yz(-661) { outline = rect(230, 14, center: [0, 742], corner: 5) }
+  a20 = extrude(a20_plan, 9)
+  sketch a21_plan on yz(-661) { outline = rect(230, 14, center: [0, 788], corner: 5) }
+  a21 = extrude(a21_plan, 9)
+  sketch a22_plan on yz(-661) { outline = rect(230, 14, center: [0, 834], corner: 5) }
+  a22 = extrude(a22_plan, 9)
+  sketch a23_plan on yz(-661) { outline = rect(230, 14, center: [0, 880], corner: 5) }
+  a23 = extrude(a23_plan, 9)
+  sketch a24_plan on yz(-661) { outline = rect(230, 14, center: [0, 926], corner: 5) }
+  a24 = extrude(a24_plan, 9)
+  sketch a25_plan on yz(-661) { outline = rect(230, 14, center: [0, 972], corner: 5) }
+  a25 = extrude(a25_plan, 9)
+  sketch a26_plan on yz(-661) { outline = rect(230, 14, center: [0, 1018], corner: 5) }
+  a26 = extrude(a26_plan, 9)
+  sketch a27_plan on yz(-661) { outline = rect(230, 14, center: [0, 1064], corner: 5) }
+  a27 = extrude(a27_plan, 9)
+  sketch a28_plan on yz(-656) { outline = repeat(rect(9, 150, corner: 4), at: [[560, 900], [576, 900], [592, 900], [608, 900]]) }
+  a28 = cut(a28_plan, depth: 12)
+  sketch a29_plan on yz(-661) { outline = rect(60, 8, center: [574, 790], corner: 3) }
+  a29 = extrude(a29_plan, 7)
+  sketch a30_plan on yz(-656) { outline = repeat(rect(9, 150, corner: 4), at: [[-560, 900], [-576, 900], [-592, 900], [-608, 900]]) }
+  a30 = cut(a30_plan, depth: 12)
+  sketch a31_plan on yz(-661) { outline = rect(60, 8, center: [-574, 790], corner: 3) }
+  a31 = extrude(a31_plan, 7)
+  sketch a32_plan on yz(-661) { outline = repeat(rect(560, 16, corner: 6), at: [[330, 480], [-330, 480]]) }
+  a32 = extrude(a32_plan, 9)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

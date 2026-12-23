@@ -1,0 +1,13 @@
+partdown 2
+part "Pedal frame" {
+  material "1018 steel"
+  color "#191a1a"
+  made by bend then weld
+  // follows film frames of the cabin; sizes worked out
+  t1 = tube(along: [[0, -46, 0], [-40, -46, 20], [24, -46, 124], [24, 46, 124], [-40, 46, 20], [0, 46, 0]], d: 11, bend: 16)
+  t2 = tube(along: [[-20.8, -46, 51.2], [-20.8, 46, 51.2]], d: 8)
+  t3 = tube(along: [[-4.8, -46, 77.2], [-4.8, 46, 77.2]], d: 8)
+  t4 = tube(along: [[11.2, -46, 103.2], [11.2, 46, 103.2]], d: 8)
+  t5 = tube(along: [[-8, 0, 72], [70, 0, 64], [128, 0, 50]], d: 12, bend: 20)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

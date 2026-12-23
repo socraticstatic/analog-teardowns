@@ -1,0 +1,14 @@
+partdown 2
+part "Instrument face" {
+  material "6061-T6"
+  color "#22282a"
+  made by machine then "powder coat"
+  // follows film frames of the cabin; sizes worked out
+  sketch plate_plan on yz(616) { outline = polygon([[664, 606], [664, 868], [632, 906], [168, 906], [70, 832], [70, 606]], corner: 6) }
+  plate = extrude(plate_plan, 12)
+  sketch holes_plan on yz(650) { outline = repeat(rect(246, 190, corner: 10), at: [[511, 748], [216, 748]]) }
+  holes = cut(holes_plan, depth: 40)
+  sketch plaques_plan on yz(650) { outline = repeat(rect(86, 24, corner: 2), at: [[286, 866], [182, 866]]) }
+  plaques = cut(plaques_plan, depth: 40)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

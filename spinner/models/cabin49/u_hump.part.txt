@@ -1,0 +1,13 @@
+partdown 2
+part "Dash pad" {
+  material "Polyurethane foam" (density: 60 kg/m3)
+  color "#435152"
+  made by mold
+  // follows film frames of the cabin; sizes worked out
+  sketch body_plan on yz(560) { outline = polygon([[38, 612], [38, 858], [6, 900], [-60, 914], [-262, 914], [-300, 896], [-330, 850], [-352, 836], [-352, 612]], corner: 24) }
+  body = extrude(body_plan, 250)
+  sketch arch_plan on yz(646) { outline = polygon([[4, 600], [4, 850], [-24, 884], [-220, 884], [-250, 850], [-250, 600]], corner: 18) }
+  arch = cut(arch_plan, depth: 96)
+  f1 = fillet(edges(body.start, body.sides), 9)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

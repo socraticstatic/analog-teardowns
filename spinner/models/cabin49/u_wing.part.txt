@@ -1,0 +1,20 @@
+partdown 2
+part "Seat wings" {
+  material "Leather over foam" (density: 90 kg/m3)
+  color "#80826f"
+  made by sew
+  // follows a museum photograph and one film frame; sizes worked out
+  sketch a_plan on xz(-238) { outline = polygon([[-297.174, 490.194], [-218.765, 530.146], [-212.146, 600.858], [-320.298, 826.333], [-412.369, 936.546], [-480.493, 955.707], [-519.629, 926.788]], corner: 16) }
+  a = extrude(a_plan, 109)
+  f1 = fillet(edges(a.start, a.sides) + edges(a.end, a.sides), 22)
+  sketch a2_plan on xz(-175.5) { outline = rect(5, 900, center: [-300, 700]) }
+  a2 = cut(a2_plan, depth: 5)
+  sketch b_plan on xz(129) { outline = polygon([[-297.174, 490.194], [-218.765, 530.146], [-212.146, 600.858], [-320.298, 826.333], [-412.369, 936.546], [-480.493, 955.707], [-519.629, 926.788]], corner: 16) }
+  b = extrude(b_plan, 109)
+  f3 = fillet(edges(b.start, b.sides) + edges(b.end, b.sides), 22)
+  sketch a4_plan on xz(180.5) { outline = rect(5, 900, center: [-300, 700]) }
+  a4 = cut(a4_plan, depth: 5)
+  sketch waist_plan on yz(-900) { outline = polygon([[-260, 300], [260, 300], [260, 850], [176, 1010], [-176, 1010], [-260, 850]], corner: 30) }
+  waist = cut(waist_plan, outside: true)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

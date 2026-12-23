@@ -1,0 +1,16 @@
+partdown 2
+part "Toe board" {
+  material "1018 steel"
+  color "#33393a"
+  made by laser then bend
+  // worked out: no photograph shows this piece up close
+  sketch t1_plan on xz(-618) { outline = polygon([[598, 361], [598, 368], [806, 452], [806, 440], [622, 361]]) }
+  t1 = extrude(t1_plan, 494)
+  sketch a2_plan on xz(-604) { outline = polygon([[697, 407.3], [697, 411.5], [703, 413.9], [703, 409.7]]) }
+  a2 = extrude(a2_plan, 466)
+  sketch t3_plan on xz(124) { outline = polygon([[598, 361], [598, 368], [806, 452], [806, 440], [622, 361]]) }
+  t3 = extrude(t3_plan, 494)
+  sketch a4_plan on xz(138) { outline = polygon([[697, 407.3], [697, 411.5], [703, 413.9], [703, 409.7]]) }
+  a4 = extrude(a4_plan, 466)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

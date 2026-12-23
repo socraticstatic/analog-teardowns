@@ -1,0 +1,18 @@
+partdown 2
+part "Arm screen keys" {
+  material "ABS"
+  color "#17191a"
+  made by mold
+  // follows film frames of the cabin; sizes worked out
+  sketch a1_plan on yz(-5) { outline = repeat(rect(9, 24, corner: 1.5), at: [[166, 104], [166, 20], [166, -14], [166, -112]]) }
+  a1 = extrude(a1_plan, 5)
+  sketch a2_plan on yz(-6) { outline = rect(24, 32, center: [162, -46], corner: 2) }
+  a2 = extrude(a2_plan, 6)
+  sketch a3_plan on yz(-6) { outline = repeat(circle(d: 21, center: [0, 0]), at: [[162, -73], [162, -96], [-164, -20], [-164, -44], [-164, -68]]) }
+  a3 = extrude(a3_plan, 6)
+  sketch a4_plan on yz(-11) { outline = repeat(circle(d: 12, center: [0, 0]), at: [[162, -73], [162, -96], [-164, -20], [-164, -44], [-164, -68]]) }
+  a4 = extrude(a4_plan, 6)
+  sketch a5_plan on yz(-6) { outline = repeat(rect(24, 34, corner: 2), at: [[-162, 92], [-162, 56]]) }
+  a5 = extrude(a5_plan, 6)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

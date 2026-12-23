@@ -1,0 +1,14 @@
+partdown 2
+part "Under the dash" {
+  material "ABS"
+  color "#1d2021"
+  made by mold
+  // worked out: no photograph shows this piece up close
+  sketch left_plan on xz(-676) { outline = polygon([[634, 470], [618, 560], [640, 612], [806, 612], [806, 500], [760, 456]], corner: 14) }
+  left = extrude(left_plan, 520)
+  sketch right_plan on xz(156) { outline = polygon([[634, 470], [618, 560], [640, 612], [806, 612], [806, 500], [760, 456]], corner: 14) }
+  right = extrude(right_plan, 520)
+  sketch slots_plan on yz(640) { outline = repeat(rect(150, 8, corner: 3), at: [[330, 520], [330, 535], [330, 550], [330, 565], [510, 520], [510, 535], [510, 550], [510, 565], [-420, 520], [-420, 535], [-420, 550], [-420, 565]]) }
+  slots = cut(slots_plan, depth: 40)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

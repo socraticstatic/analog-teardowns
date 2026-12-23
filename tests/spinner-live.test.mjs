@@ -38,8 +38,8 @@ test('the flat four: published displacement, rods that keep their length, and pi
 });
 
 test('every file the page asks for is in the repository', () => {
-  for (const f of ['live.js', 'cars.js', 'stage.js', 'models.js', 'cabin99.js']) for (const [, src] of read(f).matchAll(/from '(\.[^']+)'/g)) assert.ok(existsSync(at(src)), `${f}: ${src}`);
-  for (const f of ['models/parts.bin', 'models/cabin99.bin', 'unpack.js', 'bodies/1982.glb', 'bodies/k.glb', 'bodies/2099.glb', 'fly.html']) assert.ok(existsSync(at(f)), f);
+  for (const f of ['live.js', 'cars.js', 'stage.js', 'models.js', 'cabin49.js', 'cabin99.js', 'workshop.js']) for (const [, src] of read(f).matchAll(/from '(\.[^']+)'/g)) assert.ok(existsSync(at(src)), `${f}: ${src}`);
+  for (const f of ['models/parts.bin', 'models/cabin49.bin', 'models/cabin99.bin', 'unpack.js', 'bodies/1982.glb', 'bodies/k.glb', 'bodies/2099.glb', 'fly.html']) assert.ok(existsSync(at(f)), f);
 });
 
 test('every part the cars use is in the file, and every one has its source', () => {
@@ -47,6 +47,18 @@ test('every part the cars use is in the file, and every one has its source', () 
   const source = readdirSync(at('models/parts')).filter((f) => f.endsWith('.part.txt')).map((f) => f.slice(0, -9));
   assert.deepEqual(Object.keys(head).sort(), source.sort());
   for (const [, part] of cars.matchAll(/mesh\('([a-z]\w+)'/g)) assert.ok(head[part], part);
+});
+
+test('the 2049 cabin is one cabin on both pages, every part has its source, and what is worked out says so', () => {
+  const file = readFileSync(at('models/cabin49.bin')), head = JSON.parse(file.subarray(4, 4 + file.readUInt32LE(0)).toString());
+  const source = readdirSync(at('models/cabin49')).filter((f) => f.endsWith('.part.txt')).map((f) => f.slice(0, -9));
+  assert.deepEqual(Object.keys(head).sort(), source.sort());
+  const cabin = read('cabin49.js'); for (const n of source) assert.ok(cabin.includes(n), `${n} is never placed`);
+  const fly = read('fly.html');
+  for (const js of [cars, fly]) { assert.match(js, /cabin49\.js/); assert.match(js, /models\/cabin49\.bin/); }
+  assert.match(page, /\['Overhead panel', 'worked out'/); assert.match(page, /Sizes are worked out/);
+  const sources = readFileSync(new URL('../sources.html', import.meta.url), 'utf8');
+  assert.match(sources, /No source gives the 2049 cabin a size/); assert.match(sources, /Film frames, Territory Studio/);
 });
 
 test('the 2099 cabin is one cabin on both pages, every part has its source, and guesses are called guesses', () => {
@@ -100,8 +112,9 @@ test('each car goes by the year its story is set, so the first is 2019 and not t
 
 test('every car has a cabin that lifts out, and stays solid while its body fades', () => {
   assert.equal((cars.match(/pieces\.push\(\[G\.(cabin|interior)/g) ?? []).length, 2);
-  for (const k of ['dash', 'console', 'over']) assert.match(cars, new RegExp(`piece\\('${k}'`));
-  for (const k of ['shell', 'rail', 'cushion', 'head', 'belt']) assert.match(cars, new RegExp(`\\['${k}', \\[\\['s_`));
+  const out = cars.match(/const OUT = .*\n.*/)[0], cabin = read('cabin49.js');
+  for (const k of ['dash', 'screen', 'column', 'console', 'over', 'floor', 'back']) { assert.match(out, new RegExp(`\\b${k}: \\[`)); assert.match(cabin, new RegExp(`'${k}'`)); }
+  for (const k of ['shell', 'rail', 'cushion', 'head', 'belt']) assert.ok(out.includes(`[\`${k}_${'$'}{q}\`]`), k);
   assert.match(cars, /\[car\.fittings, inside\]/); assert.match(page, /inside: 0/);
 });
 

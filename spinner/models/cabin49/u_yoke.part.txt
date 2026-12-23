@@ -1,0 +1,12 @@
+partdown 2
+part "Headrest yoke" {
+  material "1018 steel"
+  color "#1b1e1f"
+  made by bend then "powder coat"
+  // follows a museum photograph and one film frame; sizes worked out
+  t1 = tube(along: [[-555.507, -88, 939.932], [-576.187, -88, 954.086], [-602.62, -88, 1019.181]], d: 18, bend: 40)
+  t2 = tube(along: [[-555.507, 88, 939.932], [-576.187, 88, 954.086], [-602.62, 88, 1019.181]], d: 18, bend: 40)
+  sketch a3_plan on xz(-150) { outline = rect(26, 40, center: [-608, 1020.929], corner: 6, turn: 27 deg) }
+  a3 = extrude(a3_plan, 300)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

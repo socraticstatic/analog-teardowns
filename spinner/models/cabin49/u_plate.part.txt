@@ -1,0 +1,14 @@
+partdown 2
+part "Officer plate" {
+  material "6061-T6"
+  color "#3b4748"
+  made by machine then "paint"
+  // follows film frames of the cabin; sizes worked out
+  sketch plate_plan on yz(588) { outline = polygon([[-10, 566], [-10, 826], [-44, 860], [-198, 860], [-236, 826], [-236, 566]], corner: 4) }
+  plate = extrude(plate_plan, 16)
+  sketch window_plan on yz(594) { outline = polygon([[-34, 590], [-34, 792], [-100, 792], [-108, 801], [-184, 801], [-192, 792], [-208, 792], [-208, 590]], corner: 2) }
+  window = cut(window_plan, depth: 14)
+  sketch dots_plan on yz(591) { outline = repeat(circle(d: 4, center: [0, 0]), at: [[-216, 796], [-216, 789], [-216, 782], [-216, 775], [-216, 768], [-216, 761], [-216, 754], [-216, 747], [-222, 796], [-222, 789], [-222, 782], [-222, 775], [-222, 768], [-222, 761], [-222, 754], [-222, 747]]) }
+  dots = cut(dots_plan, depth: 11)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

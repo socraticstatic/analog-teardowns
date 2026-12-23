@@ -1,0 +1,12 @@
+partdown 2
+part "Overhead fittings" {
+  material "304 stainless"
+  color "#74797a"
+  made by machine
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xy(1162) { outline = repeat(circle(d: 7, center: [0, 0]), at: [[244, 330], [244, 200], [244, 67], [244, -330], [244, -200], [244, -67], [386, 330], [386, 200], [386, 67], [386, -330], [386, -200], [386, -67]]) }
+  a1 = extrude(a1_plan, 6)
+  t2 = tube(along: [[232, 346, 1214], [170, 346, 1232], [120, 346, 1240]], d: 16, bend: 20)
+  t3 = tube(along: [[232, -346, 1214], [170, -346, 1232], [120, -346, 1240]], d: 16, bend: 20)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

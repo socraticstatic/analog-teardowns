@@ -1,0 +1,12 @@
+partdown 2
+part "Sills below the screens" {
+  material "Polyurethane foam" (density: 60 kg/m3)
+  color "#2b3233"
+  made by mold
+  // follows film frames of the cabin; sizes worked out
+  sketch a1_plan on xz(-639) { outline = polygon([[548, 622], [548, 634], [600, 652], [611, 652], [611, 622]], corner: 4) }
+  a1 = extrude(a1_plan, 256)
+  sketch a2_plan on xz(-344) { outline = polygon([[548, 622], [548, 634], [600, 652], [611, 652], [611, 622]], corner: 4) }
+  a2 = extrude(a2_plan, 256)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,14 @@
+partdown 2
+part "Passenger dash" {
+  material "Polyurethane foam" (density: 60 kg/m3)
+  color "#2c3233"
+  made by mold
+  // worked out: no photograph shows this piece up close
+  sketch low_plan on yz(596) { outline = polygon([[-353, 613], [-353, 796], [-512, 796], [-512, 613]], corner: 8) }
+  low = extrude(low_plan, 214)
+  sketch vent_plan on yz(580) { outline = polygon([[-506, 613], [-506, 866], [-530, 892], [-668, 892], [-690, 868], [-690, 613]], corner: 18) }
+  vent = extrude(vent_plan, 231)
+  sketch throat_plan on yz(616) { outline = rect(128, 150, center: [-598, 778], corner: 16) }
+  throat = cut(throat_plan, depth: 46)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

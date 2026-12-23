@@ -1,0 +1,11 @@
+partdown 2
+part "Bulkhead fittings" {
+  material "304 stainless"
+  color "#74797a"
+  made by turn
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on yz(-660) { outline = repeat(circle(d: 9, center: [0, 0]), at: [[170, 1024], [170, 776], [170, 744], [170, 496], [470, 1024], [470, 776], [470, 744], [470, 496], [-170, 1024], [-170, 776], [-170, 744], [-170, 496], [-470, 1024], [-470, 776], [-470, 744], [-470, 496]]) }
+  a1 = extrude(a1_plan, 8)
+  t2 = tube(along: [[-650, -150, 700], [-622, -150, 690], [-622, 150, 690], [-650, 150, 700]], d: 20, bend: 16)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

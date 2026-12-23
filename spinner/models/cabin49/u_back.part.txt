@@ -1,0 +1,13 @@
+partdown 2
+part "Seat back" {
+  material "Leather over foam" (density: 90 kg/m3)
+  color "#80826f"
+  made by sew
+  // follows a museum photograph and one film frame; sizes worked out
+  sketch pad_plan on xz(-128) { outline = polygon([[-272.828, 464.44], [-226.529, 492.52], [-259.454, 587.976], [-367.267, 768.732], [-466.169, 954.027], [-498.415, 960.043], [-519.731, 940.204]], corner: 16) }
+  pad = extrude(pad_plan, 256)
+  f1 = fillet(edges(pad.start, pad.sides) + edges(pad.end, pad.sides), 10)
+  sketch seams_plan on xz(130) { outline = repeat(circle(d: 9, center: [0, 0]), at: [[-273.074, 614.706], [-341.003, 725.997], [-404.477, 839.558]]) }
+  seams = cut(seams_plan, depth: 260)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

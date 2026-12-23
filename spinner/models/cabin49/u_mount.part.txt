@@ -1,0 +1,12 @@
+partdown 2
+part "Screen arm mount" {
+  material "6061-T6"
+  color "#3b4748"
+  made by machine then "paint"
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on yz(552) { outline = rect(74, 128, center: [-300, 735], corner: 6) }
+  a1 = extrude(a1_plan, 8)
+  sketch a2_plan on yz(549) { outline = repeat(circle(d: 9, center: [0, 0]), at: [[-328, 681], [-328, 789], [-272, 681], [-272, 789]]) }
+  a2 = extrude(a2_plan, 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,20 @@
+partdown 2
+part "Seat rails" {
+  material "6061-T6"
+  color "#5e6462"
+  made by machine
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xz(-170) { outline = rect(620, 13, center: [-60, 369.5], corner: 3) }
+  a1 = extrude(a1_plan, 20)
+  sketch a2_plan on xz(150) { outline = rect(620, 13, center: [-60, 369.5], corner: 3) }
+  a2 = extrude(a2_plan, 20)
+  sketch a3_plan on xz(-172) { outline = polygon([[-247, 364], [-247, 375], [-225, 375], [-225, 364]]) }
+  a3 = extrude(a3_plan, 24)
+  sketch a4_plan on xz(148) { outline = polygon([[-247, 364], [-247, 375], [-225, 375], [-225, 364]]) }
+  a4 = extrude(a4_plan, 24)
+  sketch a5_plan on xz(-172) { outline = polygon([[109, 364], [109, 390], [131, 390], [131, 364]]) }
+  a5 = extrude(a5_plan, 24)
+  sketch a6_plan on xz(148) { outline = polygon([[109, 364], [109, 390], [131, 390], [131, 364]]) }
+  a6 = extrude(a6_plan, 24)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

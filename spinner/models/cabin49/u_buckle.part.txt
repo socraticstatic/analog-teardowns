@@ -1,0 +1,16 @@
+partdown 2
+part "Buckle" {
+  material "304 stainless"
+  color "#8c8f8c"
+  made by stamp
+  // worked out: no photograph shows this piece up close
+  sketch a1_plan on xy(500) { outline = circle(d: 58, center: [-112, 0]) }
+  a1 = extrude(a1_plan, 14)
+  sketch a2_plan on xy(514) { outline = circle(d: 34, center: [-112, 0]) }
+  a2 = extrude(a2_plan, 5)
+  sketch a3_plan on xz(-92) { outline = rect(30, 6, center: [-339.391, 749.265], corner: 2, turn: -63 deg) }
+  a3 = extrude(a3_plan, 52)
+  sketch a4_plan on xz(40) { outline = rect(30, 6, center: [-339.391, 749.265], corner: 2, turn: -63 deg) }
+  a4 = extrude(a4_plan, 52)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

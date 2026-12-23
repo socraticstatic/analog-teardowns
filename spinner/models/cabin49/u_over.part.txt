@@ -1,0 +1,14 @@
+partdown 2
+part "Overhead panel" {
+  material "6061-T6"
+  color "#3b4344"
+  made by machine then "paint"
+  // worked out: no photograph shows this piece up close
+  sketch body_plan on xz(-372) { outline = polygon([[236, 1168], [228, 1196], [258, 1226], [372, 1230], [402, 1206], [402, 1168]], corner: 8) }
+  body = extrude(body_plan, 744)
+  sketch ends_plan on yz(200) { outline = polygon([[-380, 1100], [380, 1100], [380, 1196], [350, 1240], [-350, 1240], [-380, 1196]], corner: 8) }
+  ends = cut(ends_plan, outside: true)
+  sketch wells_plan on xy(1173) { outline = repeat(rect(128, 132, corner: 6), at: [[318, 264], [318, 129.36], [318, -5.28], [318, -139.92], [318, -274.56]]) }
+  wells = cut(wells_plan, depth: 9)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

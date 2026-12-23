@@ -1,0 +1,14 @@
+partdown 2
+part "Seat side pads" {
+  material "Leather over foam" (density: 90 kg/m3)
+  color "#80826f"
+  made by sew
+  // follows a museum photograph and one film frame; sizes worked out
+  sketch a_plan on xz(-214) { outline = polygon([[160, 420], [172, 482], [96, 528], [-190, 520], [-262, 496], [-262, 412]], corner: 14) }
+  a = extrude(a_plan, 68)
+  f1 = fillet(edges(a.start, a.sides) + edges(a.end, a.sides), 14)
+  sketch b_plan on xz(146) { outline = polygon([[160, 420], [172, 482], [96, 528], [-190, 520], [-262, 496], [-262, 412]], corner: 14) }
+  b = extrude(b_plan, 68)
+  f2 = fillet(edges(b.start, b.sides) + edges(b.end, b.sides), 14)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

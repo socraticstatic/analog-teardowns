@@ -1,0 +1,13 @@
+partdown 2
+part "Palm control" {
+  material "ABS"
+  color "#5b6462"
+  made by mold
+  // follows film frames of the cabin; sizes worked out
+  sketch low_plan on xy(0) { outline = polygon([[-64, -26], [-70, 0], [-64, 26], [-10, 36], [46, 30], [58, 0], [46, -30], [-10, -36]], corner: 14) }
+  low = extrude(low_plan, 20)
+  sketch top_plan on xy(18) { outline = polygon([[-58, -22], [-62, 0], [-58, 22], [-10, 30], [30, 25], [42, 0], [30, -25], [-10, -30]], corner: 14) }
+  top = extrude(top_plan, 22)
+  f1 = fillet(edges(top.end, top.sides), 10)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

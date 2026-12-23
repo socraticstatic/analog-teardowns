@@ -1,0 +1,15 @@
+partdown 2
+part "Headrest" {
+  material "Leather over foam" (density: 90 kg/m3)
+  color "#80826f"
+  made by sew
+  // follows a museum photograph and one film frame; sizes worked out
+  sketch pad_plan on xz(-134) { outline = polygon([[-545.859, 965.05], [-490.582, 988.725], [-470.344, 1032.707], [-513.995, 1127.188], [-558.851, 1144.736], [-614.967, 1113.899], [-620.983, 1081.653], [-571.01, 979.17]], corner: 20) }
+  pad = extrude(pad_plan, 268)
+  f1 = fillet(edges(pad.start, pad.sides) + edges(pad.end, pad.sides), 22)
+  sketch a2_plan on xz(-72) { outline = rect(4, 300, center: [-481.443, 1080.923], turn: -27 deg) }
+  a2 = cut(a2_plan, depth: 4)
+  sketch a3_plan on xz(76) { outline = rect(4, 300, center: [-481.443, 1080.923], turn: -27 deg) }
+  a3 = cut(a3_plan, depth: 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

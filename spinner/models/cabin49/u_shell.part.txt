@@ -1,0 +1,14 @@
+partdown 2
+part "Seat back shell" {
+  material "1018 steel"
+  color "#24292a"
+  made by laser then bend then "powder coat"
+  // worked out: no photograph shows this piece up close
+  sketch body_plan on xz(-214) { outline = polygon([[-267.176, 426.916], [-526.893, 941.044], [-551.035, 939.966], [-538.892, 872.08], [-342.7, 478.221], [-286.744, 412.456]], corner: 10) }
+  body = extrude(body_plan, 428)
+  sketch waist_plan on yz(-900) { outline = polygon([[-222, 300], [222, 300], [222, 840], [160, 1000], [-160, 1000], [-222, 840]], corner: 24) }
+  waist = cut(waist_plan, outside: true)
+  sketch slots_plan on yz(-900) { outline = repeat(rect(110, 16, corner: 7), at: [[-70, 860], [70, 860], [-70, 890], [70, 890]]) }
+  slots = cut(slots_plan)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
