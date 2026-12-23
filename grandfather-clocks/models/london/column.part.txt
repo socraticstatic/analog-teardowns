@@ -1,0 +1,10 @@
+partdown 2
+part "Column" {
+  material "Walnut" (density: 640 kg/m3)
+  color "#6b3524"
+  made by "turn, inlay"
+  // its shaft is inlaid; two at the front corners; outline read off the photograph of the whole clock, 1 point to 2.807 mm; how deep it stands behind the front is worked out
+  sketch body_plan on xz { half = polygon([[0, 1816.129], [13.4, 1816.129], [13.4, 1883.497], [12.4, 2147.355], [0, 2147.355]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

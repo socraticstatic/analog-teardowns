@@ -1,0 +1,16 @@
+partdown 2
+part "Corner block" {
+  material "Walnut" (density: 640 kg/m3)
+  color "#6b3524"
+  made by "saw, inlay"
+  // under each eagle; outline read off the photograph of the whole clock, 1 point to 2.807 mm; how deep it stands behind the front is worked out
+  sketch a1_plan on xy(2320.828) { outline = rect(23.579, 23.579) }
+  a1 = extrude(a1_plan, 40.982)
+  sketch a2_plan on xy(2361.81) { outline = rect(25.179, 25.179) }
+  a2 = extrude(a2_plan, 5.052)
+  sketch a3_plan on xy(2366.862) { outline = rect(23.579, 23.579) }
+  a3 = extrude(a3_plan, 31.439)
+  sketch a4_plan on xy(2398.301) { outline = rect(25.179, 25.179) }
+  a4 = extrude(a4_plan, 5.052)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Boss of a hand" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#24222b"
+  made by "turn"
+  // the ringed boss both hands carry; measured on the photograph of the dial against its width, 29.4 cm
+  sketch body_plan on xy { half = polygon([[7.4, 0], [10.6, 0], [10.9, -0.5], [10.4, -1], [9.7, -0.75], [9, -1.25], [8.2, -1.2], [7.4, -0.9]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

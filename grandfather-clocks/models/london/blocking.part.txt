@@ -1,0 +1,12 @@
+partdown 2
+part "Plain band over the cornice" {
+  material "Walnut" (density: 640 kg/m3)
+  color "#6b3524"
+  made by "saw, veneer"
+  // plain figured veneer; outline read off the photograph of the whole clock, 1 point to 2.807 mm; how deep it stands behind the front is worked out
+  sketch a1_plan on xy(2320.828) { outline = polygon([[-181.894, 171], [-181.894, -20.895], [181.894, -20.895], [181.894, 171]]) }
+  a1 = extrude(a1_plan, 42.666)
+  sketch a2_plan on xy(2366.301) { outline = polygon([[-169.894, 160], [-169.894, -8.895], [169.894, -8.895], [169.894, 160]]) }
+  a2 = cut(a2_plan, depth: 47.719)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

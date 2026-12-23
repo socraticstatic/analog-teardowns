@@ -1,0 +1,14 @@
+partdown 2
+part "Cheeks and back board" {
+  material "Walnut" (density: 640 kg/m3)
+  color "#6b3524"
+  made by "saw, plane"
+  // what the movement stands on and what closes the back behind it; worked out: no photograph shows them
+  sketch a1_plan on xy(1575.428) { outline = polygon([[-131, 160], [-131, 16.5], [-144.5, 16.5], [-144.5, 160]]) }
+  a1 = extrude(a1_plan, 308.272)
+  sketch a2_plan on xy(1575.428) { outline = polygon([[131, 160], [131, 16.5], [144.5, 16.5], [144.5, 160]]) }
+  a2 = extrude(a2_plan, 308.272)
+  sketch a3_plan on xy(1575.428) { outline = polygon([[-144.5, 160], [144.5, 160], [144.5, 151], [-144.5, 151]]) }
+  a3 = extrude(a3_plan, 574.572)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

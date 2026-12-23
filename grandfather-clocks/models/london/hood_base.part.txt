@@ -1,0 +1,25 @@
+partdown 2
+part "Lower moulding of the hood" {
+  material "Walnut" (density: 640 kg/m3)
+  color "#6b3524"
+  made by "custom"
+  // it slides forward with the hood; outline read off the photograph of the whole clock, 1 point to 2.807 mm; how deep it stands behind the front is worked out
+  sketch m1_a on xy(1762.796) { outline = polygon([[-218.385, 171], [-218.385, -57.386], [218.385, -57.386], [218.385, 171]]) }
+  sketch m1_b on xy(1779.582) { outline = polygon([[-219.507, 171], [-219.507, -58.508], [219.507, -58.508], [219.507, 171]]) }
+  m1 = loft([m1_a, m1_b])
+  sketch m2_a on xy(1779.582) { outline = polygon([[-219.507, 171], [-219.507, -58.508], [219.507, -58.508], [219.507, 171]]) }
+  sketch m2_b on xy(1779.638) { outline = polygon([[-221.192, 171], [-221.192, -60.193], [221.192, -60.193], [221.192, 171]]) }
+  m2 = loft([m2_a, m2_b])
+  sketch m3_a on xy(1779.638) { outline = polygon([[-221.192, 171], [-221.192, -60.193], [221.192, -60.193], [221.192, 171]]) }
+  sketch m3_b on xy(1784.129) { outline = polygon([[-222.876, 171], [-222.876, -61.877], [222.876, -61.877], [222.876, 171]]) }
+  m3 = loft([m3_a, m3_b])
+  sketch m4_a on xy(1784.129) { outline = polygon([[-222.876, 171], [-222.876, -61.877], [222.876, -61.877], [222.876, 171]]) }
+  sketch m4_b on xy(1790.866) { outline = polygon([[-225.683, 171], [-225.683, -64.684], [225.683, -64.684], [225.683, 171]]) }
+  m4 = loft([m4_a, m4_b])
+  sketch m5_a on xy(1790.866) { outline = polygon([[-225.683, 171], [-225.683, -64.684], [225.683, -64.684], [225.683, 171]]) }
+  sketch m5_b on xy(1797.883) { outline = polygon([[-225.121, 171], [-225.121, -64.122], [225.121, -64.122], [225.121, 171]]) }
+  m5 = loft([m5_a, m5_b])
+  sketch a6_plan on xy(1799.287) { outline = polygon([[-197, 172], [-197, -34], [197, -34], [197, 172]]) }
+  a6 = cut(a6_plan, depth: 39.298)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Base of a column" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "cast and turn"
+  // brass; outline read off the photograph of the whole clock, 1 point to 2.807 mm; how deep it stands behind the front is worked out
+  sketch a1_plan on xy(1797.883) { outline = rect(43, 43) }
+  a1 = extrude(a1_plan, 6.457)
+  sketch body_plan on xz { half = polygon([[0, 1804.34], [19, 1804.34], [19.148, 1804.553], [20.121, 1805.16], [20.772, 1806.068], [21, 1807.14], [20.772, 1808.212], [20.121, 1809.12], [19.148, 1809.727], [15.6, 1810.515], [15.6, 1812.199], [16.4, 1813.322], [15, 1815.006], [13.6, 1816.129], [0, 1816.129]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

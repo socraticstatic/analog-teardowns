@@ -1,0 +1,16 @@
+partdown 2
+part "Sides of the hood" {
+  material "Walnut" (density: 640 kg/m3)
+  color "#6b3524"
+  made by "saw, plane, veneer"
+  // and the narrow boards behind the columns; outline read off the photograph of the whole clock, 1 point to 2.807 mm; how deep it stands behind the front is worked out
+  sketch a1_plan on xy(1797.883) { outline = polygon([[-197.683, 171], [-197.683, -3], [-209.683, -3], [-209.683, 171]]) }
+  a1 = extrude(a1_plan, 370.693)
+  sketch a2_plan on xy(1797.883) { outline = polygon([[-160, 7], [-160, -3], [-209.683, -3], [-209.683, 7]]) }
+  a2 = extrude(a2_plan, 370.693)
+  sketch a3_plan on xy(1797.883) { outline = polygon([[197.683, 171], [197.683, -3], [209.683, -3], [209.683, 171]]) }
+  a3 = extrude(a3_plan, 370.693)
+  sketch a4_plan on xy(1797.883) { outline = polygon([[160, 7], [160, -3], [209.683, -3], [209.683, 7]]) }
+  a4 = extrude(a4_plan, 370.693)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,20 @@
+partdown 2
+part "Dial plate" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "cast and file"
+  // with its holes for the winding squares, the hands, the seconds arbor and the window of the date; measured on the photograph of the dial against its width, 29.4 cm
+  sketch a1_plan on xz(0) { outline = rect(294, 294, center: [2.886, -0.125]) }
+  a1 = extrude(a1_plan, 2)
+  sketch a2_plan on xz(3) { outline = circle(d: 13.4, center: [-37.516, -14.375]) }
+  a2 = cut(a2_plan, depth: 4)
+  sketch a3_plan on xz(3) { outline = circle(d: 13.4, center: [41.782, -14.375]) }
+  a3 = cut(a3_plan, depth: 4)
+  sketch a4_plan on xz(3) { outline = circle(d: 12, center: [0, 0]) }
+  a4 = cut(a4_plan, depth: 4)
+  sketch a5_plan on xz(3) { outline = circle(d: 9.6, center: [0, 43.3]) }
+  a5 = cut(a5_plan, depth: 4)
+  sketch a6_plan on xz(3) { outline = polygon([[-3.89, -71.125], [7.403, -71.125], [7.403, -61.375], [-3.89, -61.375]]) }
+  a6 = cut(a6_plan, depth: 4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

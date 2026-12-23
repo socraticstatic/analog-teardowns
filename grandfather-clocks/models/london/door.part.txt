@@ -1,0 +1,12 @@
+partdown 2
+part "Door" {
+  material "Walnut" (density: 640 kg/m3)
+  color "#6b3524"
+  made by "saw, veneer"
+  // its opening for the lenticle; outline read off the photograph of the whole clock, 1 point to 2.807 mm; how deep it stands behind the front is worked out
+  sketch a1_plan on xz(-0.9) { outline = polygon([[-122.525, 591.295], [122.525, 591.295], [122.525, 1659.358], [-122.525, 1659.358]]) }
+  a1 = extrude(a1_plan, 4.9)
+  sketch a2_plan on xz(8) { outline = circle(d: 112.28, center: [1.965, 1057.116]) }
+  a2 = cut(a2_plan, depth: 28)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
