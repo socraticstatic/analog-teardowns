@@ -177,7 +177,7 @@ export function cabin99(T, P) {
   for (const y of [320, 430]) put('dash', 'n_pedal', 'bare', [752, y, 372]);
   // ---------- overhead panel
   const under = (x) => 1197 - (x + 70) * 0.21;
-  for (const [part, m] of [['n_over', 'paint'], ['n_over_bars', 'bare'], ['n_over_top', 'dark'], ['n_over_handle', 'bare']]) put('over', part, m);
+  for (const [part, m] of [['n_over', 'paint'], ['n_over_bars', 'paint'], ['n_over_top', 'dark'], ['n_over_handle', 'bare']]) put('over', part, m);
   for (let b = 0; b < 5; b++) {
     const y = 264 - b * 132;
     for (let i = 0; i < 5; i++) {
