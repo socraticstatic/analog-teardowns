@@ -113,3 +113,16 @@ test('the towers stand clear of the avenue, are the same for everyone, and the p
   for (const t of a.all) assert.ok(Math.abs(t.z) - t.d / 2 >= 17, `${t.x} ${t.z}`); for (const s of a.signs) assert.ok(Math.abs(s.z) >= 17);
   const live = readFileSync(new URL('../spinner/live.js', import.meta.url), 'utf8'); assert.equal(live.match(/The city is invented\./g).length, 3); assert.doesNotMatch(js, /Math\.random/);
 });
+
+test('the flight page wears the same shades as the live page, and leaves the roof equipment off', () => {
+  const fly = readFileSync(at('fly.html'), 'utf8'), cars = readFileSync(at('cars.js'), 'utf8');
+  const still = cars.match(/const STILL_2099 = (.*);/)[1];
+  for (const [shade] of still.matchAll(/#[0-9a-f]{6}/g)) assert.ok(fly.match(/shades2099=(.*)/)[1].includes(shade), shade);
+  assert.ok(fly.includes('mix(vec3(1.), vec3(.8, .82, .37), smoothstep(.08, .2, diffuseColor.b - diffuseColor.g))'));
+  assert.ok(cars.includes('mix(vec3(1.), vec3(.8, .82, .37), smoothstep(.08, .2, diffuseColor.b - diffuseColor.g))'));
+  assert.match(cars, /KS = \[0\.92, 0\.88, 0\.53\]/);
+  assert.match(fly, /setRGB\(\.92,\.88,\.53\)/);
+  assert.match(fly, /getObjectByName\("roof gear"\)\.removeFromParent\(\)/);
+  assert.match(fly, /The equipment beside the roof lights of the 2019 car is left off/);
+  assert.match(fly, /A part no photograph shows wears an estimate/);
+});
