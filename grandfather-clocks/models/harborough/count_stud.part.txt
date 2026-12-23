@@ -1,0 +1,10 @@
+partdown 2
+part "Count wheel stud" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#5b4a48"
+  made by "turn"
+  // measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch body_plan on xy { half = polygon([[0, 123], [2.4, 123], [3, 122], [3, 120], [1.8, 119.4], [1.8, 107.6], [0, 107.6]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

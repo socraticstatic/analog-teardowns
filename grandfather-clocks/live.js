@@ -112,7 +112,8 @@ function dress() {
   }
   c.root.traverse((o) => { if (o.isMesh && o.userData.group) { o.castShadow = !fade[o.userData.group] && o.material.userData.clear === 1; o.renderOrder = fade[o.userData.group] ? 2 : 0; } });
   // what the camera has to hold, and where the paper stands behind it
-  const box = new Box3(); for (const b of c.bodies) if (v.frame ? v.frame.includes(b.group) && !/hook|cord|line|washer|chain/.test(b.part) : true) box.union(b.box);
+  const box = new Box3(), crown = (b) => v.id === 'time' && c.id === 'harborough' && /^bell/.test(b.part);   // its bell stands clear above the dial
+  for (const b of c.bodies) if (v.frame ? (v.frame.includes(b.group) && !/hook|cord|line|washer|chain/.test(b.part)) || crown(b) : true) box.union(b.box);
   if (!v.frame) c.root.traverse((o) => { if (o.isMesh && o.userData.group === 'case') box.union(new Box3().setFromObject(o)); });
   // a faint bell, or a faint post that runs off the page, says nothing here and crowds what does
   const tall = box.getSize(new Vector3()).y; for (const b of c.bodies) b.quiet = fade[b.group] > 0 && (/^bell/.test(b.part) || b.size.y > tall * 1.4 || (b.group === 'strike' && b.box.max.y > box.max.y + tall * 0.05));

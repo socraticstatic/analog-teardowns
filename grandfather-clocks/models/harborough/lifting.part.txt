@@ -1,0 +1,16 @@
+partdown 2
+part "Lifting arbor" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#7d5a54"
+  made by "forge and file"
+  // the lower of two; a flat arm for the hoop wheel’s pin and, in front, the piece the star wheel lifts; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch a1_plan on xz(-106.2) { outline = rect(4.6, 5.2, center: [52.5, 1816]) }
+  a1 = extrude(a1_plan, 73.6)
+  sketch a2_plan on xz(-112) { outline = circle(d: 2.2, center: [52.5, 1816]) }
+  a2 = extrude(a2_plan, 91)
+  sketch a3_plan on xz(-86) { outline = polygon([[51, 1813.6], [51, 1818.6], [23, 1824], [19, 1822], [20, 1818], [33, 1814.4]]) }
+  a3 = extrude(a3_plan, 2)
+  sketch a4_plan on xz(-23.4) { outline = polygon([[55.4, 1812.6], [55.4, 1819.4], [49, 1820], [19, 1814.5], [19, 1812], [49, 1812.4]]) }
+  a4 = extrude(a4_plan, 1.4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

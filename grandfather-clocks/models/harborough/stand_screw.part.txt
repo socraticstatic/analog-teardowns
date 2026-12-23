@@ -1,0 +1,12 @@
+partdown 2
+part "Stand screw" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#5b4a48"
+  made by "file"
+  // a square head cut across, as the photograph shows
+  sketch a1_plan on xy(0) { outline = rect(9, 9) }
+  a1 = extrude(a1_plan, 7)
+  sketch a2_plan on xy(8) { outline = rect(2.2, 12) }
+  a2 = cut(a2_plan, depth: 3.4)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

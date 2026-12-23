@@ -1,0 +1,12 @@
+partdown 2
+part "Star wheel" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "file"
+  // twelve points, printed; its size worked out
+  sketch a1_plan on xz(-18.5) { outline = polygon([[21, 0], [14.489, 3.882], [18.187, 10.5], [10.607, 10.607], [10.5, 18.187], [3.882, 14.489], [0, 21], [-3.882, 14.489], [-10.5, 18.187], [-10.607, 10.607], [-18.187, 10.5], [-14.489, 3.882], [-21, 0], [-14.489, -3.882], [-18.187, -10.5], [-10.607, -10.607], [-10.5, -18.187], [-3.882, -14.489], [-0, -21], [3.882, -14.489], [10.5, -18.187], [10.607, -10.607], [18.187, -10.5], [14.489, -3.882]]) }
+  a1 = extrude(a1_plan, 1.5)
+  sketch a2_plan on xz(-16) { outline = circle(d: 9, center: [0, 0]) }
+  a2 = cut(a2_plan, depth: 3)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

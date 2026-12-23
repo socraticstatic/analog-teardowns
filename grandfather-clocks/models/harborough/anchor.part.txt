@@ -1,0 +1,12 @@
+partdown 2
+part "Anchor" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#2e2622"
+  made by "forge and file"
+  // its stem goes down through the slot; the pallets themselves are hidden, so their shape is worked out
+  sketch a1_plan on xz(-58) { outline = polygon([[-4, 2], [4, 2], [4.4, -6], [9, -9.6], [17, -12.2], [20.2, -17.8], [19.4, -21.8], [17.4, -19.4], [14.6, -16.2], [7, -14], [-7, -14], [-14.6, -16.2], [-19.6, -21.6], [-20.2, -16.8], [-17, -12.2], [-9, -9.6], [-4.4, -6]]) }
+  a1 = extrude(a1_plan, 5.6)
+  sketch a2_plan on xz(-51) { outline = circle(d: 10, center: [0, 0]) }
+  a2 = cut(a2_plan, depth: 8)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Bell" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#57453f"
+  made by "cast and turn"
+  // 147 across; the inside worked out; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch body_plan on xz { half = polygon([[73.6, 1957], [73.8, 1959.5], [72, 1966], [68.6, 1974.5], [63.6, 1982.5], [57, 1990], [49, 1996.6], [40, 2002], [30, 2006], [20, 2008.6], [10, 2009.8], [4, 2010], [4, 2006.6], [20, 2005], [30, 2002], [39, 1998], [47, 1993], [54, 1986.8], [60, 1979.6], [64.6, 1972], [67.6, 1965], [69.6, 1959], [70.6, 1957]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

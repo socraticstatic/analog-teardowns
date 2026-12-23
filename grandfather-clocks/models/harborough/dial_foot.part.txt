@@ -1,0 +1,10 @@
+partdown 2
+part "Dial foot" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "turn"
+  // riveted to the dial, pinned through the post; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch body_plan on xy { half = polygon([[0, 18], [2.8, 18], [2.8, 6], [3.4, 4.4], [7, 3.4], [7, 2.2], [0, 2.2]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

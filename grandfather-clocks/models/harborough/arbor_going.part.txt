@@ -1,0 +1,10 @@
+partdown 2
+part "Great wheel arbor" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#5b4a48"
+  made by "turn"
+  // worked out
+  sketch body_plan on xy { half = polygon([[0, 68], [2.4, 68], [2.4, 63.5], [3, 63.5], [3, 32.5], [2.4, 32.5], [2.4, 24], [2, 24], [2, 12.5], [0, 12.5]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

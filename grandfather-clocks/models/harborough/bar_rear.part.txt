@@ -1,0 +1,32 @@
+partdown 2
+part "Rear bar" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "cast and file"
+  // an arm to each side, the left one hooked down to carry a pivot; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch a1_plan on xz(-112) { outline = polygon([[-13.6, 1720], [13.6, 1720], [13.6, 1883.6], [-13.6, 1883.6]]) }
+  a1 = extrude(a1_plan, 4.5)
+  sketch a2_plan on xz(-112) { outline = polygon([[0, 1813], [53, 1814], [59, 1816], [59, 1835], [49, 1834], [17, 1830.5], [0, 1830]]) }
+  a2 = extrude(a2_plan, 4.5)
+  sketch a3_plan on xz(-112) { outline = polygon([[0, 1812], [-48, 1816.6], [-47.6, 1810.4], [-51, 1807], [-55.8, 1806.3], [-60.2, 1809.5], [-61, 1817], [-60, 1828], [-58, 1830.8], [-55.4, 1831.3], [0, 1825]]) }
+  a3 = extrude(a3_plan, 4.5)
+  sketch a4_plan on xz(-106.5) { outline = circle(d: 5, center: [0, 1768.5]) }
+  a4 = cut(a4_plan, depth: 7)
+  sketch a5_plan on xz(-106.5) { outline = circle(d: 2.4, center: [0, 1816]) }
+  a5 = cut(a5_plan, depth: 7)
+  sketch a6_plan on xz(-106.5) { outline = circle(d: 2.4, center: [9, 1853.9]) }
+  a6 = cut(a6_plan, depth: 7)
+  sketch a7_plan on xz(-106.5) { outline = circle(d: 3.2, center: [-3, 1870]) }
+  a7 = cut(a7_plan, depth: 7)
+  sketch a8_plan on xz(-106.5) { outline = circle(d: 3.8, center: [0, 1802]) }
+  a8 = cut(a8_plan, depth: 7)
+  sketch a9_plan on xz(-106.5) { outline = circle(d: 2.6, center: [52.5, 1832.8]) }
+  a9 = cut(a9_plan, depth: 7)
+  sketch a10_plan on xz(-106.5) { outline = circle(d: 2.6, center: [52.5, 1816]) }
+  a10 = cut(a10_plan, depth: 7)
+  sketch a11_plan on xz(-106.5) { outline = circle(d: 2.4, center: [-55, 1811.5]) }
+  a11 = cut(a11_plan, depth: 7)
+  sketch a12_plan on xz(-106.5) { outline = circle(d: 2.4, center: [53, 1827]) }
+  a12 = cut(a12_plan, depth: 7)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

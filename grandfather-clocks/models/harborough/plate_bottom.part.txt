@@ -1,0 +1,18 @@
+partdown 2
+part "Bottom plate" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "saw"
+  // two pairs of holes for the chain; measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch a1_plan on xy(1717) { outline = polygon([[-87.7, 122], [73.7, 122], [73.7, -2], [-87.7, -2]]) }
+  a1 = extrude(a1_plan, 3)
+  sketch a2_plan on xy(1721) { outline = circle(d: 13, center: [24.5, 45.5]) }
+  a2 = cut(a2_plan, depth: 5)
+  sketch a3_plan on xy(1721) { outline = circle(d: 13, center: [-24.5, 45.5]) }
+  a3 = cut(a3_plan, depth: 5)
+  sketch a4_plan on xy(1721) { outline = circle(d: 13, center: [24.5, 94]) }
+  a4 = cut(a4_plan, depth: 5)
+  sketch a5_plan on xy(1721) { outline = circle(d: 13, center: [-24.5, 94]) }
+  a5 = cut(a5_plan, depth: 5)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

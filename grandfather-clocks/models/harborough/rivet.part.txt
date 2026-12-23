@@ -1,0 +1,10 @@
+partdown 2
+part "Pillar rivet" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#a98a52"
+  made by "turn"
+  // measured through the camera of the photograph of the movement, scaled by the printed height, 33.5 cm
+  sketch body_plan on xz { half = polygon([[0, 1887], [3.2, 1887], [3, 1887.7], [1.8, 1888.3], [0, 1888.5]]) }
+  body = revolve(body_plan, axis: y)
+  frame datum = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
