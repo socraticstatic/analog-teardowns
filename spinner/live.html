@@ -74,7 +74,7 @@ nav button:hover { color: var(--bone); } nav button[aria-current] { color: var(-
 @media (pointer: coarse) { .set button, #go { min-height: 44px; } .quiet { min-height: 44px; } }
 @media (max-width: 760px) {
   #panel { left: 0; right: 0; width: auto; bottom: calc(50px + env(safe-area-inset-bottom)); padding: 14px var(--edge) 10px; background: linear-gradient(transparent, rgba(7, 7, 10, 0.86) 34px); }
-  header .lang { position: absolute; right: -8px; top: 100%; min-height: 40px; background: none; } header h1 { font-size: 16px; } header h1 i { display: none; } header h1 a::first-letter { text-transform: uppercase; } header h1 a { display: inline-block; }
+  header .lang { position: absolute; right: -8px; top: calc(100% + 4px); min-height: 40px; } header h1 { font-size: 16px; } header h1 i { display: none; } header h1 a::first-letter { text-transform: uppercase; } header h1 a { display: inline-block; }
   #panel::before { display: none; }
   #panel h2 { font-size: 19px; } #panel p { margin-top: 6px; font-size: 12.5px; line-height: 1.5; } #panel .basis { font-size: 11px; }
   .set { margin-top: 10px; flex-wrap: nowrap; } .set button { flex: 1 1 auto; padding: 0 4px; font-size: 12px; }

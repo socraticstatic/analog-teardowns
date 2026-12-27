@@ -2393,6 +2393,7 @@
   "A piece marked ° is recorded but not photographed, or needed for the clock to go, and its shape is worked out;": "Una pieza con ° está documentada pero no fotografiada, o hace falta para que el reloj ande, y su forma es una deducción;",
   "A piece marked ° is in no photograph: a source names it, or the clock needs it, and its shape is worked out;": "Una pieza con ° no aparece en ninguna fotografía: una fuente la nombra, o el reloj la necesita, y su forma es una deducción;",
   "A piece marked ° is named in his text and is in none of them: its shape is worked out;": "Una pieza con ° se nombra en su texto y no aparece en ninguno: su forma es una deducción;",
-  "A piece marked ° is in neither’s photographs: it is described, or the clock needs it, and its shape is worked out;": "Una pieza con ° no aparece en las fotografías de ninguno de los dos: está descrita, o el reloj la necesita, y su forma es una deducción;"
+  "A piece marked ° is in neither’s photographs: it is described, or the clock needs it, and its shape is worked out;": "Una pieza con ° no aparece en las fotografías de ninguno de los dos: está descrita, o el reloj la necesita, y su forma es una deducción;",
+  "Another ${1}": "Otras ${1}"
  }
 }

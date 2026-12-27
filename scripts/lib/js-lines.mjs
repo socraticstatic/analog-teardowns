@@ -18,7 +18,7 @@ const PROSE = /[a-zà-ÿ,’'"”)] [a-zà-ÿ]+( [\w’',.:;-]+){3}/;   // five 
 const isWords = (t, placed) => {
   if (/^[A-Z][a-z]* ([\w’',.:°()-]+ )+[a-z]+;$/.test(t)) return true;   // half a sentence, up to its semicolon
   if (CODE.some((re) => re.test(t.replace(/(\$\{\d+\}\s*)+$/, ''))) && !(PROSE.test(t) && !/[{};=]|\w\(/.test(t))) return false;
-  if (/^\$\{\d+\} [a-z]{4,}$|^[a-z]{4,} \$\{\d+\}$/.test(t)) return true;   // "${1} degrees", "doors ${1}"
+  if (/^\$\{\d+\} [a-z]{4,}$|^[A-Za-z][a-z]{3,} \$\{\d+\}$/.test(t)) return true;   // "${1} degrees", "doors ${1}"
   const s = spoken(t);
   if (!/[A-Za-zÀ-ÿ]{2}/.test(s)) return false;
   if (placed && /^by \d+$/.test(s)) return true;
