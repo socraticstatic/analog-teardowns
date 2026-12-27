@@ -216,7 +216,7 @@ window.INK.page = (id, page) => {
     if (scene.point) scene.point = scene.point.filter(([, part]) => !gone.has(part));
   }
   for (const [n, words] of Object.entries(ink.steps)) if (Array.isArray(words)) [STEPS[n].title, STEPS[n].text] = words; else STEPS[n].text = words;
-  TEXT.note = TEXT.note.replace(/\d+ pieces/, `${PARTS.reduce((sum, part) => sum + part.n, 0)} pieces`);
+  TEXT.note = TEXT.note.replace(/\d+ (pieces|piezas)/, `${PARTS.reduce((sum, part) => sum + part.n, 0)} pieces`);
   for (const [was, now] of ink.truth) TEXT.truth = TEXT.truth.replace(was, now);
   if (ink.cover) TEXT.cover.text = ink.cover;
   if (ink.case) TEXT.truthCase = ink.case;

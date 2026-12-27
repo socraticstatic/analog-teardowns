@@ -27,8 +27,8 @@ export function asPhotographed(data) {
   for (const part of LEFT_OUT) delete data.parts[part];
   for (const part of ['back-plate', 'detent-arbor', 'hand-collet', 'hand-pin']) data.parts[part][2] = 'photo';   // the photographs show each, or part of it
   for (const part of RECORDED) data.parts[part][2] = 'record';
-  data.text.note = data.text.note.replace(/\d+ pieces/, `${data.bodies.length} pieces`);
-  data.text.truth = data.text.truth.replace(/ On the movement the bell is drawn[^.]*\./, '');
+  data.text.note = data.text.note.replace(/\d+ (pieces|piezas)/, `${data.bodies.length} pieces`);
+  data.text.truth = data.text.truth.replace(/ (On the movement the bell is drawn|En el movimiento, la campana lleva)[^.]*\./, '');
 }
 
 // ---------- the museum's photographs laid on the solids

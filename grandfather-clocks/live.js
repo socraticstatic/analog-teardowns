@@ -188,7 +188,8 @@ function names(dt) {
     if (!name.test(b.name) || (off && OFF.includes(b.group)) || /washer|pin$|screw|(?<!suspension )spring|collet|stud|gathering/i.test(b.name) || seen.has(b.name) || fade[b.group] || (v.frame && !v.frame.includes(b.group)) || list.length >= (small ? 4 : 8)) continue;
     p.copy(b.spot); if (v.spread) p.addScaledVector(b.away, 1); p.project(camera); if (p.z > 1) continue;
     const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H, s = marks.slack(key(b)); if (sx < frame.left - s || sx > W + s || sy < frame.top - s || sy > H - frame.bottom + s) continue;
-    seen.add(b.name); list.push({ key: key(b), name: b.name[0].toUpperCase() + b.name.slice(1), note: { practice: 'worked out', record: 'shape worked out' }[S.clock.data.parts[b.part]?.[2]] ?? '', x: sx, y: sy });
+    const said = S.clock.data.parts[b.part]?.[4] ?? b.name;   // the Spanish page's data carries the piece's Spanish name
+    seen.add(b.name); list.push({ key: key(b), name: said[0].toUpperCase() + said.slice(1), note: { practice: 'worked out', record: 'shape worked out' }[S.clock.data.parts[b.part]?.[2]] ?? '', x: sx, y: sy });
   }
   // names stand clear of the clock where there is room for them
   let wall = [W, 0]; if (list.length && !small) for (const b of S.clock.bodies) if (!fade[b.group] && b.node.visible && (!v.frame || v.frame.includes(b.group))) for (let i = 0; i < 8; i++) {

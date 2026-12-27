@@ -16,6 +16,9 @@
 <meta property="og:image:alt" content="Nine grandfather clocks of 1690 to 1835, drawn side by side at one scale in pen and ink.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/thirty-teardown.html">
+<link rel="alternate" hreflang="en" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/thirty-teardown.html">
+<link rel="alternate" hreflang="es" href="https://socraticstatic.github.io/analog-teardowns/es/grandfather-clocks/thirty-teardown.html">
+<link rel="alternate" hreflang="x-default" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/thirty-teardown.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%23f3eadb%22%2F%3E%3Cpath%20d%3D%22M16%204v17%22%20stroke%3D%22%231b2333%22%20stroke-width%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2224%22%20r%3D%224.4%22%20fill%3D%22%237a1f22%22%2F%3E%3C%2Fsvg%3E">
 <style>
 @font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:normal;font-display:swap;src:url(assets/cormorant-garamond-latin-wght-normal.woff2) format('woff2');}
@@ -561,9 +564,20 @@ html, body { background: var(--paper); }
 /* the clock's name is the page's heading (2026-12-12): it was a span, and a screen reader found no heading at all */
 .td-rail h1.nm { margin-bottom: 0; }
 .pl-plate.x:not(.narrow) .td-rail > h1.nm { width: fit-content; pointer-events: auto; }
+/* the way to the page in the other language: in the clocks' list once that is drawn */
+.lang { position: absolute; right: 56px; top: 32px; z-index: 3; color: var(--ink-mute); font: 600 16.5px/18px 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.06em; text-decoration: none; }
+.lang:hover { color: var(--oxblood); text-decoration: underline; text-decoration-thickness: 0.8px; text-underline-offset: 4px; }
+.td-clocks .lang { position: static; order: 2; font: inherit; }
+.pl-plate:not(.narrow) .td-clocks .lang { padding-left: 22px; border-left: 1px solid color-mix(in oklch, var(--ink) 34%, transparent); }
+.pl-plate:not(.narrow) .td-clocks .front:has(+ .lang:last-child) { border-right: 0; padding-right: 0; }
+.pl-plate.narrow .td-clocks .front { grid-column: 1; }
+@media (max-width: 420px) { html[lang="es"] .pl-plate.narrow .td-clocks { gap: 2px 8px; } html[lang="es"] .pl-plate.narrow .td-clocks a { font-size: 13.5px; letter-spacing: 0.02em; } }
+.pl-plate.narrow .td-clocks .lang { grid-column: 2; grid-row: 1; justify-self: end; }
+@media (min-width: 760px) { .pl-plate.narrow .td-clocks { grid-template-columns: auto auto 1fr auto; } .pl-plate.narrow .td-clocks .lang { grid-column: 4; } }
 </style>
 </head>
 <body>
+<a class="lang" href="../es/grandfather-clocks/thirty-teardown.html" lang="es" hreflang="es">Español</a>
 <main id="app"></main>
 <div id="nogl" role="alert" hidden><p>This page is drawn in the browser as you watch, and needs JavaScript and WebGL. This browser has one of them turned off, or cannot run it.</p><p><a href="index.html">All the clocks</a> &middot; <a href="../">All teardowns</a></p></div>
 <noscript><style>#nogl[hidden]{display:flex}</style></noscript>
@@ -728,5 +742,6 @@ Double-click a piece to look closer.`,touch:"Swipe sideways on the drawing to tu
 taken apart`,note:`By James Jordan. One weight on an endless chain drives both trains, and is wound each day by pulling the chain. One hand tells the hour and its quarters; a bell strikes the hours. It comes down in ${Gl} pieces.`,truth:"After the movement and dial in the British Museum (2010,8029.56): its record and two photographs. The record prints three sizes and no tooth count; the photographs show the dial, the back and one side. The rest is set out as clockwork needs and as a repairer describes another movement of the kind. A piece marked \xB0 is drawn from practice; a name marked ? is a reading. The museum\u2019s clock has lost its weight and its date ring: the weight is drawn from practice, the date ring is left out. How far the pallets rock, and where they let a tooth go, are not recorded: they are set out, 3.5 degrees each way and at 2.8.",cover:{title:"The clock, whole",text:"In a plain oak case, 2.07 m high, its door standing open. One weight hangs in a loop of chain, a lead ring in the other loop; behind them, a seconds pendulum."},truthCase:"The museum holds the movement and dial only: this clock has no case. The one drawn is taken from no real case. It is set out plain, round the dial, the weight\u2019s fall and a seconds pendulum, and stands in for the oak case such a clock was made for.",others:Ta.map(t=>({...t,here:t.id==="thirty"}))},{X:Fl,Y:Nl,Z:Pp,UPRIGHT:Dp,DIAG:Bp,DIAG2:zp,BOARD:qs,BOARD2:Qs}=Es,_l={kinds:{...Nr.kinds,dialBrass:{tone:.42,floor:.16,...He},silver:{tone:.02,...He,rim:0},caseWood:{tone:.5,a:qs,b:Qs,rim:0,side:.2,rag:70,front:br(0,Qo.base.halfW),band:Da(Qo.trunk.top)},caseHead:{tone:.5,a:qs,b:Qs,rim:0,side:.2,rag:70,front:br(30,Qo.hood.halfW)},caseDoor:{tone:.5,a:qs,b:Qs,rim:0},caseDark:{tone:.95,floor:.42,solid:.2,a:qs,b:Qs,rim:0}},byLayer:{...Nr.byLayer,"count/brass":{tone:.3,...$o},"esc/brass":{tone:.3,...He},"bars/brass":{tone:.36,...He},"front/silver":{tone:.02,...He,rim:.5},"front/gilt":{tone:.36,floor:.14,...He},"pend/lead":{tone:.55,...He},"weights/iron":{tone:.6,a:Nl,b:Fl},"weights/brass":{tone:.3,...He}},fine:{layers:["going","strike","esc","motion","work","count","hammer"],kinds:["brass","iron","ironBright"]}};function $l({hand:t}){let e=Di({matFor:t.matFor}),o=10*3600+612;for(let u=o,g=1e9;u<10*3600+614;u+=.002){let p=Math.abs(zn(u).pend);p<g&&([g,o]=[p,u])}let n={...zn(o),pend:0,anchor:0};return{clock:e,pose:u=>{e.hang("whole"),e.cords(!0),e.update(n,{cased:u<0})},cover:({still:u,vertsOf:g})=>{let p=(x,I,B)=>({bodies:[u([x,I,B])]}),{hood:m,trunk:R,base:f,door:L}=Qo,y=2*L.halfW;return{body:g([e.layers.case.group]),scene:{az:-16,el:10,rows:[],cover:!0,point:[["hood",p(-m.halfW,qr+20,-m.front),180],["dial","dial-plate",180],["weight","weight",180],["trunk",p(-R.halfW+6,760,-R.front),180],["one hand","hand",0],["door",p(L.halfW+y*.34,1300,-R.front+y*.94),0],["pendulum","pendulum-bob",0],["base",p(f.halfW,230,-f.front),0]]}}},run:(u,g,p=u)=>{let m=Bi(zn,o+u,o+p);return e.update(m,{cased:g<0}),m},toHour:u=>3600-(o+u)%3600,T0:o}}var Wi={PARTS:On,RIDES:Ys,SCENES:Zs,STEPS:Kr,placeAt:ta,TEXT:Ll,hand:_l,first:0,turnUntil:7,handsUntil:5,build:$l};li(INK.page("harborough",Wi));
 
 </script>
+<script>(function(){var a=document.querySelector('a.lang');function put(){var f=document.querySelector('.td-clocks .front');if(f&&f.nextSibling!==a)f.after(a);return f}if(!put())new MutationObserver(function(_,o){if(put())o.disconnect()}).observe(document.getElementById('app'),{childList:true,subtree:true})})()</script>
 </body>
 </html>

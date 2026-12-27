@@ -6,6 +6,9 @@
 <title>Reunion Tower, taken apart · conscious_shell</title>
 <meta name="description" content="How the lights on Dallas' Reunion Tower work: 259 nodes, 8,547 RGBW pixels since the 2026 refit, and the picture every pixel samples. A film and a teardown you can drive.">
 <link rel="canonical" href="https://conscious-shell.com/reunion-tower">
+<link rel="alternate" hreflang="en" href="https://conscious-shell.com/reunion-tower">
+<link rel="alternate" hreflang="es" href="https://conscious-shell.com/es/reunion-tower">
+<link rel="alternate" hreflang="x-default" href="https://conscious-shell.com/reunion-tower">
 <meta property="og:title" content="Reunion Tower, taken apart">
 <meta property="og:description" content="259 nodes, 8,547 pixels, one picture. How the ball's lights work.">
 <meta property="og:image" content="https://conscious-shell.com/reunion-tower/poster.jpg">
@@ -27,7 +30,8 @@
   header .v { color: var(--dim); }
   header .tag { color: var(--cyan); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; }
   /* on a narrow screen the tag takes its own line under the mark, as on the spinner page */
-  @media (max-width: 640px) { header { flex-wrap: wrap; row-gap: 8px; } header .tag { flex-basis: 100%; letter-spacing: 0.14em; line-height: 1.6; } }
+  header .tag { margin-left: auto; } header .lang { color: var(--dim); font-size: 13px; min-height: 28px; display: inline-flex; align-items: center; } header .lang:hover { color: var(--cyan); }
+  @media (max-width: 640px) { header .tag { order: 1; margin-left: 0; } header { flex-wrap: wrap; row-gap: 8px; } header .tag { flex-basis: 100%; letter-spacing: 0.14em; line-height: 1.6; } }
   main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 8px clamp(16px, 5vw, 56px) 40px; }
   h1 { font-weight: 400; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.15; text-wrap: balance; }
   h1 span { color: var(--magenta); text-shadow: 0 0 8px rgba(224,64,251,0.6), 0 0 26px rgba(224,64,251,0.3); }
@@ -85,6 +89,7 @@
 <header>
   <a class="mark" href="https://conscious-shell.com/"><i></i><span>conscious_shell</span><span class="v">v5.0</span></a>
   <div class="tag"><a href="../" title="All teardowns" aria-label="All teardowns">teardown</a> · dallas · 1978</div>
+  <a class="lang" href="../es/reunion-tower/" lang="es" hreflang="es">Español</a>
 </header>
 <main>
   <h1>Reunion Tower, <span>taken apart_</span></h1>

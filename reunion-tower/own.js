@@ -81,8 +81,8 @@ export function pad(box, spots, changed) {
   const code = () => (letters.value.trim() ? `w${ink}${encodeURIComponent(clean(letters.value))}` : `p${pack(coarse())}`);
   box.querySelector('#send').onclick = async () => {
     const link = `${location.href.split('#')[0]}#draw/${code()}`; history.replaceState(null, '', link);
-    try { await navigator.clipboard.writeText(link); tell.textContent = 'Copied. The link holds the picture.'; } catch { tell.textContent = 'The link is in the address bar.'; }
-    const go = box.querySelector('#send'); go.textContent = tell.textContent.startsWith('Copied') ? 'Copied' : 'In the bar';
+    let copied = false; try { await navigator.clipboard.writeText(link); copied = true; tell.textContent = 'Copied. The link holds the picture.'; } catch { tell.textContent = 'The link is in the address bar.'; }
+    const go = box.querySelector('#send'); go.textContent = copied ? 'Copied' : 'In the bar';
     clearTimeout(tell.timer); tell.timer = setTimeout(() => { tell.textContent = ''; go.textContent = 'Copy link'; }, 5000);
   };
   // a picture that came with the link

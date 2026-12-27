@@ -16,6 +16,24 @@ View them: https://socraticstatic.github.io/analog-teardowns/
 
 More teardowns will be added as folders beside these.
 
+## English and Spanish
+
+Every page except the pens has a Spanish twin under `es/`. English is the one source: `scripts/build-es.mjs` reads the
+English pages and scripts, swaps each line a reader sees for its Spanish in `i18n/es.json`, and writes the rest unchanged.
+Never edit a file under `es/`.
+
+After changing words on an English page:
+
+    npm install                              # once
+    node scripts/build-es.mjs todo           # the lines with no Spanish yet, numbered
+    node scripts/build-es.mjs apply FILE     # rows of number, tab, Spanish; "-" for a line that is not words
+    node scripts/build-es.mjs prune          # drop Spanish whose English is gone
+    npm run es && npm test
+
+`npm test` fails while the two languages differ. A label of a single word is not always seen as words: compare a page with
+its twin, and list what is left under `words` in `i18n/es.json`. The two films keep their English labels.
+The pens stay in English here, as they are part of Pen Paper & Ink, which is published in English and Japanese.
+
 ## Notes
 
 - These are the built pages. The clocks are made for a desktop screen; a phone is shown the clock whole and no steps.

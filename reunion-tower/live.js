@@ -104,7 +104,7 @@ function sync() {
   navs.forEach((b, i) => (i === S.n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
   $('shows').hidden = !c.shows; $('eras').hidden = !c.eras; $('pad').hidden = !c.draws; $('still').hidden = !!c.draws && !mine.runs(); if (c.draws) mine.show(); $('scrub').hidden = !c.slide; $('go').hidden = !c.play;
   shows.forEach(([k, b]) => b.setAttribute('aria-pressed', k === S.show)); eras.forEach(([k, b]) => b.setAttribute('aria-pressed', k === S.era));
-  put('still', `${S.still ? 'Run' : 'Pause'}${W < 480 ? '' : ' lights'}`); $('still').setAttribute('aria-label', S.still ? 'Run the lights' : 'Pause the lights'); put('go', S.playing ? 'Pause' : 'Play');
+  put('still', W < 480 ? (S.still ? 'Run' : 'Pause') : S.still ? 'Run lights' : 'Pause lights'); $('still').setAttribute('aria-label', S.still ? 'Run the lights' : 'Pause the lights'); put('go', S.playing ? 'Pause' : 'Play');
   slider(); dirty = true;
 }
 function slider() {
