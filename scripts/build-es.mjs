@@ -29,8 +29,9 @@ const walk = (dir, root) => readdirSync(join(root, dir), { withFileTypes: true }
 });
 const back = (file) => '../'.repeat(file.split('/').length - 1);
 
-/** The address of a page's twin. The two landings and their models live on conscious-shell.com too, and say so. */
-export const twinUrl = (url) => (url.startsWith(SITE) ? `${SITE}es/${url.slice(SITE.length)}` : url.replace(/^https:\/\/conscious-shell\.com/, '$&/es'));
+/** The address of a page's twin. In English the two landings and their models answer to conscious-shell.com; in Spanish they are only here. */
+const HOME = /^https:\/\/conscious-shell\.com\/(spinner|reunion-tower)(\/live)?$/;
+export const twinUrl = (url) => (HOME.test(url) ? url.replace(HOME, (_, name, live) => `${SITE}es/${name}/${live ? 'live.html' : ''}`) : `${SITE}es/${url.slice(SITE.length)}`);
 
 /** Everything the build would write, as { file: text }, and what stops it. Writes nothing. */
 export function build(root = ROOT) {
@@ -85,7 +86,7 @@ export function build(root = ROOT) {
       const f = path === '' || path.endsWith('/') ? `${path}index.html` : path;
       return pages.includes(f) ? twinUrl(SITE + path) + (hash && `#${hash}`) : url;
     }
-    return /^https:\/\/conscious-shell\.com(\/(spinner|reunion-tower)(\/live)?|\/)?$/.test(url) ? url.replace(/^(https:\/\/conscious-shell\.com)\/?/, (_, a) => `${a}/es/`).replace(/\/$/, '') : url;
+    return HOME.test(url) ? twinUrl(url) : /^https:\/\/conscious-shell\.com\/?$/.test(url) ? 'https://conscious-shell.com/es' : url;
   };
 
   const out = {};
