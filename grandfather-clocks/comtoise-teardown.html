@@ -16,6 +16,9 @@
 <meta property="og:image:alt" content="Nine grandfather clocks of 1690 to 1835, drawn side by side at one scale in pen and ink.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/comtoise-teardown.html">
+<link rel="alternate" hreflang="en" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/comtoise-teardown.html">
+<link rel="alternate" hreflang="es" href="https://socraticstatic.github.io/analog-teardowns/es/grandfather-clocks/comtoise-teardown.html">
+<link rel="alternate" hreflang="x-default" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/comtoise-teardown.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%23f3eadb%22%2F%3E%3Cpath%20d%3D%22M16%204v17%22%20stroke%3D%22%231b2333%22%20stroke-width%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2224%22%20r%3D%224.4%22%20fill%3D%22%237a1f22%22%2F%3E%3C%2Fsvg%3E">
 <style>
 @font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:normal;font-display:swap;src:url(assets/cormorant-garamond-latin-wght-normal.woff2) format('woff2');}
@@ -561,9 +564,20 @@ html, body { background: var(--paper); }
 /* the clock's name is the page's heading (2026-12-12): it was a span, and a screen reader found no heading at all */
 .td-rail h1.nm { margin-bottom: 0; }
 .pl-plate.x:not(.narrow) .td-rail > h1.nm { width: fit-content; pointer-events: auto; }
+/* the way to the page in the other language: in the clocks' list once that is drawn */
+.lang { position: absolute; right: 56px; top: 32px; z-index: 3; color: var(--ink-mute); font: 600 16.5px/18px 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.06em; text-decoration: none; }
+.lang:hover { color: var(--oxblood); text-decoration: underline; text-decoration-thickness: 0.8px; text-underline-offset: 4px; }
+.td-clocks .lang { position: static; order: 2; font: inherit; }
+.pl-plate:not(.narrow) .td-clocks .lang { padding-left: 22px; border-left: 1px solid color-mix(in oklch, var(--ink) 34%, transparent); }
+.pl-plate:not(.narrow) .td-clocks .front:has(+ .lang:last-child) { border-right: 0; padding-right: 0; }
+.pl-plate.narrow .td-clocks .front { grid-column: 1; }
+@media (max-width: 420px) { html[lang="es"] .pl-plate.narrow .td-clocks { gap: 2px 8px; } html[lang="es"] .pl-plate.narrow .td-clocks a { font-size: 13.5px; letter-spacing: 0.02em; } }
+.pl-plate.narrow .td-clocks .lang { grid-column: 2; grid-row: 1; justify-self: end; }
+@media (min-width: 760px) { .pl-plate.narrow .td-clocks { grid-template-columns: auto auto 1fr auto; } .pl-plate.narrow .td-clocks .lang { grid-column: 4; } }
 </style>
 </head>
 <body>
+<a class="lang" href="../es/grandfather-clocks/comtoise-teardown.html" lang="es" hreflang="es">Español</a>
 <main id="app"></main>
 <div id="nogl" role="alert" hidden><p>This page is drawn in the browser as you watch, and needs JavaScript and WebGL. This browser has one of them turned off, or cannot run it.</p><p><a href="index.html">All the clocks</a> &middot; <a href="../">All teardowns</a></p></div>
 <noscript><style>#nogl[hidden]{display:flex}</style></noscript>
@@ -728,5 +742,6 @@ Double-click a piece to look closer.`,touch:"Swipe sideways on the drawing to tu
 taken apart`,note:`Weight-driven. It strikes each hour twice, two minutes apart, and the half hour once. It comes down in ${Ah} pieces.`,truth:"Measured from Lucien Josien\u2019s photographs and drawings of the clock he restored in 1991 (Arts et Traditions Rurales, dossier 5). A piece marked \xB0 is in none of them and is drawn as his other comtoises have it; a name marked ? is a reading of what is seen. The fronton is drawn freehand after the photograph. The pendulum is drawn folded, the cords short. How far the verge rocks, and where it lets a tooth go, are not recorded: they are set out, 5.25 degrees each way and at 4.2.",cover:{title:"The clock, whole",text:"In a plain straight case about 2.65 m tall, its door standing open. Under the movement hang two weights and a pendulum of nine links and a lead pear, 1.6 m long."},truthCase:"Josien says this clock stood in a comtoise case, its cage\u2019s foot 2.23 m above the floor; the case is in none of his pictures. The one drawn is the plain case he shows with his Restauration comtoise (2.95 m, its rests at 2.525 m), lowered to this clock\u2019s 2.23 m. Its widths are read off that one photograph. Shut, its door has no opening.",others:si.map(t=>({...t,here:t.id==="comtoise"}))},{X:Dr,Y:js,Z:Ys,UPRIGHT:Sh,DIAG:_n,DIAG2:ls,BOARD:zr,BOARD2:Br}=pi,$n={a:js,b:Sh},Ih={kinds:{iron:{tone:.6,a:_n,b:ls},ironBright:{tone:.32,a:_n,b:ls},sheet:{tone:.95,floor:.34,solid:.42,a:_n,b:ls},brassCast:{tone:.32,...$n},bronze:{tone:.45,...$n},wood:{tone:.5,radial:!0,b:Ys},lead:{tone:.5,...$n},hemp:{tone:.45,solid:.4,a:js,b:Dr},enamel:{tone:.02,a:_n,b:ls,rim:0},ink:{tone:.9,solid:.9,rim:0,a:_n,b:ls},thread:{tone:.2,a:js,b:Dr},caseWood:{tone:.5,a:zr,b:Br,rim:0,side:.2,rag:70,front:Jr(0,bn.trunk.halfW),band:ui(bn.trunk.top)},caseHead:{tone:.5,a:zr,b:Br,rim:0,side:.2,rag:70,front:Jr(30,bn.hood.halfW)},caseDoor:{tone:.5,a:zr,b:Br,rim:0},caseDark:{tone:.95,floor:.42,solid:.2,a:zr,b:Br,rim:0}},byLayer:{"going/iron":{tone:.6,radial:!0,b:Ys},"strike/iron":{tone:.6,radial:!0,b:Ys},"motion/iron":{tone:.6,radial:!0,b:Ys},"esc/brass":{tone:.3,...$n},"esc/iron":{tone:.6,...$n},"esc/ironBright":{tone:.4,a:Ys,b:_n},"front/brass":{tone:.3,...$n},"hands/brass":{tone:.5,floor:.22,a:_n,b:ls},"pend/iron":{tone:.6,a:js,b:Dr},"pend/ironBright":{tone:.4,a:js,b:Dr},"weights/iron":{tone:.6,...$n}},fine:{layers:["going","strike","esc","motion","half"],kinds:["brass","iron","ironBright"]}};function Ph({hand:t}){let e=gc({matFor:t.matFor}),o=612;for(let d=612,g=1e9;d<614;d+=.002){let u=Math.abs(Wn(d).pend);u<g&&([g,o]=[u,d])}let n={...Wn(o),pend:0};return{clock:e,pose:d=>{e.hang(d<=0?"whole":"folded"),e.cords("strike",d>=Us["strike-barrel"].step),e.cords("going",d>=Us["going-barrel"].step),e.update(n,{cased:d<0})},cover:({still:d,vertsOf:g})=>{let u=(O,w,y)=>({bodies:[d([O,w,y])]}),{trunk:b,hood:T,door:f}=bn;return{body:g([e.layers.case.group]),scene:{az:-16,el:10,rows:[],cover:!0,point:[["hood",u(-T.halfW,bn.seat+250,0),180],["dial","dial",180],["weights","going-weight",180],["trunk",u(-b.halfW,700,0),180],["fronton","fronton",0],["door",u(f.halfW+2*f.halfW*.34,1500,b.front+2*f.halfW*.94),0],["pendulum","pendulum-rods",0],["lead pear","pear",0]]}}},run:(d,g,u=d)=>{let b=wc(Wn,o+d,o+u);return e.update(b,{cased:g<0}),b},toHour:d=>3600-(o+d)%3600,T0:o}}var vc={PARTS:cs,RIDES:Ir,SCENES:Pr,STEPS:Wa,placeAt:La,TEXT:Hh,hand:Ih,first:1,turnUntil:11,handsUntil:9,build:Ph};Vi(INK.page("comtoise",vc));
 
 </script>
+<script>(function(){var a=document.querySelector('a.lang');function put(){var f=document.querySelector('.td-clocks .front');if(f&&f.nextSibling!==a)f.after(a);return f}if(!put())new MutationObserver(function(_,o){if(put())o.disconnect()}).observe(document.getElementById('app'),{childList:true,subtree:true})})()</script>
 </body>
 </html>

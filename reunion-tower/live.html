@@ -15,6 +15,9 @@
 <meta property="og:image:alt" content="A model of Reunion Tower lit at night, its height, lights, lifts and steps marked.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://conscious-shell.com/reunion-tower/live">
+<link rel="alternate" hreflang="en" href="https://conscious-shell.com/reunion-tower/live">
+<link rel="alternate" hreflang="es" href="https://conscious-shell.com/es/reunion-tower/live">
+<link rel="alternate" hreflang="x-default" href="https://conscious-shell.com/reunion-tower/live">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%2307070a%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2210%22%20fill%3D%22%23e040fb%22%2F%3E%3C%2Fsvg%3E">
 <meta name="theme-color" content="#07070a">
 <script type="importmap">{ "imports": { "three": "../vendor/three-0.160/three.module.js" } }</script>
@@ -41,6 +44,7 @@ header a, header button { pointer-events: auto; text-decoration: none; }
 header h1 { font-size: clamp(17px, 1.7vw, 24px); font-weight: 400; line-height: 1.2; }
 header h1, .quiet { white-space: nowrap; }
 header h1 a { color: var(--bone); } header h1 span { color: var(--magenta); text-shadow: 0 0 18px rgba(224, 64, 251, 0.45); }
+header .lang { margin-left: auto; color: var(--warm); font-size: 12px; min-height: 28px; padding: 0 8px; display: inline-flex; align-items: center; background: rgba(7, 7, 10, 0.6); } header .lang:hover { color: var(--bone); }
 .quiet { color: var(--warm); font-size: 12px; min-height: 28px; padding: 0 8px; margin-right: -8px; background: rgba(7, 7, 10, 0.6); } .quiet:hover { color: var(--bone); }
 #panel { isolation: isolate; position: absolute; left: var(--edge); bottom: calc(92px + env(safe-area-inset-bottom)); width: min(350px, 32vw); }
 #panel::before { content: ''; position: absolute; z-index: -1; inset: -90px -70px -100px calc(-1 * var(--edge)); background: radial-gradient(ellipse 100% 100% at 0% 70%, rgba(7, 7, 10, 0.86) 45%, transparent 100%); pointer-events: none; }
@@ -72,7 +76,7 @@ nav button:hover { color: var(--bone); } nav button[aria-current] { color: var(-
 @media (pointer: coarse) { .set button, #go, .inks button, .own input, .own button { min-height: 44px; } .quiet { min-height: 44px; } }
 @media (max-width: 760px) {
   #panel { left: 0; right: 0; width: auto; bottom: calc(50px + env(safe-area-inset-bottom)); padding: 14px var(--edge) 10px; background: linear-gradient(transparent, rgba(7, 7, 10, 0.86) 34px); }
-  header h1 { font-size: 16px; }
+  header .lang { position: absolute; right: -8px; top: 100%; min-height: 40px; background: none; } header h1 { font-size: 16px; }
   #panel::before { display: none; }
   #panel h2 { font-size: 19px; } #panel p { margin-top: 6px; font-size: 12.5px; line-height: 1.5; } #panel .basis { font-size: 11px; }
   .set { margin-top: 10px; flex-wrap: nowrap; } .set button { flex: 1 1 auto; padding: 0 4px; font-size: 12px; }
@@ -94,6 +98,7 @@ nav button:hover { color: var(--bone); } nav button[aria-current] { color: var(-
 <div id="marks" aria-hidden="true"><svg></svg></div>
 <header>
   <h1><a class="home" href="./" title="Back to the film and notes">Reunion Tower, <span>taken apart_</span></a></h1>
+  <a class="lang" href="../es/reunion-tower/live.html" lang="es" hreflang="es">Español</a>
   <button class="quiet" id="still" type="button" >Pause lights</button>
 </header>
 <main id="panel">

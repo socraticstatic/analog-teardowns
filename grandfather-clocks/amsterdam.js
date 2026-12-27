@@ -43,7 +43,7 @@ export function asPhotographed(data) {
   for (const part of LEFT_OUT) delete data.parts[part];
   for (const part of ['alarm-detent', 'hammer-springs', 'going-click-screw', 'alarm-line']) data.parts[part][2] = 'photo';   // the photographs show these
   for (const part of RECORDED) data.parts[part][2] = 'record';
-  data.text.note = data.text.note.replace(/\d+ pieces/, (n) => `${parseInt(n, 10) - gone.length} pieces`);
+  data.text.note = data.text.note.replace(/\d+ (pieces|piezas)/, (n) => `${parseInt(n, 10) - gone.length} pieces`);
 }
 
 // ---------- pictures laid on solids

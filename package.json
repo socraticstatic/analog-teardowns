@@ -1,0 +1,12 @@
+{
+  "name": "analog-teardowns",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "es": "node scripts/build-es.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "acorn": "8.15.0"
+  }
+}

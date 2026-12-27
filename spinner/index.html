@@ -6,6 +6,9 @@
 <title>The police spinners, taken apart · conscious_shell</title>
 <meta name="description" content="Three Blade Runner police spinners: Syd Mead's 2019 car measured against the 1980 art-department sheets, K's 2049 car against a five-view vector drawing, and the Blade Runner 2099 car traced from photographs of its design model, every size inferred. Take them apart, sit in them, fly them.">
 <link rel="canonical" href="https://conscious-shell.com/spinner">
+<link rel="alternate" hreflang="en" href="https://conscious-shell.com/spinner">
+<link rel="alternate" hreflang="es" href="https://conscious-shell.com/es/spinner">
+<link rel="alternate" hreflang="x-default" href="https://conscious-shell.com/spinner">
 <meta property="og:title" content="The police spinners, taken apart">
 <meta property="og:description" content="2019, 2049 and 2099, side by side. Open them, sit in them, fly them.">
 <meta property="og:image" content="https://conscious-shell.com/spinner/poster-r24.jpg">
@@ -27,7 +30,8 @@
   header .v { color: var(--dim); }
   header .tag { color: var(--cyan); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; }
   /* on a narrow screen the tag takes its own line under the mark: beside it, it broke onto five */
-  @media (max-width: 640px) { header { flex-wrap: wrap; row-gap: 8px; } header .tag { flex-basis: 100%; letter-spacing: 0.14em; line-height: 1.6; } }
+  header .tag { margin-left: auto; } header .lang { color: var(--dim); font-size: 13px; min-height: 28px; display: inline-flex; align-items: center; } header .lang:hover { color: var(--cyan); }
+  @media (max-width: 640px) { header .tag { order: 1; margin-left: 0; } header { flex-wrap: wrap; row-gap: 8px; } header .tag { flex-basis: 100%; letter-spacing: 0.14em; line-height: 1.6; } }
   main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 8px clamp(16px, 5vw, 56px) 40px; }
   h1 { font-weight: 400; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.15; }
   h1 span { color: var(--magenta); text-shadow: 0 0 8px rgba(224,64,251,0.6), 0 0 26px rgba(224,64,251,0.3); }
@@ -84,6 +88,7 @@
 <header>
   <a class="mark" href="https://conscious-shell.com/"><i></i><span>conscious_shell</span><span class="v">v5.0</span></a>
   <div class="tag"><a href="../" title="All teardowns" aria-label="All teardowns">teardown</a> · los angeles · 2019 / 2049 / 2099</div>
+  <a class="lang" href="../es/spinner/" lang="es" hreflang="es">Español</a>
 </header>
 <main>
   <h1>The police spinners, <span>taken apart_</span></h1>

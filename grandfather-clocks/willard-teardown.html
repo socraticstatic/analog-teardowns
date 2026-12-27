@@ -16,6 +16,9 @@
 <meta property="og:image:alt" content="Nine grandfather clocks of 1690 to 1835, drawn side by side at one scale in pen and ink.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/willard-teardown.html">
+<link rel="alternate" hreflang="en" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/willard-teardown.html">
+<link rel="alternate" hreflang="es" href="https://socraticstatic.github.io/analog-teardowns/es/grandfather-clocks/willard-teardown.html">
+<link rel="alternate" hreflang="x-default" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/willard-teardown.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%23f3eadb%22%2F%3E%3Cpath%20d%3D%22M16%204v17%22%20stroke%3D%22%231b2333%22%20stroke-width%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2224%22%20r%3D%224.4%22%20fill%3D%22%237a1f22%22%2F%3E%3C%2Fsvg%3E">
 <style>
 @font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:normal;font-display:swap;src:url(assets/cormorant-garamond-latin-wght-normal.woff2) format('woff2');}
@@ -561,9 +564,20 @@ html, body { background: var(--paper); }
 /* the clock's name is the page's heading (2026-12-12): it was a span, and a screen reader found no heading at all */
 .td-rail h1.nm { margin-bottom: 0; }
 .pl-plate.x:not(.narrow) .td-rail > h1.nm { width: fit-content; pointer-events: auto; }
+/* the way to the page in the other language: in the clocks' list once that is drawn */
+.lang { position: absolute; right: 56px; top: 32px; z-index: 3; color: var(--ink-mute); font: 600 16.5px/18px 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.06em; text-decoration: none; }
+.lang:hover { color: var(--oxblood); text-decoration: underline; text-decoration-thickness: 0.8px; text-underline-offset: 4px; }
+.td-clocks .lang { position: static; order: 2; font: inherit; }
+.pl-plate:not(.narrow) .td-clocks .lang { padding-left: 22px; border-left: 1px solid color-mix(in oklch, var(--ink) 34%, transparent); }
+.pl-plate:not(.narrow) .td-clocks .front:has(+ .lang:last-child) { border-right: 0; padding-right: 0; }
+.pl-plate.narrow .td-clocks .front { grid-column: 1; }
+@media (max-width: 420px) { html[lang="es"] .pl-plate.narrow .td-clocks { gap: 2px 8px; } html[lang="es"] .pl-plate.narrow .td-clocks a { font-size: 13.5px; letter-spacing: 0.02em; } }
+.pl-plate.narrow .td-clocks .lang { grid-column: 2; grid-row: 1; justify-self: end; }
+@media (min-width: 760px) { .pl-plate.narrow .td-clocks { grid-template-columns: auto auto 1fr auto; } .pl-plate.narrow .td-clocks .lang { grid-column: 4; } }
 </style>
 </head>
 <body>
+<a class="lang" href="../es/grandfather-clocks/willard-teardown.html" lang="es" hreflang="es">Español</a>
 <main id="app"></main>
 <div id="nogl" role="alert" hidden><p>This page is drawn in the browser as you watch, and needs JavaScript and WebGL. This browser has one of them turned off, or cannot run it.</p><p><a href="index.html">All the clocks</a> &middot; <a href="../">All teardowns</a></p></div>
 <noscript><style>#nogl[hidden]{display:flex}</style></noscript>
@@ -728,5 +742,6 @@ Double-click a piece to look closer.`,touch:"Swipe sideways on the drawing to tu
 taken apart`,note:`Eight-day, by Simon Willard. Brass plates, two weights, a seconds pendulum. A rack and snail count the hours on one iron bell; the painted dial shows seconds and the date. It comes down in ${oh} pieces.`,truth:"After a tall clock sold by Delaney Antique Clocks (ZZ-59): the dealer\u2019s record and his photographs of the case, the dial, and the movement from one side. The plates, pillars, barrels, bell, hammer and back cock are drawn from those. The front of the movement is not photographed: the motion work and all the rack work are set out as rack striking is described, and no tooth count is printed. The dial is taken as twelve inches wide, as the Willard House museum records his other tall clocks. A piece marked \xB0 is drawn from practice; a name marked ? is a reading. How far the pallets rock, and where they let a tooth go, are not recorded: they are set out, 3.5 degrees each way and at 2.8.",cover:{title:"The clock, whole",text:"In its case, 2.388 m to the top of the centre finial: inlaid mahogany, of the kind called Roxbury. Brass-fluted columns at the hood, quarter columns down the waist, a pierced fret between three brass finials, ogee bracket feet."},truthCase:"The height, and the width and depth at the hood\u2019s lower moulding, are the dealer\u2019s; every level and width between is read off his photograph against that height, good to a centimetre or two. The fret is drawn pierced and of the right size, not hole for hole; the inlay is drawn plain, and the brass in the columns\u2019 flutes as a plain brass third; the dial\u2019s painted figures are plain pen strokes. The doors are shut, as he shows them.",others:ka.map(t=>({...t,here:t.id==="willard"}))},{X:Kp,Y:Jp,Z:tu,UPRIGHT:eu,DIAG:nu,DIAG2:ou,BOARD:fs,BOARD2:ms}=Ts,rh={kinds:{...Gr.kinds,castIron:{tone:.7,...gn},paint:{tone:.02,...Fe,rim:0},paintGreen:{tone:.7,floor:.3,...Fe,rim:.5},caseWood:{tone:.5,a:fs,b:ms,rim:0,band:Pa(ds.waist.top)},caseHead:{tone:.5,a:fs,b:ms,rim:0},caseDoor:{tone:.5,a:fs,b:ms,rim:0},caseDark:{tone:.95,floor:.42,solid:.2,a:fs,b:ms,rim:0},caseInlay:{tone:.04,a:fs,b:ms,rim:0},caseBrass:{tone:.3,...gn},caseFlute:{tone:.12,...gn}},byLayer:{...Gr.byLayer,"cal/brass":{tone:.3,...zn},"cal/paint":{tone:.08,...Fe},"esc/brass":{tone:.3,...Fe},"front/paint":{tone:.02,...Fe,rim:.5},"front/iron":{tone:.7,...Fe},"front/gilt":{tone:.36,floor:.14,...Fe},"hands/brass":{tone:.3,...zn},"weights/iron":{tone:.6,...gn},"weights/brass":{tone:.3,...gn},"weights/brassCast":{tone:.36,...gn}},fine:{layers:["going","strike","esc","motion","work","hammer","cal"],kinds:["brass","iron","ironBright"]}};function ah({hand:t}){let e=Wi({matFor:t.matFor}),o=10*3600+612;for(let u=o,d=1e9;u<10*3600+614;u+=.002){let f=Math.abs(wo(u).pend);f<d&&([d,o]=[f,u])}let n={...wo(o),pend:0};return{clock:e,pose:u=>{e.hang("whole"),e.cords(u<0),e.update(n,{cased:u<0})},cover:({still:u,vertsOf:d})=>{let f=(V,i,W)=>({bodies:[u([V,i,W])]}),{hood:g,hoodDoor:v,waist:m,door:k,base:M,column:E,finial:$}=ds;return{body:d([e.layers.case.group]),scene:{az:24,el:12,rows:[],cover:!0,point:[["finials",f(-$.side.x,$.side.ball,-v.front),180],["hood",f(-g.halfW,1850,-g.front),180],["dial","dial",180],["waist",f(-m.halfW,1150,-40),180],["bracket feet",f(-M.halfW,36,-M.front),180],["fret",f(110,2135,-v.front+4),0],["columns",f(E.x+8,1800,-E.z),0],["door",f(k.halfW-30,1250,5),0],["quarter column",f(m.halfW-4,900,-20),0],["base",f(M.halfW,320,-M.front),0]]}}},run:(u,d,f=u)=>{let g=Bi(wo,o+u,o+f);return e.update(g,{cased:d<0}),g},toHour:u=>3600-(o+u)%3600,T0:o}}var Ni={PARTS:Po,RIDES:Zs,SCENES:qs,STEPS:ta,placeAt:ea,TEXT:sh,hand:rh,first:0,turnUntil:7,handsUntil:5,build:ah};ai(INK.page("roxbury",Ni));
 
 </script>
+<script>(function(){var a=document.querySelector('a.lang');function put(){var f=document.querySelector('.td-clocks .front');if(f&&f.nextSibling!==a)f.after(a);return f}if(!put())new MutationObserver(function(_,o){if(put())o.disconnect()}).observe(document.getElementById('app'),{childList:true,subtree:true})})()</script>
 </body>
 </html>

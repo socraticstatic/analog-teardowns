@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reunion Tower, desarmada · conscious_shell</title>
+<meta name="description" content="Cómo funcionan las luces de Reunion Tower, en Dallas: 259 nodos, 8,547 píxeles RGBW desde la renovación de 2026, y la imagen que muestrea cada píxel. Un video y un despiece que puedes manejar.">
+<link rel="canonical" href="https://conscious-shell.com/es/reunion-tower">
+<link rel="alternate" hreflang="en" href="https://conscious-shell.com/reunion-tower">
+<link rel="alternate" hreflang="es" href="https://conscious-shell.com/es/reunion-tower">
+<link rel="alternate" hreflang="x-default" href="https://conscious-shell.com/reunion-tower">
+<meta property="og:title" content="Reunion Tower, desarmada">
+<meta property="og:description" content="259 nodos, 8,547 píxeles, una sola imagen. Cómo funcionan las luces de la esfera.">
+<meta property="og:image" content="https://conscious-shell.com/reunion-tower/poster.jpg">
+<meta property="og:type" content="video.other">
+<meta property="og:locale" content="es_419">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%2307070a%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2210%22%20fill%3D%22%23e040fb%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#07070a">
+<style>
+  @font-face { font-family: 'JetBrains Mono'; src: url('../../reunion-tower/fonts/JetBrainsMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'JetBrains Mono'; src: url('../../reunion-tower/fonts/JetBrainsMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  :root { --bg: #07070a; --bone: #e8e4dc; --warm: #c9b8a6; --dim: #959089; --ghost: #898075; --magenta: #e040fb; --cyan: #00d4ff; --rule: #2a2620; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-variant-ligatures: none; }
+  html, body { background: var(--bg); color: var(--bone); font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  body { min-height: 100vh; display: flex; flex-direction: column; background: radial-gradient(ellipse 60% 40% at 15% 0%, rgba(224,64,251,0.12), transparent 70%), radial-gradient(ellipse 50% 40% at 90% 100%, rgba(0,212,255,0.07), transparent 70%), var(--bg); }
+  header, footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px clamp(16px, 5vw, 56px); font-size: 14px; }
+  header a { color: inherit; text-decoration: none; }
+  header .mark { display: flex; align-items: center; gap: 10px; }
+  header .mark i { width: 8px; height: 8px; background: var(--magenta); display: block; }
+  header .v { color: var(--dim); }
+  header .tag { color: var(--cyan); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; }
+  /* on a narrow screen the tag takes its own line under the mark, as on the spinner page */
+  header .tag { margin-left: auto; } header .lang { color: var(--dim); font-size: 13px; min-height: 28px; display: inline-flex; align-items: center; } header .lang:hover { color: var(--cyan); }
+  @media (max-width: 640px) { header .tag { order: 1; margin-left: 0; } header { flex-wrap: wrap; row-gap: 8px; } header .tag { flex-basis: 100%; letter-spacing: 0.14em; line-height: 1.6; } }
+  main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 8px clamp(16px, 5vw, 56px) 40px; }
+  h1 { font-weight: 400; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.15; text-wrap: balance; }
+  h1 span { color: var(--magenta); text-shadow: 0 0 8px rgba(224,64,251,0.6), 0 0 26px rgba(224,64,251,0.3); }
+  .dek { margin-top: 14px; color: var(--warm); font-size: clamp(15px, 1.5vw, 18px); line-height: 1.6; max-width: 66ch; text-wrap: pretty; }
+  .film { margin-top: 26px; border: 1px solid rgba(0,212,255,0.25); box-shadow: 0 30px 80px rgba(0,0,0,0.6); background: #000; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 16px; background: var(--magenta); color: #0b0a08; font-weight: 700; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.ghost { background: transparent; color: var(--cyan); border: 1px solid rgba(0,212,255,0.6); }
+  .note { font-size: 12px; color: var(--dim); }
+  .facts { margin-top: 30px; display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid #1f1c17; }
+  @media (min-width: 600px) { .facts { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1000px) { .facts { grid-template-columns: repeat(5, 1fr); } }
+  /* five facts in two columns leave the last alone: it takes the whole row */
+  @media (max-width: 599px) { .facts div:last-child { grid-column: 1 / -1; } }
+  .facts div { padding: 14px 16px; border-right: 1px solid #1f1c17; border-bottom: 1px solid #1f1c17; }
+  .facts b { display: block; font-size: 22px; font-weight: 400; color: var(--bone); }
+  .facts span { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+  .how { margin-top: 30px; display: grid; gap: 14px; max-width: 76ch; font-size: 13.5px; line-height: 1.7; color: var(--warm); }
+  .how .col { display: grid; gap: 14px; align-content: start; }
+  .how h2 { font-size: 11px; font-weight: 400; letter-spacing: 0.24em; text-transform: uppercase; color: var(--magenta); display: flex; align-items: center; gap: 8px; }
+  .how h2 i { width: 6px; height: 6px; background: var(--magenta); display: block; }
+  .how b { font-weight: 400; color: var(--bone); }
+  .src { margin-top: 30px; max-width: 96ch; font-size: 11.5px; line-height: 1.9; color: var(--ghost); }
+  /* on a wide screen the text runs the same width as the film, as on the spinner page: as one
+     column it stopped halfway across and left the other half of the frame empty */
+  @media (min-width: 1000px) {
+    .dek { max-width: none; }
+    .how { max-width: none; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
+    .src { max-width: none; }
+  }
+  .src a { color: var(--dim); }
+  .src a:hover { color: var(--bone); }
+  footer { border-top: 1px solid var(--rule); color: var(--dim); flex-wrap: wrap; }
+  footer a { color: var(--warm); text-decoration: none; }
+  footer a:hover { color: var(--bone); }
+  /* The family pass (12-12). Paint and hit areas only: no box moves at rest on a desktop.
+     A keyboard sees where it is; a finger gets 44 px to aim at; a link in the sources reads as a link
+     without its colour; the fact figures fit two to a row on a 360 px phone. */
+  a:focus-visible, .btn:focus-visible { outline: 1px solid var(--cyan); outline-offset: 3px; }
+  video:focus-visible { outline: 1px solid var(--cyan); outline-offset: 2px; }
+  .src a { text-decoration: underline; text-decoration-color: rgba(149,144,137,0.45); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .src a:hover { text-decoration-color: currentColor; }
+  header .tag a { color: inherit; text-decoration: underline; text-decoration-color: rgba(0,212,255,0.45); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  header .tag a:hover { text-decoration-color: currentColor; }
+  .facts b { font-size: clamp(18px, 5.4vw, 22px); }
+  @media (pointer: coarse) {
+    .btn { height: 44px; }
+    footer a, .src a { display: inline-block; padding: 6px 0; margin: -6px 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="https://conscious-shell.com/es"><i></i><span>conscious_shell</span><span class="v">v5.0</span></a>
+  <div class="tag"><a href="../" title="Todos los despieces" aria-label="Todos los despieces">despiece</a> · dallas · 1978</div>
+  <a class="lang" href="../../reunion-tower/" lang="en" hreflang="en">English</a>
+</header>
+<main>
+  <h1>Reunion Tower, <span>desarmada_</span></h1>
+  <p class="dek">Cómo funcionan las luces de la esfera. Cada show es una imagen que envuelve la esfera; cada uno de los 259 nodos muestrea esa imagen en el punto donde está, y su controlador reparte el color entre los canales que tienen sus LED. Desde marzo de 2026 son 33 píxeles RGBW por nodo, con el blanco en su propio chip.</p>
+  <div class="film">
+    <video aria-label="El video del despiece de Reunion Tower" controls playsinline preload="metadata" poster="../../reunion-tower/poster.jpg">
+      <source src="../../reunion-tower/reunion-tower.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="actions">
+    <a class="btn" href="live.html">Manejar el despiece</a>
+    <a class="btn ghost" href="../../reunion-tower/reunion-tower.mp4" download>Descargar el video</a>
+    <span class="note">en computadora o teléfono, en cualquier posición</span>
+  </div>
+  <div class="facts">
+    <div><b>259</b><span>nodos, uno por cada unión de las barras</span></div>
+    <div><b>8,547</b><span>píxeles RGBW desde 2026</span></div>
+    <div><b>1 + 32</b><span>luces en cada nodo</span></div>
+    <div><b>118 pies</b><span>de diámetro de la esfera geodésica</span></div>
+    <div><b>9 millas</b><span>de cable en la renovación</span></div>
+  </div>
+  <div class="how">
+    <div class="col">
+      <h2><i></i>Tres generaciones de nodo</h2>
+      <p><b>Antes de 2012:</b> focos de 130 W. <b>De 2012 a 2026:</b> una luz por nodo, 259 en total, con menos de la quinta parte de la energía; rojo, verde y azul mezclados para cada color, también el blanco. <b>Desde marzo de 2026:</b> una luz central más potente y un anillo de 32 más pequeñas por nodo, con un blanco propio que da colores más suaves.</p>
+    </div>
+    <div class="col">
+      <h2><i></i>Qué está modelado y qué no</h2>
+      <p>Los números, los 130 vatios, las alturas, los cimientos, los 837 escalones y el GeO-Deck a 470 pies son cifras publicadas. La subida se da como 60 segundos en un lugar y 68 en otro. La estructura es un icosaedro dividido hasta que sus uniones suman 259, el número publicado, con la abertura al pie. Las secciones de los fustes, las vigas de los pisos, la cabina del ascensor y lo que hay detrás del vidrio de cada luz se calcularon para que cuadren con esas cifras, y en el modelo quedan sin color. <a href="../sources.html#tower">Cada cifra y cada color, con su fuente</a>. Los cuatro shows son ilustraciones.</p>
+    </div>
+  </div>
+  <p class="src">Fuentes: <a href="https://www.dallasnews.com/news/2026/03/20/reunion-tower-upgrade-adds-thousands-of-lights-to-dallas-skyline/">Dallas Morning News</a> · <a href="https://www.audacy.com/krld/news/local/ask-the-expert-whats-new-with-the-lights-on-reunion-tower">KRLD</a> · <a href="https://www.fox4news.com/news/reunion-tower-installs-new-lights">Fox 4</a> · <a href="https://dallasvoice.com/beaming-pride/">Dallas Voice</a> · <a href="https://www.wiedamark.com/reunion-tower-wdm-lighting/">Wiedamark</a> · <a href="https://en.wikipedia.org/wiki/Reunion_Tower">Wikipedia</a>. Sin relación con Reunion Tower.</p>
+</main>
+<footer>
+  <span><a href="mailto:micah@conscious-shell.com">micah@conscious-shell.com</a></span>
+  <span><a href="https://conscious-shell.com/es">conscious-shell.com</a> · <a href="https://www.linkedin.com/in/micahboswell">in/micahboswell</a> · <a href="../sources.html#tower">Fuentes</a> · <a href="../">Todos los despieces</a></span>
+</footer>
+</body>
+</html>

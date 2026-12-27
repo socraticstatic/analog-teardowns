@@ -32,7 +32,7 @@ export function asPhotographed(data) {
   const gone = data.bodies.filter(([, part]) => LEFT_OUT.includes(part)); data.hidden = [...data.hidden, ...gone.map(([i]) => i)]; data.bodies = data.bodies.filter((b) => !gone.includes(b));
   for (const part of LEFT_OUT) delete data.parts[part];
   for (const part of SHOWN) data.parts[part][2] = 'photo';
-  data.text.note = data.text.note.replace(/\d+ pieces/, (n) => `${parseInt(n, 10) - gone.length} pieces`);
+  data.text.note = data.text.note.replace(/\d+ (pieces|piezas)/, (n) => `${parseInt(n, 10) - gone.length} pieces`);
 }
 
 export async function rebuild({ root, scale, bodiesOf, kindOf, material }) {

@@ -16,6 +16,9 @@
 <meta property="og:image:alt" content="Nine grandfather clocks of 1690 to 1835, drawn side by side at one scale in pen and ink.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/german-teardown.html">
+<link rel="alternate" hreflang="en" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/german-teardown.html">
+<link rel="alternate" hreflang="es" href="https://socraticstatic.github.io/analog-teardowns/es/grandfather-clocks/german-teardown.html">
+<link rel="alternate" hreflang="x-default" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/german-teardown.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%23f3eadb%22%2F%3E%3Cpath%20d%3D%22M16%204v17%22%20stroke%3D%22%231b2333%22%20stroke-width%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2224%22%20r%3D%224.4%22%20fill%3D%22%237a1f22%22%2F%3E%3C%2Fsvg%3E">
 <style>
 @font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:normal;font-display:swap;src:url(assets/cormorant-garamond-latin-wght-normal.woff2) format('woff2');}
@@ -561,9 +564,20 @@ html, body { background: var(--paper); }
 /* the clock's name is the page's heading (2026-12-12): it was a span, and a screen reader found no heading at all */
 .td-rail h1.nm { margin-bottom: 0; }
 .pl-plate.x:not(.narrow) .td-rail > h1.nm { width: fit-content; pointer-events: auto; }
+/* the way to the page in the other language: in the clocks' list once that is drawn */
+.lang { position: absolute; right: 56px; top: 32px; z-index: 3; color: var(--ink-mute); font: 600 16.5px/18px 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.06em; text-decoration: none; }
+.lang:hover { color: var(--oxblood); text-decoration: underline; text-decoration-thickness: 0.8px; text-underline-offset: 4px; }
+.td-clocks .lang { position: static; order: 2; font: inherit; }
+.pl-plate:not(.narrow) .td-clocks .lang { padding-left: 22px; border-left: 1px solid color-mix(in oklch, var(--ink) 34%, transparent); }
+.pl-plate:not(.narrow) .td-clocks .front:has(+ .lang:last-child) { border-right: 0; padding-right: 0; }
+.pl-plate.narrow .td-clocks .front { grid-column: 1; }
+@media (max-width: 420px) { html[lang="es"] .pl-plate.narrow .td-clocks { gap: 2px 8px; } html[lang="es"] .pl-plate.narrow .td-clocks a { font-size: 13.5px; letter-spacing: 0.02em; } }
+.pl-plate.narrow .td-clocks .lang { grid-column: 2; grid-row: 1; justify-self: end; }
+@media (min-width: 760px) { .pl-plate.narrow .td-clocks { grid-template-columns: auto auto 1fr auto; } .pl-plate.narrow .td-clocks .lang { grid-column: 4; } }
 </style>
 </head>
 <body>
+<a class="lang" href="../es/grandfather-clocks/german-teardown.html" lang="es" hreflang="es">Español</a>
 <main id="app"></main>
 <div id="nogl" role="alert" hidden><p>This page is drawn in the browser as you watch, and needs JavaScript and WebGL. This browser has one of them turned off, or cannot run it.</p><p><a href="index.html">All the clocks</a> &middot; <a href="../">All teardowns</a></p></div>
 <noscript><style>#nogl[hidden]{display:flex}</style></noscript>
@@ -728,5 +742,6 @@ Double-click a piece to look closer.`,touch:"Swipe sideways on the drawing to tu
 taken apart`,note:`Weight-driven, eight days at a winding. It strikes the hour on two bells at once, and strikes it again at a pull of a cord. It comes down in ${nh} pieces.`,truth:"Two clocks drawn as one, after Ian Fowler\u2019s photographs: Johann Wellershaus\u2019s movement (Radevormwald, 1790), its side and hammer arbor from Johann Daniel Herder\u2019s (Solingen, about 1800). No size or tooth count is printed: the frame is taken as 240 mm wide, the wheels set out to run eight days. A piece marked \xB0 is drawn from practice; a name marked ? is a reading. How far the pallets rock, and where they let a tooth go, are not recorded: they are set out, 3.5 degrees each way and at 2.8.",cover:{title:"The clock, whole",text:"In its case, about 2.27 m to the crest, the trunk\u2019s door standing open. Two bells stand on the head. Under the movement hang two weights on pulleys and a seconds pendulum, a metre long."},truthCase:"The case is Herder\u2019s design, read off one photograph: light wood, dark dashed lines, an arched head, a round window in the door for the bob. None of its sizes is printed. It is drawn to the outside sizes of another case of the region and time, 227 by 57 by 21 cm. The door is drawn open; shut, only the bob would show.",others:Da.map(t=>({...t,here:t.id==="german"}))},{X:Xp,Y:Yp,Z:Zp,UPRIGHT:qp,DIAG:Qp,DIAG2:Jp,BOARD:Ks,BOARD2:tr}=Ts,rh={kinds:{...Xr.kinds,lead:{tone:.5,...Ro},enamel:{tone:.02,...so,rim:0},caseWood:{tone:.5,a:Ks,b:tr,rim:0,side:.2,rag:70,front:vr(0,Qo.base.halfW),band:Fa(Qo.trunk.top)},caseHead:{tone:.5,a:Ks,b:tr,rim:0,side:.2,rag:70,front:vr(30,Qo.hood.halfW)},caseDoor:{tone:.5,a:Ks,b:tr,rim:0},caseDark:{tone:.95,floor:.42,solid:.2,a:Ks,b:tr,rim:0}},byLayer:{...Xr.byLayer,"going/wood":{tone:.5,...ho},"strike/wood":{tone:.5,...ho},"esc/brass":{tone:.3,...ho},"hands/brass":{tone:.5,floor:.22,...so},"front/brass":{tone:.3,floor:.12,...so},"hammer/iron":{tone:.6,...Ro},"weights/iron":{tone:.6,...Ro},"weights/brass":{tone:.3,...Ro}},fine:{layers:["going","strike","esc","motion","work"],kinds:["brass","iron","ironBright"]}};function ah({hand:t}){let e=Xi({matFor:t.matFor}),o=612;for(let u=612,f=1e9;u<614;u+=.002){let m=Math.abs(zn(u).pend);m<f&&([f,o]=[m,u])}let n={...zn(o),pend:0};return{clock:e,pose:u=>{e.hang("whole"),e.tower(!1,!1),e.cords(u<0),e.update(n,{cased:u<0})},cover:({still:u,vertsOf:f})=>{let m=(M,L,b)=>({bodies:[u([M,L,b])]}),{hood:d,trunk:y,base:g,door:W}=Qo,I=2*W.halfW;return{body:f([e.layers.case.group]),scene:{az:-16,el:10,rows:[],cover:!0,point:[["head",m(-d.halfW,sa+20,-d.front),180],["dial","dial",180],["weights","strike-weight",180],["trunk",m(-y.halfFoot+6,760,-y.front),180],["bells","bells",0],["door",m(W.halfW+I*.34,1380,-y.front+I*.94),0],["pendulum","pendulum-bob",0],["base",m(g.halfW,230,-g.front),0]]}}},run:(u,f,m=u)=>{let d=Yi(zn,o+u,o+m);return e.update(d,{cased:f<0}),d},toHour:u=>3600-(o+u)%3600,T0:o}}var tc={PARTS:Ln,RIDES:Qs,SCENES:Js,STEPS:aa,placeAt:ia,TEXT:sh,hand:rh,first:qs["hammer-arbor"].step,turnUntil:10,handsUntil:7,build:ah};wi(INK.page("bergisch",tc));
 
 </script>
+<script>(function(){var a=document.querySelector('a.lang');function put(){var f=document.querySelector('.td-clocks .front');if(f&&f.nextSibling!==a)f.after(a);return f}if(!put())new MutationObserver(function(_,o){if(put())o.disconnect()}).observe(document.getElementById('app'),{childList:true,subtree:true})})()</script>
 </body>
 </html>

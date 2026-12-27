@@ -43,5 +43,5 @@ export function keep(id, data) {
   const gone = data.bodies.filter(([, part]) => list.out.includes(part)); data.hidden = [...data.hidden, ...gone.map(([i]) => i)]; data.bodies = data.bodies.filter((b) => !gone.includes(b));
   for (const part of list.out) delete data.parts[part];
   for (const [name, how] of Object.entries(HOW)) for (const part of list[name]) data.parts[part][2] = how;
-  data.text.note = data.text.note.replace(/\d+ pieces/, (n) => `${parseInt(n, 10) - gone.length} pieces`);
+  data.text.note = data.text.note.replace(/\d+ (pieces|piezas)/, (n) => `${parseInt(n, 10) - gone.length} pieces`);
 }

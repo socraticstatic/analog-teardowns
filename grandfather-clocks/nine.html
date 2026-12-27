@@ -17,6 +17,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%23f3ead9%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%238b1e2d%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M16%2010v6l4%203%22%20fill%3D%22none%22%20stroke%3D%22%2316213a%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E">
 <meta name="theme-color" content="#f3ead9">
 <script type="importmap">{ "imports": { "three": "../vendor/three-0.160/three.module.js" } }</script>
+<link rel="alternate" hreflang="en" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/nine.html">
+<link rel="alternate" hreflang="es" href="https://socraticstatic.github.io/analog-teardowns/es/grandfather-clocks/nine.html">
+<link rel="alternate" hreflang="x-default" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/nine.html">
 <style>
 @font-face { font-family: 'Cormorant Garamond'; src: url('assets/cormorant-garamond-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 @font-face { font-family: 'Cormorant Garamond'; src: url('assets/cormorant-garamond-latin-wght-italic.woff2') format('woff2'); font-weight: 300 700; font-style: italic; font-display: swap; }
@@ -37,7 +40,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; background: var
 #view { touch-action: pan-y; }
 #head { position: absolute; left: var(--edge); right: var(--edge); top: calc(16px + env(safe-area-inset-top)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 28px; align-items: start; pointer-events: none; }
 #head h1 { font-size: clamp(27px, 2.9vw, 42px); font-weight: 500; font-style: italic; line-height: 1.1; } #head p { max-width: 62ch; margin-top: 4px; text-wrap: pretty; }
-#head a { pointer-events: auto; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; min-height: 44px; display: inline-flex; align-items: center; } #head a:hover { color: var(--red); }
+#head nav { display: flex; gap: 0 22px; } #head a { pointer-events: auto; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; min-height: 44px; display: inline-flex; align-items: center; } #head a:hover { color: var(--red); }
 #names a { position: absolute; left: 0; top: 0; text-align: center; color: var(--ink); text-decoration: none; line-height: 1.12; font-size: 16.5px; min-height: 44px; } #names b { display: block; font-weight: 600; } #names span { font-style: italic; color: var(--red); } #names a:hover b { text-decoration: underline; text-underline-offset: 3px; }
 #foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px var(--edge) calc(12px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 26px; align-items: center; }
 #foot label { display: flex; justify-content: space-between; font-size: 17px; margin-bottom: -8px; } #foot output { font-style: italic; color: var(--red); }
@@ -55,7 +58,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; background: var
 <div id="names"></div>
 <header id="head">
   <div><h1>Nine clocks, one floor</h1><p>All at one scale and at your own time. Eight of the pendulums swing there and back in two seconds. The French one takes two and a half, so it falls out of step and, every ten seconds, back in.</p></div>
-  <a href="./">All the clocks</a>
+  <nav aria-label="Pages"><a href="./">All the clocks</a><a class="lang" href="../es/grandfather-clocks/nine.html" lang="es" hreflang="es">Español</a></nav>
 </header>
 <main id="foot">
   <p id="count" aria-live="polite"></p>

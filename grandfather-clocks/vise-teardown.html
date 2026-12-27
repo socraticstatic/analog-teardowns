@@ -16,6 +16,9 @@
 <meta property="og:image:alt" content="Nine grandfather clocks of 1690 to 1835, drawn side by side at one scale in pen and ink.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/vise-teardown.html">
+<link rel="alternate" hreflang="en" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/vise-teardown.html">
+<link rel="alternate" hreflang="es" href="https://socraticstatic.github.io/analog-teardowns/es/grandfather-clocks/vise-teardown.html">
+<link rel="alternate" hreflang="x-default" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/vise-teardown.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%23f3eadb%22%2F%3E%3Cpath%20d%3D%22M16%204v17%22%20stroke%3D%22%231b2333%22%20stroke-width%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2224%22%20r%3D%224.4%22%20fill%3D%22%237a1f22%22%2F%3E%3C%2Fsvg%3E">
 <style>
 @font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:normal;font-display:swap;src:url(assets/cormorant-garamond-latin-wght-normal.woff2) format('woff2');}
@@ -561,9 +564,20 @@ html, body { background: var(--paper); }
 /* the clock's name is the page's heading (2026-12-12): it was a span, and a screen reader found no heading at all */
 .td-rail h1.nm { margin-bottom: 0; }
 .pl-plate.x:not(.narrow) .td-rail > h1.nm { width: fit-content; pointer-events: auto; }
+/* the way to the page in the other language: in the clocks' list once that is drawn */
+.lang { position: absolute; right: 56px; top: 32px; z-index: 3; color: var(--ink-mute); font: 600 16.5px/18px 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.06em; text-decoration: none; }
+.lang:hover { color: var(--oxblood); text-decoration: underline; text-decoration-thickness: 0.8px; text-underline-offset: 4px; }
+.td-clocks .lang { position: static; order: 2; font: inherit; }
+.pl-plate:not(.narrow) .td-clocks .lang { padding-left: 22px; border-left: 1px solid color-mix(in oklch, var(--ink) 34%, transparent); }
+.pl-plate:not(.narrow) .td-clocks .front:has(+ .lang:last-child) { border-right: 0; padding-right: 0; }
+.pl-plate.narrow .td-clocks .front { grid-column: 1; }
+@media (max-width: 420px) { html[lang="es"] .pl-plate.narrow .td-clocks { gap: 2px 8px; } html[lang="es"] .pl-plate.narrow .td-clocks a { font-size: 13.5px; letter-spacing: 0.02em; } }
+.pl-plate.narrow .td-clocks .lang { grid-column: 2; grid-row: 1; justify-self: end; }
+@media (min-width: 760px) { .pl-plate.narrow .td-clocks { grid-template-columns: auto auto 1fr auto; } .pl-plate.narrow .td-clocks .lang { grid-column: 4; } }
 </style>
 </head>
 <body>
+<a class="lang" href="../es/grandfather-clocks/vise-teardown.html" lang="es" hreflang="es">Español</a>
 <main id="app"></main>
 <div id="nogl" role="alert" hidden><p>This page is drawn in the browser as you watch, and needs JavaScript and WebGL. This browser has one of them turned off, or cannot run it.</p><p><a href="index.html">All the clocks</a> &middot; <a href="../">All teardowns</a></p></div>
 <noscript><style>#nogl[hidden]{display:flex}</style></noscript>
@@ -727,5 +741,6 @@ Double-click a piece to look closer.`,touch:"Swipe sideways on the drawing to tu
 at work`,note:"A bench vise of iron and steel, 648 mm from the jaws to the foot, and a small flat file. The engine cuts the spaces of a wheel and leaves every tooth square: the top of each is rounded by hand. Here it is the centre wheel of the London clock: sixty teeth.",truth:ka,truthCase:ka,others:[],cover:{title:"The vise",text:"The back jaw is one with a long leg whose foot rests in a bracket on the bench\u2019s post; the front jaw swings on a bolt low down. A screw draws them together, and a spring parts them when it is slackened. The wheel stands between them."}},Ec={kinds:{...aa.kinds,iron:{tone:.62,...De},wood:{tone:.5,...De}},byLayer:{"screw/iron":{tone:.6,...ze},"screw/ironBright":{tone:.4,...ze},"work/brass":{tone:.24,...ze},"work/brassWheel":{tone:.24,...ze},"file/ironBright":{tone:.42,...De},"file/ink":{tone:.9,solid:.9,rim:0,...De},"file/wood":{tone:.5,...ze}},fine:{layers:["work","file"],kinds:["brass","brassWheel","ironBright"]}};function vc({hand:t}){let e=Ta({matFor:t.matFor});t.prepare(e.root);let[o,...n]=e.rim;for(let u of n)u.userData.geo.uniforms.uId.value=o.userData.geo.uniforms.uId.value;for(let u of[o.material,o.userData.geo])Object.assign(u,{polygonOffset:!0,polygonOffsetFactor:1,polygonOffsetUnits:2});let a=wn(Yn);return{clock:e,pose:u=>e.update(u>=1?{...a,done:!0,open:.75*ge.lead,turn:-.75*le}:a),cover:()=>({body:null,scene:{az:-30,el:12,rows:[],cover:!0,point:[["file","file",180],["wheel","wheel",180],["moving jaw","moving-jaw",180],["screw","screw",180],["handle","handle",180],["fixed jaw and leg","leg",0],["strap and plate","bench-plate",0],["spring","spring",0],["pivot bolt","pivot-bolt",0],["foot bracket","foot-bracket",0]]}}),run:u=>{let p=wn(Yn+u);return e.update(p),p},T0:Yn}}var Mc={file:["wheel","file","file-handle"],"file-handle":["wheel","file","file-handle"]},Aa={PARTS:bn,RIDES:Vs,SCENES:Us,STEPS:$s,placeAt:Ra,TEXT:yc,hand:Ec,first:0,tool:!0,look:Mc,build:vc};sa(Aa);
 
 </script>
+<script>(function(){var a=document.querySelector('a.lang');function put(){var f=document.querySelector('.td-clocks .front');if(f&&f.nextSibling!==a)f.after(a);return f}if(!put())new MutationObserver(function(_,o){if(put())o.disconnect()}).observe(document.getElementById('app'),{childList:true,subtree:true})})()</script>
 </body>
 </html>

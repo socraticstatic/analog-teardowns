@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Los spinners de la policía, modelo en vivo · conscious_shell</title>
+<meta name="description" content="Tres autos de policía de Blade Runner para desarmar: pliega las ruedas, corta las carrocerías y echa a andar el motor de cuatro cilindros opuestos detrás de los asientos del auto de 2019.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_419">
+<meta property="og:title" content="Los spinners de la policía, modelo en vivo · conscious_shell">
+<meta property="og:description" content="Tres autos de policía de Blade Runner para desarmar: pliega las ruedas, corta las carrocerías y echa a andar el motor de cuatro cilindros opuestos detrás de los asientos del auto de 2019.">
+<meta property="og:url" content="https://conscious-shell.com/es/spinner/live">
+<meta property="og:image" content="https://socraticstatic.github.io/analog-teardowns/spinner/assets/card-live.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tres spinners de la policía estacionados muy juntos bajo la lluvia, marcados 2099, 2049 y 2019 con sus largos.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://conscious-shell.com/es/spinner/live">
+<link rel="alternate" hreflang="en" href="https://conscious-shell.com/spinner/live">
+<link rel="alternate" hreflang="es" href="https://conscious-shell.com/es/spinner/live">
+<link rel="alternate" hreflang="x-default" href="https://conscious-shell.com/spinner/live">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%2307070a%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2210%22%20fill%3D%22%23e040fb%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#07070a">
+<script type="importmap">{ "imports": { "three": "../../vendor/three-0.160/three.module.js" } }</script>
+<style>
+@font-face { font-family: 'JetBrains Mono'; src: url('../../spinner/fonts/JetBrainsMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../../spinner/fonts/JetBrainsMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+:root { --bg: #07070a; --bone: #e8e4dc; --warm: #c9b8a6; --dim: #959089; --magenta: #e040fb; --cyan: #00d4ff; --rule: rgba(201, 184, 166, 0.2); --edge: clamp(16px, 2.6vw, 40px); }
+* { box-sizing: border-box; margin: 0; padding: 0; font-variant-ligatures: none; }
+html, body { height: 100%; background: var(--bg); color: var(--bone); font: 13px/1.6 'JetBrains Mono', ui-monospace, monospace; overscroll-behavior: none; }
+body { position: fixed; inset: 0; overflow: hidden; -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#view:active { cursor: grabbing; }
+#marks { position: absolute; inset: 0; pointer-events: none; }
+#marks svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#marks line { stroke: var(--cyan); stroke-opacity: 0.55; } #marks circle { fill: var(--cyan); }
+.mark { position: absolute; left: 0; top: 0; will-change: transform, opacity; white-space: nowrap; padding: 1px 6px; margin: -1px 0 0; font-size: 12px; line-height: 1.35; background: rgba(7, 7, 10, 0.74); }
+.mark small { display: block; font-size: 11px; color: var(--warm); }
+.mark.left { text-align: right; }
+header::before { content: ''; position: absolute; z-index: -1; inset: calc(-18px - env(safe-area-inset-top)) calc(-1 * var(--edge)) -26px; background: linear-gradient(rgba(7, 7, 10, 0.88) 45%, transparent); }
+header { isolation: isolate; position: absolute; left: var(--edge); right: var(--edge); top: calc(18px + env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: baseline; gap: 16px; pointer-events: none; }
+header a, header button { pointer-events: auto; text-decoration: none; }
+header h1 { font-size: clamp(17px, 1.7vw, 24px); font-weight: 400; line-height: 1.2; }
+header h1, .quiet { white-space: nowrap; }
+header h1 a { color: var(--bone); } header h1 i { font-style: normal; } header h1 span { color: var(--magenta); text-shadow: 0 0 18px rgba(224, 64, 251, 0.45); }
+.quiet { color: var(--warm); font-size: 12px; min-height: 28px; padding: 0 8px; margin-right: -8px; background: rgba(7, 7, 10, 0.6); } .quiet:hover { color: var(--bone); }
+header .lang { color: var(--warm); font-size: 12px; min-height: 28px; padding: 0 8px; display: inline-flex; align-items: center; background: rgba(7, 7, 10, 0.6); } header .lang:hover { color: var(--bone); }
+.tools { display: flex; gap: 10px; } a.quiet { display: inline-flex; align-items: center; color: var(--cyan); }
+#panel { isolation: isolate; position: absolute; left: var(--edge); bottom: calc(92px + env(safe-area-inset-bottom)); width: min(350px, 32vw); }
+#panel::before { content: ''; position: absolute; z-index: -1; inset: -90px -70px -100px calc(-1 * var(--edge)); background: radial-gradient(ellipse 100% 100% at 0% 70%, rgba(7, 7, 10, 0.86) 45%, transparent 100%); pointer-events: none; }
+#panel.inside::before { inset: -18px -20px -18px -20px; background: rgba(7, 7, 10, 0.86); } /* from the seat the text stands in front of lit screens */
+#panel h2 { font-size: clamp(20px, 1.9vw, 27px); font-weight: 400; line-height: 1.25; text-wrap: balance; }
+#panel p { margin-top: 10px; color: var(--warm); text-wrap: pretty; }
+#panel .basis { font-size: 11.5px; color: var(--dim); }
+#panel .basis a { color: var(--cyan, #00c2ff); text-underline-offset: 3px; padding: 6px 0; }
+.set { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+.set button, #go { min-height: 34px; padding: 0 12px; border: 1px solid var(--rule); background: rgba(7, 7, 10, 0.72); }
+.set button:hover { border-color: var(--warm); }
+.set button[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); }
+#scrub { margin-top: 18px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+#scrub label { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; font-size: 12px; } #scrub output { color: var(--cyan); }
+#go { min-width: 64px; color: #0b0a08; background: var(--magenta); border-color: var(--magenta); font-weight: 700; }
+#go[hidden] + input { grid-column: 1 / -1; }
+input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 36px; background: linear-gradient(var(--rule), var(--rule)) center / 100% 2px no-repeat; cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 24px; background: var(--magenta); border: 0; border-radius: 0; }
+input[type=range]::-moz-range-thumb { width: 16px; height: 24px; background: var(--magenta); border: 0; border-radius: 0; }
+nav { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--edge) env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--rule); background: rgba(7, 7, 10, 0.8); }
+nav button { min-height: 58px; text-align: left; color: var(--warm); border-top: 2px solid transparent; margin-top: -1px; padding-right: 8px; }
+nav button:hover { color: var(--bone); } nav button[aria-current] { color: var(--bone); border-top-color: var(--magenta); }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+#boot, #nogl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--bg); color: var(--warm); z-index: 3; }
+#nogl a { color: var(--cyan); }
+@media (pointer: coarse) { .set button, #go { min-height: 44px; } .quiet { min-height: 44px; } }
+@media (max-width: 760px) {
+  #panel { left: 0; right: 0; width: auto; bottom: calc(50px + env(safe-area-inset-bottom)); padding: 14px var(--edge) 10px; background: linear-gradient(transparent, rgba(7, 7, 10, 0.86) 34px); }
+  header .lang { position: absolute; right: -8px; top: 100%; min-height: 40px; background: none; } header h1 { font-size: 16px; } header h1 i { display: none; } header h1 a::first-letter { text-transform: uppercase; } header h1 a { display: inline-block; }
+  #panel::before { display: none; }
+  #panel h2 { font-size: 19px; } #panel p { margin-top: 6px; font-size: 12.5px; line-height: 1.5; } #panel .basis { font-size: 11px; }
+  .set { margin-top: 10px; flex-wrap: nowrap; } .set button { flex: 1 1 auto; padding: 0 4px; font-size: 12px; }
+  #scrub { margin-top: 8px; }
+  nav { padding-left: 6px; padding-right: 6px; } nav button { min-height: 50px; padding: 0; text-align: center; font-size: 11px; }
+  .mark { font-size: 11px; } .mark small { font-size: 10.5px; }
+}
+@media (max-height: 520px) and (min-width: 600px) {
+  #panel::before { display: block; }
+  #panel { left: var(--edge); right: auto; width: 44vw; max-width: 400px; bottom: 48px; background: none; padding: 0; } #panel p { font-size: 12px; margin-top: 4px; line-height: 1.45; } #panel .basis { display: none; }
+  .set { margin-top: 8px; flex-wrap: nowrap; } .set button { min-height: 36px; padding: 0 8px; font-size: 12px; } #scrub { margin-top: 4px; } header { top: 8px; } nav button { min-height: 44px; }
+}
+</style>
+<noscript><style>#nogl[hidden]{display:flex !important} #boot{display:none !important}</style></noscript>
+</head>
+<body>
+<canvas id="view" aria-label="Los spinners de la policía en tres dimensiones. Arrastra para girarlos, pellizca o desplázate para acercarte."></canvas>
+<div id="marks" aria-hidden="true"><svg></svg></div>
+<header>
+  <h1><a class="home" href="./" title="Volver al video y las notas"><i>Los </i>spinners, <span>desarmados_</span></a></h1>
+  <div class="tools"><a class="lang" href="../../spinner/live.html" lang="en" hreflang="en">English</a><a class="quiet" href="fly.html">Vuélalos</a><button class="quiet" id="still" type="button">Pausar la lluvia</button></div>
+</header>
+<main id="panel">
+  <div aria-live="polite"><h2 id="title"></h2><p id="text"></p><p id="basis" class="basis"></p></div>
+  <div class="set" id="cars" role="group" aria-label="Qué auto"></div>
+  <div id="scrub"><label for="slide"><span id="what"></span><output id="value" for="slide"></output></label><button id="go" type="button">Reproducir</button><input id="slide" type="range" min="0" max="1000" step="1"></div>
+</main>
+<nav id="chapters" aria-label="Partes del despiece"></nav>
+<div id="boot">CARGANDO LOS SPINNERS</div>
+<div id="nogl" role="alert" hidden><p>Este modelo necesita WebGL y JavaScript, y aquí uno de los dos está apagado o falta.<br><a href="./">Mira el video</a></p></div>
+<script type="module" src="live.js"></script>
+</body>
+</html>

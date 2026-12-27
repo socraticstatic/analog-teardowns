@@ -16,6 +16,9 @@
 <meta property="og:image:alt" content="Nine grandfather clocks of 1690 to 1835, drawn side by side at one scale in pen and ink.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/mora-teardown.html">
+<link rel="alternate" hreflang="en" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/mora-teardown.html">
+<link rel="alternate" hreflang="es" href="https://socraticstatic.github.io/analog-teardowns/es/grandfather-clocks/mora-teardown.html">
+<link rel="alternate" hreflang="x-default" href="https://socraticstatic.github.io/analog-teardowns/grandfather-clocks/mora-teardown.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%23f3eadb%22%2F%3E%3Cpath%20d%3D%22M16%204v17%22%20stroke%3D%22%231b2333%22%20stroke-width%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2224%22%20r%3D%224.4%22%20fill%3D%22%237a1f22%22%2F%3E%3C%2Fsvg%3E">
 <style>
 @font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:normal;font-display:swap;src:url(assets/cormorant-garamond-latin-wght-normal.woff2) format('woff2');}
@@ -561,9 +564,20 @@ html, body { background: var(--paper); }
 /* the clock's name is the page's heading (2026-12-12): it was a span, and a screen reader found no heading at all */
 .td-rail h1.nm { margin-bottom: 0; }
 .pl-plate.x:not(.narrow) .td-rail > h1.nm { width: fit-content; pointer-events: auto; }
+/* the way to the page in the other language: in the clocks' list once that is drawn */
+.lang { position: absolute; right: 56px; top: 32px; z-index: 3; color: var(--ink-mute); font: 600 16.5px/18px 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.06em; text-decoration: none; }
+.lang:hover { color: var(--oxblood); text-decoration: underline; text-decoration-thickness: 0.8px; text-underline-offset: 4px; }
+.td-clocks .lang { position: static; order: 2; font: inherit; }
+.pl-plate:not(.narrow) .td-clocks .lang { padding-left: 22px; border-left: 1px solid color-mix(in oklch, var(--ink) 34%, transparent); }
+.pl-plate:not(.narrow) .td-clocks .front:has(+ .lang:last-child) { border-right: 0; padding-right: 0; }
+.pl-plate.narrow .td-clocks .front { grid-column: 1; }
+@media (max-width: 420px) { html[lang="es"] .pl-plate.narrow .td-clocks { gap: 2px 8px; } html[lang="es"] .pl-plate.narrow .td-clocks a { font-size: 13.5px; letter-spacing: 0.02em; } }
+.pl-plate.narrow .td-clocks .lang { grid-column: 2; grid-row: 1; justify-self: end; }
+@media (min-width: 760px) { .pl-plate.narrow .td-clocks { grid-template-columns: auto auto 1fr auto; } .pl-plate.narrow .td-clocks .lang { grid-column: 4; } }
 </style>
 </head>
 <body>
+<a class="lang" href="../es/grandfather-clocks/mora-teardown.html" lang="es" hreflang="es">Español</a>
 <main id="app"></main>
 <div id="nogl" role="alert" hidden><p>This page is drawn in the browser as you watch, and needs JavaScript and WebGL. This browser has one of them turned off, or cannot run it.</p><p><a href="index.html">All the clocks</a> &middot; <a href="../">All teardowns</a></p></div>
 <noscript><style>#nogl[hidden]{display:flex}</style></noscript>
@@ -728,5 +742,6 @@ Double-click a piece to look closer.`,touch:"Swipe sideways on the drawing to tu
 taken apart`,note:`Eight-day, of the kind sold from Mora as \u201CA A S\u201D. Iron plates, brass wheels, wooden barrels, two weights. A rack and snail count the hours on two bells. It comes down in ${eh} pieces.`,truth:"Two clocks drawn as one. The movement is after G N Frykman\u2019s two photographs of a Mora movement of the early nineteenth century, the front with the dial off and one side: the iron plates and wedged bars, the wooden barrels, the rack, the long hook, the lifting piece with its ring, the two bells and the two hammers are drawn from those. The photographs are small and no size or tooth count is printed: the trains, the motion work and the rack are set out on the Roxbury clock\u2019s, and how the two hammers are lifted is set out. A piece marked \xB0 is drawn from practice; a name marked ? is a reading. How far the pallets rock, and where they let a tooth go, are not recorded: they are set out, 3.5 degrees each way and at 2.8.",cover:{title:"The clock, whole",text:"In its case, drawn 2.12 m high: pine, painted red and combed with pale scallops, the year under the hood. A round hood with a glazed ring before the white dial, a narrow neck, a swelling trunk, a door of the trunk\u2019s own shape with a window for the bob."},truthCase:"After the Mora clock dated 1835 photographed by FBQ (Wikimedia Commons, CC BY 4.0). No size is given: the outline is read off the photograph in proportion and stood at a height sellers give for such clocks. The scallops are drawn row on row, not copied stroke for stroke; the crest\u2019s carving is drawn plain; the dial\u2019s figures are plain pen strokes. The door is shut, as the photograph shows it.",others:Ea.map(t=>({...t,here:t.id==="mora"}))},{X:qp,Y:Qp,Z:Kp,UPRIGHT:Jp,DIAG:tu,DIAG2:eu,BOARD:Pn,BOARD2:Sn}=Es,nh={kinds:{...Gr.kinds,castIron:{tone:.7,...fo},paint:{tone:.02,...We,rim:0},caseWood:{tone:.8,floor:.32,a:Pn,b:Sn,rim:0,band:Ha(Io.waist.top)},caseHead:{tone:.8,floor:.32,a:Pn,b:Sn,rim:0},caseDoor:{tone:.74,floor:.28,a:Pn,b:Sn,rim:0},caseRing:{tone:.16,a:Pn,b:Sn,rim:.4},caseDark:{tone:.95,floor:.42,solid:.2,a:Pn,b:Sn,rim:0},caseInlay:{tone:.04,a:Pn,b:Sn,rim:0}},byLayer:{...Gr.byLayer,"esc/brass":{tone:.3,...We},"front/paint":{tone:.02,...We,rim:.5},"hands/brass":{tone:.3,...uo},"weights/iron":{tone:.6,...fo},"weights/wood":{tone:.45,...fo},"weights/castIron":{tone:.7,...fo},"going/wood":{tone:.5,...uo},"strike/wood":{tone:.5,...uo},"bells/wood":{tone:.45,...fo},"frame/iron":{tone:.5,...We},"frame/brass":{tone:.2,...We}},fine:{layers:["going","strike","esc","motion","work","hammer"],kinds:["brass","iron","ironBright"]}};function sh({hand:t}){let e=Bi({matFor:t.matFor}),o=10*3600+612;for(let f=o,d=1e9;f<10*3600+614;f+=.002){let u=Math.abs(un(f).pend);u<d&&([d,o]=[u,f])}let n={...un(o),pend:0};return{clock:e,pose:f=>{e.hang("whole"),e.cords(f<0),e.update(n,{cased:f<0})},cover:({still:f,vertsOf:d})=>{let u=(_,a,C)=>({bodies:[f([_,a,C])]}),{hood:m,hoodDoor:v,waist:g,door:y,pedestal:M,plinth:H,crest:O}=Io;return{body:d([e.layers.case.group]),scene:{az:24,el:12,rows:[],cover:!0,point:[["crest",u(-30,O.top-30,-m.front+4),180],["hood",u(-m.halfW+10,Io.dialY+60,-m.front),180],["dial","dial",180],["neck",u(-g.halfW,1560,0),180],["pedestal",u(-185,560,-M.front),180],["glazed ring",u(v.r-14,Io.dialY+60,-v.front),0],["the year",u(34,1588,1),0],["door",u(70,1300,y.proud),0],["black oval",u(38,y.y0+.255*(y.y1+y.cap-y.y0),y.proud),0],["plinth",u(H[0].halfW,90,-H[0].front),0]]}}},run:(f,d,u=f)=>{let m=Di(un,o+f,o+u);return e.update(m,{cased:d<0}),m},toHour:f=>3600-(o+f)%3600,T0:o}}var Ni={PARTS:Hn,RIDES:qs,SCENES:Qs,STEPS:Jr,placeAt:ta,TEXT:oh,hand:nh,first:0,turnUntil:6,handsUntil:4,build:sh};ri(INK.page("mora",Ni));
 
 </script>
+<script>(function(){var a=document.querySelector('a.lang');function put(){var f=document.querySelector('.td-clocks .front');if(f&&f.nextSibling!==a)f.after(a);return f}if(!put())new MutationObserver(function(_,o){if(put())o.disconnect()}).observe(document.getElementById('app'),{childList:true,subtree:true})})()</script>
 </body>
 </html>

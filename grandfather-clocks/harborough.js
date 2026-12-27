@@ -41,7 +41,7 @@ export function asPhotographed(data) {
   for (const part of LEFT_OUT) delete data.parts[part];
   for (const part of ['second-wheel', 'report-pinion', 'dial-wheel', 'strike-sprocket', 'count-spring', 'hammer-spring', 'back-cock-screws', 'bell-nut', 'bell-stand-screw']) data.parts[part][2] = 'photo';   // the photographs show these
   for (const part of ['pendulum-rod', 'pendulum-bob', 'chain-pulley', 'fly', 'escape-wheel', 'hoop-wheel', 'warning-wheel']) data.parts[part][2] = 'record';   // the record names each and what it is made of, or it is half in sight; its shape is worked out
-  data.text.note = data.text.note.replace(/\d+ pieces/, `${data.bodies.length} pieces`);
+  data.text.note = data.text.note.replace(/\d+ (pieces|piezas)/, `${data.bodies.length} pieces`);
 }
 
 // The chain, link by link: over the going sprocket, down to the pulley, up and over the striking sprocket, and down to the
