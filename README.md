@@ -1,6 +1,12 @@
 # Analog teardowns
 
-Things worth understanding, drawn and taken apart piece by piece. Each teardown is a set of
+Things worth understanding, drawn and taken apart piece by piece.
+
+I moved to Dallas in 1994. Reunion Tower was already there, lit up and a little pleased with itself. Thirty-two
+years later I took it apart. The clocks, the pens and the police cars from Blade Runner got the same treatment. Where a
+source shows a part, it's drawn from the source. Where none does, the page says so.
+
+Each teardown is a set of
 self-contained web pages: open one, step through it, turn the drawing, look closer at any piece.
 
 View them: https://socraticstatic.github.io/analog-teardowns/
@@ -36,6 +42,7 @@ The pens stay in English here, as they are part of Pen Paper & Ink, which is pub
 
 ## Notes
 
+- Somebody left something small and folded on the roof with the spinners. It answers to its name.
 - These are the built pages. The clocks are made for a desktop screen; a phone is shown the clock whole and no steps.
 - Where a piece of a clock was not found in a source, the page leaves it out or says it is set out from the
   trade's practice.
