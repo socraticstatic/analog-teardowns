@@ -178,6 +178,32 @@ addEventListener('keydown', (e) => {
   else if (e.key === '+' || e.key === '=') zoom(0.85); else if (e.key === '-') zoom(1 / 0.85);
 });
 
+// ---------- somebody was here before you, and folded this. Type its name.
+const NS = 'http://www.w3.org/2000/svg';
+let typed = '';
+addEventListener('keydown', (e) => {
+  if (e.key.length !== 1 || e.metaKey || e.ctrlKey || e.altKey) return;
+  typed = (typed + e.key.toLowerCase()).slice(-7);
+  if (typed !== 'unicorn' || $('folded')) return;
+  const paper = document.createElementNS(NS, 'svg');
+  paper.id = 'folded'; paper.setAttribute('viewBox', '0 0 120 110'); paper.setAttribute('aria-hidden', 'true');
+  paper.style.cssText = 'position:absolute;right:5vw;bottom:96px;width:112px;pointer-events:none;filter:drop-shadow(0 6px 10px #000)';
+  for (const [points, fill] of [
+    ['84,30 116,2 91,37', '#f6f3ec'],              // horn
+    ['70,34 90,24 108,48 98,54 84,46', '#d9d4c8'],  // head
+    ['70,34 84,46 74,72 54,58', '#f1ede3'],         // neck
+    ['70,34 54,58 58,36', '#aaa598'],               // mane
+    ['54,58 74,72 34,78 22,54', '#cfcabd'],         // back
+    ['22,54 34,78 4,70 10,48', '#e9e4d8'],          // tail
+    ['60,74 74,72 72,106 66,106', '#f1ede3'],       // legs
+    ['74,72 80,62 84,102 79,102', '#a39e91'],
+    ['34,78 24,74 22,106 28,106', '#a39e91'],
+    ['34,78 46,76 42,106 36,106', '#e9e4d8'],
+  ]) { const fold = document.createElementNS(NS, 'polygon'); fold.setAttribute('points', points); fold.setAttribute('fill', fill); paper.append(fold); }
+  document.body.append(paper);
+  setTimeout(() => paper.remove(), 9000);
+});
+
 // ---------- names, each on a line to its part (../shared/labels.js keeps them from blinking)
 const marks = labels($('marks'));
 // what no source shows is marked on the piece itself
